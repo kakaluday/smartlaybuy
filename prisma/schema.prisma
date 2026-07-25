@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  name         String?
+  passwordHash String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  contracts    LaybuyContract[]
+  payments     Payment[]
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  slug     String    @unique
+  name     String
+  products Product[]
+}
+
+model Product {
+  id            String           @id @default(cuid())
+  externalId    String           @unique
+  name          String
+  brand         String
+  slug          String           @unique
+  description   String           @default("")
+  priceCents    Int
+  oldPriceCents Int?
+  rating        Float            @default(0)
+  reviews       Int              @default(0)
+  imageUrl      String
+  galleryJson   String           @default("[]")
+  specsJson     String           @default("[]")
+  bestSeller    Boolean          @default(false)
+  onSale        Boolean          @default(false)
+  active        Boolean          @default(true)
+  categoryId    String
+  category      Category         @relation(fields: [categoryId], references: [id])
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  contracts     LaybuyContract[]
+
+  @@index([brand])
+  @@index([categoryId])
+}
+
+model LaybuyContract {
+  id            String    @id @default(cuid())
+  orderNumber   String    @unique
+  userId        String?
+  user          User?     @relation(fields: [userId], references: [id])
+  productId     String?
+  product       Product?  @relation(fields: [productId], references: [id])
+  productName   String
+  totalCents    Int
+  weeklyCents   Int
+  paidCents     Int       @default(0)
+  status        String    @default("active")
+  customerName  String?
+  customerEmail String?
+  shipsWhenPaid Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  payments      Payment[]
+}
+
+model Payment {
+  id                       String         @id @default(cuid())
+  contractId               String
+  contract                 LaybuyContract @relation(fields: [contractId], references: [id])
+  userId                   String?
+  user                     User?          @relation(fields: [userId], references: [id])
+  amountCents              Int
+  currency                 String         @default("NZD")
+  status                   String         @default("pending")
+  airwallexPaymentIntentId String?
+  createdAt                DateTime       @default(now())
+  updatedAt                DateTime       @updatedAt
+
+  @@index([contractId])
+  @@index([airwallexPaymentIntentId])
+}
