@@ -1,0 +1,19 @@
+---
+description: Read project handoff before starting Smart Laybuy work
+alwaysApply: true
+---
+
+# Smart Laybuy — session start
+
+At the start of any task on this repo, read **`HANDOFF.md`** first (production status, env setup, checkout flow, Hostinger/Airwallex context).
+
+Also heed **`AGENTS.md`** (Next.js version differs from training data — check `node_modules/next/dist/docs/` before changing framework code).
+
+## Quick facts
+
+- **Live site:** https://smartlaybuy.com (Hostinger Node 20, MySQL on `localhost` in prod)
+- **Checkout:** `/cart` → Airwallex HPP → webhook `/api/airwallex/webhook` → `src/lib/billing.ts`
+- **Secrets:** `.env` is gitignored — never commit; copy from Hostinger hPanel or this machine’s `.env`
+- **Deploy notes:** `HOSTINGER-UPLOAD.md`
+
+When resuming work, check `HANDOFF.md` § “Not done yet” and any open test orders before proposing changes.
