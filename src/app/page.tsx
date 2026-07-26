@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroSlideshow, type HeroSlide } from "@/components/HeroSlideshow";
 import { ProductCard } from "@/components/ProductCard";
 import {
   getCategories,
@@ -9,79 +10,134 @@ import {
 
 export const dynamic = "force-dynamic";
 
+const CATEGORY_ORDER = [
+  "phones",
+  "tvs",
+  "laptops",
+  "audio",
+  "gaming",
+  "appliances",
+  "furniture",
+  "smart-watches",
+];
+
 export default async function HomePage() {
-  const [featured, tvs, phones, laptops, deals, categories] = await Promise.all([
+  const [featured, tvs, phones, laptops, gaming, deals, categories] = await Promise.all([
     getFeaturedProducts(8),
     getProductsByCategory("tvs", 5),
     getProductsByCategory("phones", 5),
     getProductsByCategory("laptops", 5),
+    getProductsByCategory("gaming", 3),
     getSaleProducts(5),
     getCategories(),
   ]);
 
-  const popular = categories
-    .filter((c) =>
-      ["phones", "laptops", "audio", "gaming", "smart-watches", "appliances", "furniture", "e-scooters"].includes(
-        c.slug,
-      ),
-    )
-    .slice(0, 8);
+  const categoryTiles = await Promise.all(
+    CATEGORY_ORDER.map(async (slug) => {
+      const cat = categories.find((c) => c.slug === slug);
+      if (!cat) return null;
+      const sample = await getProductsByCategory(slug, 1);
+      return {
+        ...cat,
+        imageUrl: sample[0]?.imageUrl ?? "",
+      };
+    }),
+  ).then((rows) => rows.filter(Boolean) as Array<(typeof categories)[number] & { imageUrl: string }>);
+
+  const tv =
+    tvs.find((p) => /lg|samsung/i.test(`${p.brand} ${p.name}`) && p.imageUrl) ??
+    tvs.find((p) => p.imageUrl) ??
+    tvs[0];
+  const phone =
+    phones.find((p) => /apple|iphone|oppo|samsung|xiaomi/i.test(`${p.brand} ${p.name}`) && p.imageUrl) ??
+    phones.find((p) => p.imageUrl) ??
+    phones[0];
+  const other =
+    gaming.find((p) => /ps5|playstation|xbox|nintendo|switch/i.test(`${p.brand} ${p.name}`) && p.imageUrl) ??
+    gaming.find((p) => p.imageUrl) ??
+    laptops.find((p) => p.imageUrl) ??
+    featured.find((p) => p.imageUrl);
+
+  const heroSlides: HeroSlide[] = [
+    tv
+      ? {
+          id: "tv",
+          eyebrow: "TVs",
+          title: "Big screens,",
+          titleAccent: "small payments",
+          subtitle: "From $20 a week. Ships when paid.",
+          imageUrl: tv.imageUrl,
+          ctaHref: `/shop?category=tvs`,
+          ctaLabel: "Shop TVs",
+          tone: "sky",
+        }
+      : null,
+    phone
+      ? {
+          id: "phone",
+          eyebrow: "Phones",
+          title: "Latest",
+          titleAccent: "phones",
+          subtitle: "No credit check. Pay weekly.",
+          imageUrl: phone.imageUrl,
+          ctaHref: `/shop?category=phones`,
+          ctaLabel: "Shop phones",
+          tone: "navy",
+        }
+      : null,
+    other
+      ? {
+          id: "other",
+          eyebrow: other.category?.slug === "gaming" ? "Gaming" : "Gadgets",
+          title: "Pay it off,",
+          titleAccent: "then take it home",
+          subtitle: "Smartlaybuy from $20/wk.",
+          imageUrl: other.imageUrl,
+          ctaHref: other.category?.slug ? `/shop?category=${other.category.slug}` : "/shop",
+          ctaLabel: "Shop now",
+          tone: "orange",
+        }
+      : null,
+  ].filter(Boolean) as HeroSlide[];
 
   return (
-    <div>
-      <section className="relative overflow-hidden border-b border-[var(--line)]">
-        <div
-          className="absolute inset-0 animate-fade bg-cover bg-center"
-          style={{
-            backgroundImage:
-              "linear-gradient(105deg, rgba(243,239,230,0.96) 0%, rgba(243,239,230,0.78) 42%, rgba(243,239,230,0.25) 100%), url('https://static.wixstatic.com/media/ec993a_52f6d54de1d2410c8dcfabd05a4bf065~mv2.jpg')",
-          }}
-        />
-        <div className="relative mx-auto flex min-h-[78vh] max-w-6xl flex-col justify-center px-4 py-16 sm:px-6">
-          <p className="animate-rise text-sm font-semibold uppercase tracking-[0.18em] text-[var(--primary)]">
-            NZ&apos;s gadget laybuy store
-          </p>
-          <h1 className="animate-rise mt-3 max-w-2xl font-[family-name:var(--font-display)] text-5xl font-semibold leading-[1.05] tracking-tight text-[var(--ink)] sm:text-6xl">
-            Smart <span className="text-[var(--primary)]">Laybuy</span>
-            <br />
-            your favourite gadgets
-          </h1>
-          <p className="animate-rise mt-5 max-w-xl text-lg text-[var(--muted)]" style={{ animationDelay: "80ms" }}>
-            From $20 a week. No credit check. Pay it off, then take it home — powered by Airwallex.
-          </p>
-          <div className="animate-rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: "140ms" }}>
-            <Link
-              href="/shop"
-              className="inline-flex h-12 items-center rounded-full bg-[var(--primary)] px-6 text-sm font-semibold text-white transition hover:brightness-110"
-            >
-              Start shopping
-            </Link>
-            <Link
-              href="/laybuy"
-              className="inline-flex h-12 items-center rounded-full border border-[var(--ink)] bg-transparent px-6 text-sm font-semibold text-[var(--ink)] transition hover:bg-[var(--ink)] hover:text-[var(--paper)]"
-            >
-              How FlexiLaybuy works
-            </Link>
-          </div>
-        </div>
-      </section>
+    <div className="bg-white">
+      <div className="mx-auto max-w-7xl px-4 pb-4 pt-5 sm:px-6">
+        <HeroSlideshow slides={heroSlides} />
+      </div>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold">Popular categories</h2>
-          <Link href="/shop" className="text-sm font-semibold text-[var(--primary)]">
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+        <div className="mb-5 flex items-end justify-between gap-4">
+          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Shop by category</h2>
+          <Link href="/shop" className="text-sm font-bold text-[var(--primary)] hover:underline">
             View all →
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-          {popular.map((cat) => (
+          {categoryTiles.map((cat) => (
             <Link
               key={cat.id}
               href={`/shop?category=${cat.slug}`}
-              className="rounded-2xl border border-[var(--line)] bg-[var(--surface-elevated)] px-3 py-5 text-center transition hover:-translate-y-0.5 hover:border-[var(--primary)]"
+              className="group overflow-hidden rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] transition hover:border-[var(--primary)]"
             >
-              <p className="text-sm font-semibold">{cat.name}</p>
-              <p className="mt-1 text-xs text-[var(--muted)]">{cat._count.products} items</p>
+              <div className="aspect-square bg-white p-3">
+                {cat.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={cat.imageUrl}
+                    alt=""
+                    className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div className="flex h-full items-center justify-center text-xs text-[var(--muted)]">
+                    {cat.name}
+                  </div>
+                )}
+              </div>
+              <p className="truncate px-2 py-2.5 text-center text-xs font-bold uppercase tracking-wide text-[var(--ink)]">
+                {cat.name}
+              </p>
             </Link>
           ))}
         </div>
@@ -93,21 +149,30 @@ export default async function HomePage() {
       <ProductRail title="Today's best deals" href="/shop?onSale=1" products={deals.length ? deals : featured} />
       <ProductRail title="Best sellers" href="/shop" products={featured} />
 
-      <section className="border-t border-[var(--line)] bg-[var(--surface)]">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold">Why FlexiLaybuy</h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-3">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <div className="overflow-hidden rounded-[var(--radius)] bg-[var(--navy)] px-6 py-10 text-white sm:px-10">
+          <h2 className="text-2xl font-extrabold sm:text-3xl">Why Smartlaybuy</h2>
+          <p className="mt-2 max-w-xl text-sm text-white/80">
+            Genuine layby — not BNPL credit. Pay weekly, no credit check, ships when paid.
+          </p>
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {[
               ["From $20 / week", "Choose a weekly amount that fits — no interest, no hidden fees."],
-              ["No credit check", "Genuine layby, not BNPL credit. You pay for the item only."],
+              ["No credit check", "You pay for the item only. Simple layby for NZ shoppers."],
               ["Ships when paid", "We hold the goods until your final payment clears."],
             ].map(([title, body]) => (
-              <div key={title} className="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5">
-                <h3 className="text-lg font-semibold">{title}</h3>
-                <p className="mt-2 text-sm text-[var(--muted)]">{body}</p>
+              <div key={title} className="rounded-[var(--radius)] bg-white/10 p-5">
+                <h3 className="text-lg font-bold">{title}</h3>
+                <p className="mt-2 text-sm text-white/75">{body}</p>
               </div>
             ))}
           </div>
+          <Link
+            href="/signup"
+            className="mt-8 inline-flex h-11 items-center rounded-full bg-[var(--primary)] px-6 text-sm font-bold uppercase tracking-wide hover:bg-[var(--primary-hover)]"
+          >
+            Join now
+          </Link>
         </div>
       </section>
     </div>
@@ -125,14 +190,14 @@ function ProductRail({
 }) {
   if (!products.length) return null;
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="mb-6 flex items-end justify-between gap-4">
-        <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold">{title}</h2>
-        <Link href={href} className="text-sm font-semibold text-[var(--primary)]">
+    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <div className="mb-5 flex items-end justify-between gap-4">
+        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
+        <Link href={href} className="text-sm font-bold text-[var(--primary)] hover:underline">
           View all →
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         {products.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}

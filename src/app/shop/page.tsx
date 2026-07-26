@@ -31,32 +31,36 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
           }
         : {}),
     },
-    orderBy: [{ bestSeller: "desc" }, { reviews: "desc" }],
-    take: 48,
+    orderBy: [{ bestSeller: "desc" }, { priceCents: "desc" }, { name: "asc" }],
+    take: 200,
     include: { category: true },
   });
 
   const categories = await prisma.category.findMany({ orderBy: { name: "asc" } });
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-[family-name:var(--font-display)] text-4xl font-semibold">Shop</h1>
-          <p className="mt-2 text-[var(--muted)]">
+          <h1 className="text-3xl font-extrabold tracking-tight">Quick Shop</h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">
             {products.length} products{q ? ` for “${q}”` : ""}
             {category ? ` in ${category}` : ""}
           </p>
         </div>
-        <Link href="/" className="text-sm font-semibold text-[var(--primary)]">
+        <Link href="/" className="text-sm font-bold text-[var(--primary)] hover:underline">
           ← Home
         </Link>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap gap-2">
         <Link
           href="/shop"
-          className={`rounded-full px-3 py-1.5 text-sm ${!category && !onSale ? "bg-[var(--ink)] text-white" : "bg-[var(--surface)]"}`}
+          className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${
+            !category && !onSale
+              ? "bg-[var(--primary)] text-white"
+              : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[#eeeef2]"
+          }`}
         >
           All
         </Link>
@@ -64,8 +68,10 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
           <Link
             key={c.id}
             href={`/shop?category=${c.slug}`}
-            className={`rounded-full px-3 py-1.5 text-sm ${
-              category === c.slug ? "bg-[var(--ink)] text-white" : "bg-[var(--surface)]"
+            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${
+              category === c.slug
+                ? "bg-[var(--primary)] text-white"
+                : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[#eeeef2]"
             }`}
           >
             {c.name}
@@ -73,7 +79,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
         ))}
       </div>
 
-      <div className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
         {products.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}

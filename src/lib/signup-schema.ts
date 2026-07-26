@@ -1,0 +1,21 @@
+import { z } from "zod";
+
+export const signupSchema = z.object({
+  email: z.string().email("Enter a valid email"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  name: z.string().min(2, "Full name is required"),
+  dateOfBirth: z.string().min(4, "Date of birth is required"),
+  address: z.string().min(5, "Address is required"),
+  deliveryAddress: z.string().min(5, "Delivery address is required"),
+  homePhone: z.string().optional().default(""),
+  mobilePhone: z.string().min(7, "Mobile phone is required"),
+  idType: z.enum(["Drivers Licence", "Passport", "18+ Card", "Other"], {
+    message: "Select an ID type",
+  }),
+  idNumber: z.string().min(3, "ID number is required"),
+  acceptTerms: z.boolean().refine((v) => v === true, { message: "You must accept the Smartlaybuy agreement" }),
+  acceptAge: z.boolean().refine((v) => v === true, { message: "You must confirm you are 18+" }),
+  sameAsDelivery: z.boolean().optional().default(false),
+});
+
+export type SignupInput = z.infer<typeof signupSchema>;

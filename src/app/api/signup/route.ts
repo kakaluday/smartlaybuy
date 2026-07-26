@@ -1,0 +1,123 @@
+import { hash } from "bcryptjs";
+import { NextResponse } from "next/server";
+import { buildContractHtml } from "@/lib/contract-template";
+import { prisma } from "@/lib/db";
+import { sendEmail } from "@/lib/email";
+import { signupSchema } from "@/lib/signup-schema";
+
+function agreementNumber() {
+  const n = Date.now().toString().slice(-8);
+  return `SLB-${n}`;
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const parsed = signupSchema.safeParse({
+      ...body,
+      acceptTerms: body.acceptTerms === true || body.acceptTerms === "true" || body.acceptTerms === "on",
+      acceptAge: body.acceptAge === true || body.acceptAge === "true" || body.acceptAge === "on",
+      sameAsDelivery:
+        body.sameAsDelivery === true || body.sameAsDelivery === "true" || body.sameAsDelivery === "on",
+    });
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid form" },
+        { status: 400 },
+      );
+    }
+
+    const data = parsed.data;
+    const deliveryAddress = data.sameAsDelivery ? data.address : data.deliveryAddress;
+
+    const existing = await prisma.user.findUnique({ where: { email: data.email.toLowerCase() } });
+    if (existing) {
+      return NextResponse.json({ error: "An account with this email already exists. Please sign in." }, { status: 409 });
+    }
+
+    const passwordHash = await hash(data.password, 10);
+    const now = new Date();
+    const number = agreementNumber();
+
+    const user = await prisma.user.create({
+      data: {
+        email: data.email.toLowerCase(),
+        name: data.name.trim(),
+        passwordHash,
+        dateOfBirth: data.dateOfBirth,
+        address: data.address.trim(),
+        deliveryAddress: deliveryAddress.trim(),
+        homePhone: data.homePhone?.trim() || "",
+        mobilePhone: data.mobilePhone.trim(),
+        idType: data.idType,
+        idNumber: data.idNumber.trim(),
+        acceptedTermsAt: now,
+        acceptedAgeAt: now,
+      },
+    });
+
+    const contractHtml = buildContractHtml({
+      agreementNumber: number,
+      signedAt: now,
+      customerName: user.name,
+      customerEmail: user.email,
+      dateOfBirth: data.dateOfBirth,
+      address: data.address.trim(),
+      deliveryAddress: deliveryAddress.trim(),
+      homePhone: data.homePhone?.trim() || "",
+      mobilePhone: data.mobilePhone.trim(),
+      idType: data.idType,
+      idNumber: data.idNumber.trim(),
+    });
+
+    const emailResult = await sendEmail({
+      to: user.email,
+      subject: `Your Smartlaybuy Agreement ${number} — Smart Laybuy`,
+      html: `
+        <p>Kia ora ${user.name},</p>
+        <p>Welcome to Smart Laybuy. Your Smartlaybuy customer agreement is attached below (and available in your account).</p>
+        <p>Please keep this for your records. It includes your right-to-cancel notice under the Fair Trading Act and our Terms of Trade.</p>
+        <p><a href="${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3001"}/account/agreement/${number}">View your agreement online</a></p>
+        <hr/>
+        ${contractHtml}
+      `,
+    });
+
+    const agreement = await prisma.customerAgreement.create({
+      data: {
+        userId: user.id,
+        agreementNumber: number,
+        customerName: user.name,
+        customerEmail: user.email,
+        dateOfBirth: data.dateOfBirth,
+        address: data.address.trim(),
+        deliveryAddress: deliveryAddress.trim(),
+        homePhone: data.homePhone?.trim() || "",
+        mobilePhone: data.mobilePhone.trim(),
+        idType: data.idType,
+        idNumber: data.idNumber.trim(),
+        contractHtml,
+        emailedAt: emailResult.ok && !emailResult.skipped ? now : null,
+        emailStatus: !emailResult.ok ? "failed" : emailResult.skipped ? "skipped" : "sent",
+        emailError: emailResult.ok ? null : emailResult.error,
+      },
+    });
+
+    return NextResponse.json({
+      ok: true,
+      agreementNumber: agreement.agreementNumber,
+      agreementId: agreement.id,
+      emailStatus: agreement.emailStatus,
+      message:
+        agreement.emailStatus === "sent"
+          ? "Account created. Your Smartlaybuy agreement has been emailed to you."
+          : agreement.emailStatus === "skipped"
+            ? "Account created. Agreement saved — email is not configured yet (add RESEND_API_KEY). You can view/download it now."
+            : "Account created, but the agreement email failed to send. You can still view it online.",
+    });
+  } catch (err) {
+    console.error("[signup]", err);
+    return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
+  }
+}

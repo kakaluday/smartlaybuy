@@ -1,0 +1,50 @@
+{
+  "updatedAt": "2026-07-26T03:15:48.503Z",
+  "env": "prod",
+  "links": [
+    {
+      "weeklyDollars": 20,
+      "amount": 20,
+      "currency": "NZD",
+      "id": "aa12488a-ef8b-42ff-8bf9-4bbd690bd17e",
+      "url": "https://pay.airwallex.com/sghkqq3mqdxw",
+      "title": "Smart Laybuy — $20/week instalment",
+      "reusable": true,
+      "createdAt": "2026-07-26T03:15:47.677Z",
+      "env": "prod"
+    },
+    {
+      "weeklyDollars": 50,
+      "amount": 50,
+      "currency": "NZD",
+      "id": "fe0bcc52-646f-466c-aa32-a88ef6fc61ad",
+      "url": "https://pay.airwallex.com/sghkqq3mxlyl",
+      "title": "Smart Laybuy — $50/week instalment",
+      "reusable": true,
+      "createdAt": "2026-07-26T03:15:47.987Z",
+      "env": "prod"
+    },
+    {
+      "weeklyDollars": 80,
+      "amount": 80,
+      "currency": "NZD",
+      "id": "84ec350a-05c0-4b42-93c1-1fbc469acf0a",
+      "url": "https://pay.airwallex.com/sghkqq3n2u8e",
+      "title": "Smart Laybuy — $80/week instalment",
+      "reusable": true,
+      "createdAt": "2026-07-26T03:15:48.228Z",
+      "env": "prod"
+    },
+    {
+      "weeklyDollars": 100,
+      "amount": 100,
+      "currency": "NZD",
+      "id": "41694fcf-93cb-497e-b4c6-6632bb9c9333",
+      "url": "https://pay.airwallex.com/sghkqq3n8k9h",
+      "title": "Smart Laybuy — $100/week instalment",
+      "reusable": true,
+      "createdAt": "2026-07-26T03:15:48.500Z",
+      "env": "prod"
+    }
+  ]
+}

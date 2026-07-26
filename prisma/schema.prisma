@@ -3,19 +3,55 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
 model User {
-  id           String           @id @default(cuid())
-  email        String           @unique
-  name         String?
-  passwordHash String?
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
-  contracts    LaybuyContract[]
-  payments     Payment[]
+  id               String              @id @default(cuid())
+  email            String              @unique
+  name             String
+  passwordHash     String
+  dateOfBirth      String?
+  address          String?
+  deliveryAddress  String?
+  homePhone        String?
+  mobilePhone      String?
+  idType           String?
+  idNumber         String?
+  acceptedTermsAt  DateTime?
+  acceptedAgeAt    DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  contracts        LaybuyContract[]
+  payments         Payment[]
+  agreements       CustomerAgreement[]
+}
+
+model CustomerAgreement {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  agreementNumber String   @unique
+  customerName    String
+  customerEmail   String
+  dateOfBirth     String
+  address         String
+  deliveryAddress String
+  homePhone       String   @default("")
+  mobilePhone     String   @default("")
+  idType          String   @default("")
+  idNumber        String   @default("")
+  /// Snapshot of filled contract HTML emailed to the customer
+  contractHtml    String
+  emailedAt       DateTime?
+  emailStatus     String   @default("pending") // pending | sent | failed | skipped
+  emailError      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId])
+  @@index([customerEmail])
 }
 
 model Category {
@@ -53,23 +89,31 @@ model Product {
 }
 
 model LaybuyContract {
-  id            String    @id @default(cuid())
-  orderNumber   String    @unique
-  userId        String?
-  user          User?     @relation(fields: [userId], references: [id])
-  productId     String?
-  product       Product?  @relation(fields: [productId], references: [id])
-  productName   String
-  totalCents    Int
-  weeklyCents   Int
-  paidCents     Int       @default(0)
-  status        String    @default("active")
-  customerName  String?
-  customerEmail String?
-  shipsWhenPaid Boolean   @default(true)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  payments      Payment[]
+  id                        String    @id @default(cuid())
+  orderNumber               String    @unique
+  userId                    String?
+  user                      User?     @relation(fields: [userId], references: [id])
+  productId                 String?
+  product                   Product?  @relation(fields: [productId], references: [id])
+  productName               String
+  totalCents                Int
+  weeklyCents               Int
+  paidCents                 Int       @default(0)
+  status                    String    @default("active")
+  customerName              String?
+  customerEmail             String?
+  airwallexCustomerId       String?
+  airwallexPaymentConsentId String?
+  airwallexPaymentMethodId  String?
+  nextChargeAt              DateTime?
+  lastChargeError           String?   @db.Text
+  shipsWhenPaid             Boolean   @default(true)
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+  payments                  Payment[]
+
+  @@index([status, nextChargeAt])
+  @@index([airwallexCustomerId])
 }
 
 model Payment {

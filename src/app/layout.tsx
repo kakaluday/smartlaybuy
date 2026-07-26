@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { Fraunces, Geist } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { CartProvider } from "@/components/CartProvider";
 import { AnnouncementBar, SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { SmartChatbot } from "@/components/SmartChatbot";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const body = Plus_Jakarta_Sans({
+  variable: "--font-body",
   subsets: ["latin"],
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -19,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s · Smart Laybuy",
   },
   description:
-    "Buy phones, TVs, laptops and more on FlexiLaybuy. From $20/week, no credit check, ships when paid. Secure checkout with Airwallex.",
+    "Buy phones, TVs, laptops and more on Smartlaybuy. From $20/week, no credit check, ships when paid. Secure checkout with Airwallex.",
 };
 
 export default function RootLayout({
@@ -28,12 +26,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-NZ" className={`${geistSans.variable} ${fraunces.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
-        <AnnouncementBar />
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+    <html lang="en-NZ" className={`${body.variable} h-full antialiased`}>
+      <body className={`${body.className} flex min-h-full flex-col`}>
+        <CartProvider>
+          <AnnouncementBar />
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
+          <SmartChatbot />
+        </CartProvider>
       </body>
     </html>
   );

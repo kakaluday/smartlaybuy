@@ -1,0 +1,90 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+
+export type CartItem = {
+  slug: string;
+  name: string;
+  brand: string;
+  imageUrl: string;
+  priceCents: number;
+  qty: number;
+};
+
+type CartContextValue = {
+  items: CartItem[];
+  ready: boolean;
+  addItem: (item: Omit<CartItem, "qty">, qty?: number) => void;
+  removeItem: (slug: string) => void;
+  clear: () => void;
+  count: number;
+  totalCents: number;
+};
+
+const STORAGE_KEY = "smartlaybuy-cart-v1";
+const CartContext = createContext<CartContextValue | null>(null);
+
+function loadCart(): CartItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as CartItem[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setItems(loadCart());
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  }, [items, ready]);
+
+  const addItem = useCallback((item: Omit<CartItem, "qty">, qty = 1) => {
+    setItems((prev) => {
+      const existing = prev.find((p) => p.slug === item.slug);
+      if (existing) {
+        return prev.map((p) => (p.slug === item.slug ? { ...p, qty: p.qty + qty } : p));
+      }
+      return [...prev, { ...item, qty }];
+    });
+  }, []);
+
+  const removeItem = useCallback((slug: string) => {
+    setItems((prev) => prev.filter((p) => p.slug !== slug));
+  }, []);
+
+  const clear = useCallback(() => setItems([]), []);
+
+  const value = useMemo<CartContextValue>(() => {
+    const count = items.reduce((n, i) => n + i.qty, 0);
+    const totalCents = items.reduce((n, i) => n + i.priceCents * i.qty, 0);
+    return { items, ready, addItem, removeItem, clear, count, totalCents };
+  }, [items, ready, addItem, removeItem, clear]);
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error("useCart must be used within CartProvider");
+  return ctx;
+}

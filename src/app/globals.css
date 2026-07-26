@@ -1,24 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  /* Signal theme */
-  --paper: #f3efe6;
-  --surface: #ebe4d6;
+  /* Chrisco-inspired retail theme */
+  --paper: #ffffff;
+  --surface: #f5f5f7;
   --surface-elevated: #ffffff;
-  --ink: #12151c;
-  --muted: #5c6573;
-  --line: #d7cfc0;
-  --primary: #1c4fd8;
-  --primary-soft: #dce6ff;
-  --sale: #e25b3a;
-  --grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  --ink: #1a1a1a;
+  --muted: #84859c;
+  --line: #e8e8ee;
+  --primary: #da291c;
+  --primary-hover: #c02018;
+  --primary-soft: #fdeceb;
+  --sale: #da291c;
+  --navy: #1b2a4a;
+  --sky: #3b9dd6;
+  --orange: #f07a28;
+  --radius: 14px;
 }
 
 @theme inline {
   --color-background: var(--paper);
   --color-foreground: var(--ink);
-  --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-body);
 }
 
 * {
@@ -32,10 +35,9 @@ body {
 
 body {
   margin: 0;
-  background-color: var(--paper);
-  background-image: var(--grain);
+  background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-body), "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 a {
@@ -46,7 +48,7 @@ a {
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -54,19 +56,17 @@ a {
   }
 }
 
-@keyframes fade-soft {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 .animate-rise {
-  animation: rise-in 0.7s ease-out both;
+  animation: rise-in 0.55s ease-out both;
 }
 
-.animate-fade {
-  animation: fade-soft 1s ease-out both;
+.hero-slide {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+.hero-slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
 }

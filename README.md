@@ -1,11 +1,11 @@
 # Smart Laybuy
 
-Full rebuild of [smartlaybuy.com](https://smartlaybuy.com/) — Next.js storefront with FlexiLaybuy and **Airwallex** payments (no Stripe).
+Full rebuild of [smartlaybuy.com](https://smartlaybuy.com/) — Next.js storefront with Smartlaybuy and **Airwallex** payments (no Stripe).
 
 ## Stack
 
 - Next.js (App Router) + TypeScript + Tailwind
-- Prisma + SQLite locally (switch `DATABASE_URL` to Hostinger MySQL for production)
+- Prisma + **Hostinger MySQL** (SQLite optional for offline local work)
 - Airwallex Hosted Payment Page (checkout wiring in progress)
 - GitHub → Hostinger Node.js deploy
 

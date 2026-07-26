@@ -3,13 +3,13 @@ import Link from "next/link";
 export default function LaybuyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--primary)]">FlexiLaybuy</p>
-      <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl font-semibold">
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--primary)]">Smartlaybuy</p>
+      <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
         Pay weekly. Take it home when it&apos;s paid.
       </h1>
       <div className="mt-8 space-y-6 text-[var(--muted)]">
         <p>
-          FlexiLaybuy is genuine layby — not buy-now-pay-later credit. You choose a weekly amount from $20,
+          Smartlaybuy is genuine layby — not buy-now-pay-later credit. You choose a weekly amount from $20,
           pay toward your item, and we ship when the final payment clears.
         </p>
         <ol className="list-decimal space-y-3 pl-5 text-[var(--ink)]">
