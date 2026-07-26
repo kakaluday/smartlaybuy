@@ -50,12 +50,15 @@ npx prisma db push
 
 ## 5. After the site is live
 
-1. Airwallex webhook URL:  
+**Already configured (2026-07-27):**
+
+1. Airwallex webhook **Smart Laybuy production** →  
    `https://smartlaybuy.com/api/airwallex/webhook`  
-   Events: `payment_intent.succeeded`, `payment_consent.verified`  
-   Put the secret in `AIRWALLEX_WEBHOOK_SECRET` and restart.
-2. Schedule cron (hourly or daily):  
-   `curl -X POST "https://smartlaybuy.com/api/cron/weekly-charges" -H "Authorization: Bearer YOUR_CRON_SECRET"`
+   Events: `payment_intent.succeeded`, `payment_consent.created`, `payment_consent.verified`, `transfer.new`  
+   `AIRWALLEX_WEBHOOK_SECRET` is set in hPanel; restart after rotating.
+2. Hostinger cron **daily 09:00** → weekly-charges endpoint with `CRON_SECRET`.
+
+To reconfigure, see `HANDOFF.md` and `scripts/setup-airwallex-webhook.mjs` (dashboard only — API keys may lack webhook scope).
 
 ## Important
 

@@ -6,8 +6,10 @@ Full rebuild of [smartlaybuy.com](https://smartlaybuy.com/) — Next.js storefro
 
 - Next.js (App Router) + TypeScript + Tailwind
 - Prisma + **Hostinger MySQL** (SQLite optional for offline local work)
-- Airwallex Hosted Payment Page (checkout wiring in progress)
+- Airwallex Hosted Payment Page + webhooks + weekly cron (live on smartlaybuy.com)
 - GitHub → Hostinger Node.js deploy
+
+**Continuing on another computer?** Read **[HANDOFF.md](./HANDOFF.md)** first (clone, copy `.env`, production status).
 
 ## Setup
 

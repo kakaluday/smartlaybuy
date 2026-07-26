@@ -51,3 +51,11 @@ next-env.d.ts
 /.windsurf/
 skills-lock.json
 /data/page-debug-snippet.txt
+/data/shop-live.html
+/data/archive-flx-backup.txt
+/data/chrisco-*.json
+/data/signup-test.json
+/data/contract-source.txt
+/scripts/auth-probe.txt
+/scripts/tus-upload-output.txt
+/webhook-setup-result.json
