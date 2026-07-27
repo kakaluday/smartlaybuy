@@ -70,7 +70,7 @@ export function SiteHeader() {
           <a href="tel:098898537" className="hidden text-xs font-semibold lg:inline hover:text-[var(--primary)]">
             09 889 8537
           </a>
-          <Link href="/account" className="text-xs font-semibold hover:text-[var(--primary)]">
+          <Link href="/login" className="text-xs font-semibold hover:text-[var(--primary)]">
             Sign In
           </Link>
           <Link href="/signup" className="hidden text-xs font-semibold sm:inline hover:text-[var(--primary)]">

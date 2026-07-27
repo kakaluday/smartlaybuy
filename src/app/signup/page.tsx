@@ -17,7 +17,7 @@ export default function SignupPage() {
       </p>
       <p className="mt-2 text-sm text-[var(--muted)]">
         Already have an account?{" "}
-        <Link href="/account" className="font-semibold text-[var(--primary)]">
+        <Link href="/login" className="font-semibold text-[var(--primary)]">
           Sign in
         </Link>
       </p>
