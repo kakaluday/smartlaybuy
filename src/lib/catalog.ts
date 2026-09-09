@@ -27,6 +27,24 @@ export async function getSaleProducts(limit = 8) {
   });
 }
 
+export async function getPopularProducts(limit = 8) {
+  return prisma.product.findMany({
+    where: { active: true },
+    orderBy: [{ reviews: "desc" }, { rating: "desc" }],
+    take: limit,
+    include: { category: true },
+  });
+}
+
+export async function getNewArrivals(limit = 8) {
+  return prisma.product.findMany({
+    where: { active: true },
+    orderBy: [{ createdAt: "desc" }],
+    take: limit,
+    include: { category: true },
+  });
+}
+
 export async function getCategories() {
   return prisma.category.findMany({
     orderBy: { name: "asc" },

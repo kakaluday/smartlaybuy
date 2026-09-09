@@ -4,204 +4,94 @@ import { ProductCard } from "@/components/ProductCard";
 import {
   getCategories,
   getFeaturedProducts,
+  getNewArrivals,
+  getPopularProducts,
   getProductsByCategory,
-  getSaleProducts,
 } from "@/lib/catalog";
+import "./home.css";
 
 export const dynamic = "force-dynamic";
 
-const CATEGORY_ORDER = [
-  "phones",
-  "tvs",
-  "laptops",
-  "audio",
-  "gaming",
-  "appliances",
-  "furniture",
-  "smart-watches",
-];
+const CATEGORY_ORDER = ["phones", "tvs", "laptops", "audio", "gaming", "appliances", "furniture", "smart-watches"];
 
 export default async function HomePage() {
-  const [featured, tvs, phones, laptops, gaming, deals, categories] = await Promise.all([
+  const [featured, popular, tvs, phones, laptops, gaming, audio, newArrivals, categories] = await Promise.all([
     getFeaturedProducts(8),
+    getPopularProducts(5),
     getProductsByCategory("tvs", 5),
     getProductsByCategory("phones", 5),
     getProductsByCategory("laptops", 5),
     getProductsByCategory("gaming", 3),
-    getSaleProducts(5),
+    getProductsByCategory("audio", 3),
+    getNewArrivals(5),
     getCategories(),
   ]);
 
-  const categoryTiles = await Promise.all(
-    CATEGORY_ORDER.map(async (slug) => {
-      const cat = categories.find((c) => c.slug === slug);
-      if (!cat) return null;
-      const sample = await getProductsByCategory(slug, 1);
-      return {
-        ...cat,
-        imageUrl: sample[0]?.imageUrl ?? "",
-      };
-    }),
-  ).then((rows) => rows.filter(Boolean) as Array<(typeof categories)[number] & { imageUrl: string }>);
+  const categoryTiles = await Promise.all(CATEGORY_ORDER.map(async (slug) => {
+    const category = categories.find((item) => item.slug === slug);
+    if (!category) return null;
+    const sample = await getProductsByCategory(slug, 1);
+    return {...category, imageUrl: sample[0]?.imageUrl ?? ""};
+  })).then((rows) => rows.filter(Boolean) as Array<(typeof categories)[number] & {imageUrl:string}>);
 
-  const tv =
-    tvs.find((p) => /lg|samsung/i.test(`${p.brand} ${p.name}`) && p.imageUrl) ??
-    tvs.find((p) => p.imageUrl) ??
-    tvs[0];
-  const phone =
-    phones.find((p) => /apple|iphone|oppo|samsung|xiaomi/i.test(`${p.brand} ${p.name}`) && p.imageUrl) ??
-    phones.find((p) => p.imageUrl) ??
-    phones[0];
-  const other =
-    gaming.find((p) => /ps5|playstation|xbox|nintendo|switch/i.test(`${p.brand} ${p.name}`) && p.imageUrl) ??
-    gaming.find((p) => p.imageUrl) ??
-    laptops.find((p) => p.imageUrl) ??
-    featured.find((p) => p.imageUrl);
+  const heroProducts = [
+    tvs.find((p) => p.imageUrl),
+    phones.find((p) => p.imageUrl),
+    laptops.find((p) => p.imageUrl),
+    audio.find((p) => p.imageUrl),
+    gaming.find((p) => p.imageUrl),
+  ].filter(Boolean) as typeof featured;
+  const heroCopy = [
+    ["TVs", "Bring the cinema home.", "Big screens, small weekly payments.", "tvs", "sky"],
+    ["Mobile Phones", "Your next phone is closer.", "Latest technology from $20 a week.", "phones", "navy"],
+    ["Laptops & Tablets", "Power your next move.", "For work, study, creating and play.", "laptops", "sky"],
+    ["Audio", "Hear every detail.", "Premium sound with a clear payment plan.", "audio", "navy"],
+    ["Gaming", "Level up your setup.", "Consoles and gaming essentials on laybuy.", "gaming", "orange"],
+  ] as const;
+  const heroSlides:HeroSlide[] = heroProducts.map((product,index) => ({
+    id:product.id,
+    eyebrow:heroCopy[index][0],
+    title:heroCopy[index][1],
+    titleAccent:heroCopy[index][2],
+    subtitle:"No credit check. Track every payment. Ships when paid.",
+    imageUrl:product.imageUrl,
+    ctaHref:`/shop?category=${heroCopy[index][3]}`,
+    ctaLabel:`Shop ${heroCopy[index][0]}`,
+    tone:heroCopy[index][4],
+  }));
 
-  const heroSlides: HeroSlide[] = [
-    tv
-      ? {
-          id: "tv",
-          eyebrow: "TVs",
-          title: "Big screens,",
-          titleAccent: "small payments",
-          subtitle: "From $20 a week. Ships when paid.",
-          imageUrl: tv.imageUrl,
-          ctaHref: `/shop?category=tvs`,
-          ctaLabel: "Shop TVs",
-          tone: "sky",
-        }
-      : null,
-    phone
-      ? {
-          id: "phone",
-          eyebrow: "Phones",
-          title: "Latest",
-          titleAccent: "phones",
-          subtitle: "No credit check. Pay weekly.",
-          imageUrl: phone.imageUrl,
-          ctaHref: `/shop?category=phones`,
-          ctaLabel: "Shop phones",
-          tone: "navy",
-        }
-      : null,
-    other
-      ? {
-          id: "other",
-          eyebrow: other.category?.slug === "gaming" ? "Gaming" : "Gadgets",
-          title: "Pay it off,",
-          titleAccent: "then take it home",
-          subtitle: "Smartlaybuy from $20/wk.",
-          imageUrl: other.imageUrl,
-          ctaHref: other.category?.slug ? `/shop?category=${other.category.slug}` : "/shop",
-          ctaLabel: "Shop now",
-          tone: "orange",
-        }
-      : null,
-  ].filter(Boolean) as HeroSlide[];
+  return <div className="home-page">
+    <section className="home-hero"><HeroSlideshow slides={heroSlides}/></section>
 
-  return (
-    <div className="bg-white">
-      <div className="mx-auto max-w-7xl px-4 pb-4 pt-5 sm:px-6">
-        <HeroSlideshow slides={heroSlides} />
-      </div>
+    <section className="home-promises">
+      <span><b>✓</b>No credit check</span><span><b>↻</b>Flexible weekly payments</span><span><b>◇</b>Secure checkout</span><span><b>→</b>Ships when paid</span>
+    </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <div className="mb-5 flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Shop by category</h2>
-          <Link href="/shop" className="text-sm font-bold text-[var(--primary)] hover:underline">
-            View all →
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-          {categoryTiles.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/shop?category=${cat.slug}`}
-              className="group overflow-hidden rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] transition hover:border-[var(--primary)]"
-            >
-              <div className="aspect-square bg-white p-3">
-                {cat.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={cat.imageUrl}
-                    alt=""
-                    className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-[var(--muted)]">
-                    {cat.name}
-                  </div>
-                )}
-              </div>
-              <p className="truncate px-2 py-2.5 text-center text-xs font-bold uppercase tracking-wide text-[var(--ink)]">
-                {cat.name}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
+    <section className="home-categories">
+      <SectionHeading eyebrow="Discover" title="Shop by category" href="/shop" link="View all products"/>
+      <div className="home-category-grid">{categoryTiles.map((category)=><Link href={`/shop?category=${category.slug}`} key={category.id} className="home-category-card"><div><p>{category.name}</p><span>{category._count.products} products</span><b>Explore →</b></div>{category.imageUrl&&<img src={category.imageUrl} alt="" loading="lazy"/>}</Link>)}</div>
+    </section>
 
-      <ProductRail title="Big-screen TVs" href="/shop?category=tvs" products={tvs} />
-      <ProductRail title="Latest phones" href="/shop?category=phones" products={phones} />
-      <ProductRail title="Laptops" href="/shop?category=laptops" products={laptops} />
-      <ProductRail title="Today's best deals" href="/shop?onSale=1" products={deals.length ? deals : featured} />
-      <ProductRail title="Best sellers" href="/shop" products={featured} />
+    <ProductSection eyebrow="Curated for you" title="Featured products" copy="Standout technology and customer favourites, selected for SmartLayBuy." href="/shop" products={featured}/>
+    <ProductSection eyebrow="Trending now" title="Popular this week" copy="The products customers are viewing and choosing right now." href="/shop" products={popular} contrast/>
+    <CategoryFeature eyebrow="Big-screen entertainment" title="TVs for every room" copy="Discover 4K, OLED and smart TVs with a clear weekly payment plan from start to finish." href="/shop?category=tvs" products={tvs} image={tvs[0]?.imageUrl}/>
+    <ProductSection eyebrow="Stay connected" title="Mobile phones" copy="Shop the latest smartphones without a credit check." href="/shop?category=phones" products={phones}/>
+    <ProductSection eyebrow="Just landed" title="New arrivals" copy="The newest additions to the SmartLayBuy catalogue." href="/shop?sort=newest" products={newArrivals} soft/>
 
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <div className="overflow-hidden rounded-[var(--radius)] bg-[var(--navy)] px-6 py-10 text-white sm:px-10">
-          <h2 className="text-2xl font-extrabold sm:text-3xl">Why Smartlaybuy</h2>
-          <p className="mt-2 max-w-xl text-sm text-white/80">
-            Genuine layby — not BNPL credit. Pay weekly, no credit check, ships when paid.
-          </p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            {[
-              ["From $20 / week", "Choose a weekly amount that fits — no interest, no hidden fees."],
-              ["No credit check", "You pay for the item only. Simple layby for NZ shoppers."],
-              ["Ships when paid", "We hold the goods until your final payment clears."],
-            ].map(([title, body]) => (
-              <div key={title} className="rounded-[var(--radius)] bg-white/10 p-5">
-                <h3 className="text-lg font-bold">{title}</h3>
-                <p className="mt-2 text-sm text-white/75">{body}</p>
-              </div>
-            ))}
-          </div>
-          <Link
-            href="/signup"
-            className="mt-8 inline-flex h-11 items-center rounded-full bg-[var(--primary)] px-6 text-sm font-bold uppercase tracking-wide hover:bg-[var(--primary-hover)]"
-          >
-            Join now
-          </Link>
-        </div>
-      </section>
-    </div>
-  );
+    <section className="home-account-cta"><div><p>YOUR SMARTLAYBUY ACCOUNT</p><h2>Every payment.<br/>Perfectly clear.</h2><span>See the amount paid, balance remaining, next payment, history, and order status in one place.</span><div><Link href="/signup">Create an account <b>→</b></Link><Link href="/login">Sign in</Link></div></div><aside><small>ACTIVE LAYBUY</small><h3>Your progress at a glance</h3><div><span>Amount paid</span><b>$840</b></div><i><b/></i><div><span>Remaining</span><b>$560</b></div><p>Next payment · Friday</p></aside></section>
+  </div>;
 }
 
-function ProductRail({
-  title,
-  href,
-  products,
-}: {
-  title: string;
-  href: string;
-  products: Awaited<ReturnType<typeof getFeaturedProducts>>;
-}) {
-  if (!products.length) return null;
-  return (
-    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-5 flex items-end justify-between gap-4">
-        <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
-        <Link href={href} className="text-sm font-bold text-[var(--primary)] hover:underline">
-          View all →
-        </Link>
-      </div>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-        {products.map((p) => (
-          <ProductCard key={p.id} product={p} />
-        ))}
-      </div>
-    </section>
-  );
+function SectionHeading({eyebrow,title,copy,href,link}:{eyebrow:string;title:string;copy?:string;href:string;link:string}){
+  return <header className="home-section-head"><div><p>{eyebrow}</p><h2>{title}</h2>{copy&&<span>{copy}</span>}</div><Link href={href}>{link} →</Link></header>;
+}
+
+function ProductSection({eyebrow,title,copy,href,products,contrast=false,soft=false}:{eyebrow:string;title:string;copy:string;href:string;products:Awaited<ReturnType<typeof getFeaturedProducts>>;contrast?:boolean;soft?:boolean}){
+  if(!products.length)return null;
+  return <section className={`home-products ${contrast?"contrast":""} ${soft?"soft":""}`}><SectionHeading eyebrow={eyebrow} title={title} copy={copy} href={href} link="Shop all"/><div className="home-product-grid">{products.map(product=><ProductCard key={product.id} product={product}/>)}</div></section>;
+}
+
+function CategoryFeature({eyebrow,title,copy,href,products,image}:{eyebrow:string;title:string;copy:string;href:string;products:Awaited<ReturnType<typeof getFeaturedProducts>>;image?:string}){
+  if(!products.length)return null;
+  return <section className="home-category-feature"><div className="category-feature-banner"><div><p>{eyebrow}</p><h2>{title}</h2><span>{copy}</span><Link href={href}>Shop TVs <b>→</b></Link></div>{image&&<img src={image} alt="Featured television"/>}</div><div className="home-product-grid compact">{products.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></section>;
 }
