@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HeroSlideshow, type HeroSlide } from "@/components/HeroSlideshow";
 import { ProductCard } from "@/components/ProductCard";
+import { CatalogImage } from "@/components/CatalogImage";
 import {
   getCategories,
   getFeaturedProducts,
@@ -69,7 +70,7 @@ export default async function HomePage() {
 
     <section className="home-categories">
       <SectionHeading eyebrow="Discover" title="Shop by category" href="/shop" link="View all products"/>
-      <div className="home-category-grid">{categoryTiles.map((category)=><Link href={`/shop?category=${category.slug}`} key={category.id} className="home-category-card"><div><p>{category.name}</p><span>{category._count.products} products</span><b>Explore →</b></div>{category.imageUrl&&<img src={category.imageUrl} alt="" loading="lazy"/>}</Link>)}</div>
+      <div className="home-category-grid">{categoryTiles.map((category)=><Link href={`/shop?category=${category.slug}`} key={category.id} className="home-category-card"><div><p>{category.name}</p><span>{category._count.products} products</span><b>Explore →</b></div><CatalogImage src={category.imageUrl} alt={category.name} eager/></Link>)}</div>
     </section>
 
     <ProductSection eyebrow="Curated for you" title="Featured products" copy="Standout technology and customer favourites, selected for SmartLayBuy." href="/shop" products={featured}/>
@@ -88,10 +89,10 @@ function SectionHeading({eyebrow,title,copy,href,link}:{eyebrow:string;title:str
 
 function ProductSection({eyebrow,title,copy,href,products,contrast=false,soft=false}:{eyebrow:string;title:string;copy:string;href:string;products:Awaited<ReturnType<typeof getFeaturedProducts>>;contrast?:boolean;soft?:boolean}){
   if(!products.length)return null;
-  return <section className={`home-products ${contrast?"contrast":""} ${soft?"soft":""}`}><SectionHeading eyebrow={eyebrow} title={title} copy={copy} href={href} link="Shop all"/><div className="home-product-grid">{products.map(product=><ProductCard key={product.id} product={product}/>)}</div></section>;
+  return <section className={`home-products ${contrast?"contrast":""} ${soft?"soft":""}`}><SectionHeading eyebrow={eyebrow} title={title} copy={copy} href={href} link="Shop all"/><div className="home-product-grid">{products.map(product=><ProductCard key={product.id} product={product} eagerImage/>)}</div></section>;
 }
 
 function CategoryFeature({eyebrow,title,copy,href,products,image}:{eyebrow:string;title:string;copy:string;href:string;products:Awaited<ReturnType<typeof getFeaturedProducts>>;image?:string}){
   if(!products.length)return null;
-  return <section className="home-category-feature"><div className="category-feature-banner"><div><p>{eyebrow}</p><h2>{title}</h2><span>{copy}</span><Link href={href}>Shop TVs <b>→</b></Link></div>{image&&<img src={image} alt="Featured television"/>}</div><div className="home-product-grid compact">{products.slice(0,4).map(product=><ProductCard key={product.id} product={product}/>)}</div></section>;
+  return <section className="home-category-feature"><div className="category-feature-banner"><div><p>{eyebrow}</p><h2>{title}</h2><span>{copy}</span><Link href={href}>Shop TVs <b>→</b></Link></div><CatalogImage src={image??""} alt="Featured television" eager/></div><div className="home-product-grid compact">{products.slice(0,4).map(product=><ProductCard key={product.id} product={product} eagerImage/>)}</div></section>;
 }

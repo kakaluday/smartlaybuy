@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CatalogImage } from "@/components/CatalogImage";
 
 export type HeroSlide = {
   id: string;
@@ -85,14 +86,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                 }`}
                 aria-hidden={i !== index}
               >
-                {slide.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={slide.imageUrl}
-                    alt=""
-                    className="h-full max-h-[240px] w-full object-contain drop-shadow-md sm:max-h-none"
-                  />
-                ) : null}
+                <CatalogImage src={slide.imageUrl} alt={`${slide.eyebrow} featured product`} eager className="h-full max-h-[240px] w-full bg-transparent drop-shadow-md sm:max-h-none"/>
               </div>
             ))}
           </div>

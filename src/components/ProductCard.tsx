@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AddNowButton } from "@/components/AddNowButton";
+import { CatalogImage } from "@/components/CatalogImage";
 import { effectiveWeekly, money } from "@/lib/money";
 
 type ProductCardProps = {
@@ -14,25 +15,16 @@ type ProductCardProps = {
     reviews: number;
     onSale: boolean;
   };
+  eagerImage?: boolean;
 };
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, eagerImage = false }: ProductCardProps) {
   const weekly = effectiveWeekly(product.priceCents, 2000);
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-[var(--radius)] border border-[var(--line)] bg-white">
       <Link href={`/product/${product.slug}`} className="relative aspect-square bg-[var(--surface)]">
-        {product.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={product.imageUrl}
-            alt={product.name}
-            className="h-full w-full object-contain p-4 transition duration-300 group-hover:scale-[1.03]"
-            loading="lazy"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-sm text-[var(--muted)]">No image</div>
-        )}
+        <CatalogImage src={product.imageUrl} alt={product.name} eager={eagerImage} className="h-full w-full p-4 transition duration-300 group-hover:scale-[1.03]"/>
         {product.onSale ? (
           <span className="absolute left-3 top-3 rounded-full bg-[var(--primary)] px-2.5 py-1 text-[11px] font-bold uppercase text-white">
             Sale
