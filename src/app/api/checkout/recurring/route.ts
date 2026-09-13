@@ -9,6 +9,7 @@ import {
 } from "@/lib/airwallex";
 import { prisma } from "@/lib/db";
 import { weeksFor } from "@/lib/money";
+import { getSessionUserId } from "@/lib/session";
 
 export const runtime = "nodejs";
 
@@ -90,10 +91,12 @@ export async function POST(req: Request) {
   });
 
   const firstProduct = await prisma.product.findUnique({ where: { slug: items[0].slug } });
+  const userId = await getSessionUserId();
 
   const contract = await prisma.laybuyContract.create({
     data: {
       orderNumber,
+      userId: userId || undefined,
       productId: firstProduct?.id,
       productName,
       totalCents,
@@ -105,6 +108,7 @@ export async function POST(req: Request) {
       airwallexCustomerId: customer.id,
       payments: {
         create: {
+          userId: userId || undefined,
           amountCents: weeklyCents,
           currency: "NZD",
           status: "pending",

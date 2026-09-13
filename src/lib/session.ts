@@ -1,9 +1,27 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
+import type { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 
 const COOKIE_NAME = "slb_session";
 const MAX_AGE_SEC = 60 * 60 * 24 * 30;
+
+function shouldUseSecureCookies() {
+  return (
+    process.env.NODE_ENV === "production" ||
+    (process.env.NEXT_PUBLIC_APP_URL ?? "").startsWith("https://")
+  );
+}
+
+function sessionCookieOptions(maxAge = MAX_AGE_SEC) {
+  return {
+    httpOnly: true,
+    secure: shouldUseSecureCookies(),
+    sameSite: "lax" as const,
+    path: "/",
+    maxAge,
+  };
+}
 
 function sessionSecret() {
   const secret = process.env.NEXTAUTH_SECRET?.trim();
@@ -46,15 +64,18 @@ function decodeSession(token: string): { userId: string; exp: number } | null {
   }
 }
 
+/** Prefer this in Route Handlers — Set-Cookie on the response is reliable on Hostinger. */
+export function applySessionCookie(response: NextResponse, userId: string) {
+  response.cookies.set(COOKIE_NAME, encodeSession(userId), sessionCookieOptions());
+}
+
+export function clearSessionOnResponse(response: NextResponse) {
+  response.cookies.set(COOKIE_NAME, "", sessionCookieOptions(0));
+}
+
 export async function setSessionCookie(userId: string) {
   const store = await cookies();
-  store.set(COOKIE_NAME, encodeSession(userId), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: MAX_AGE_SEC,
-  });
+  store.set(COOKIE_NAME, encodeSession(userId), sessionCookieOptions());
 }
 
 export async function clearSessionCookie() {
@@ -69,31 +90,79 @@ export async function getSessionUserId() {
   return decodeSession(token)?.userId ?? null;
 }
 
+/** Attach guest checkout orders to the logged-in account when emails match. */
+export async function linkUserContracts(userId: string, email: string) {
+  const normalized = email.toLowerCase();
+  await prisma.laybuyContract.updateMany({
+    where: {
+      userId: null,
+      OR: [{ customerEmail: normalized }, { customerEmail: email }],
+    },
+    data: { userId },
+  });
+
+  await prisma.payment.updateMany({
+    where: {
+      userId: null,
+      contract: { userId },
+    },
+    data: { userId },
+  });
+}
+
 export async function getCurrentUser() {
   const userId = await getSessionUserId();
   if (!userId) return null;
-  return prisma.user.findUnique({
+
+  const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
       id: true,
       email: true,
       name: true,
+      dateOfBirth: true,
+      address: true,
+      deliveryAddress: true,
+      homePhone: true,
+      mobilePhone: true,
+      idType: true,
+      idNumber: true,
       agreements: {
         orderBy: { createdAt: "desc" },
         select: { agreementNumber: true, createdAt: true, emailStatus: true },
       },
-      contracts: {
-        orderBy: { createdAt: "desc" },
-        take: 10,
-        select: {
-          orderNumber: true,
-          status: true,
-          productName: true,
-          totalCents: true,
-          paidCents: true,
-          weeklyCents: true,
-        },
+      payments: {
+        where: { status: "succeeded" },
+        select: { id: true, amountCents: true },
       },
     },
   });
+
+  if (!user) return null;
+
+  await linkUserContracts(user.id, user.email);
+
+  const contracts = await prisma.laybuyContract.findMany({
+    where: {
+      OR: [{ userId: user.id }, { customerEmail: user.email }, { customerEmail: user.email.toLowerCase() }],
+    },
+    orderBy: { createdAt: "desc" },
+    select: {
+      orderNumber: true,
+      status: true,
+      productName: true,
+      totalCents: true,
+      paidCents: true,
+      weeklyCents: true,
+      nextChargeAt: true,
+      createdAt: true,
+      payments: {
+        where: { status: "succeeded" },
+        select: { id: true, amountCents: true, createdAt: true },
+        orderBy: { createdAt: "asc" },
+      },
+    },
+  });
+
+  return { ...user, contracts };
 }

@@ -62,13 +62,45 @@ a {
   animation: rise-in 0.55s ease-out both;
 }
 
-.hero-slide {
+.hero-slide-layer {
   opacity: 0;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.85s ease;
   pointer-events: none;
 }
 
-.hero-slide.is-active {
+.hero-slide-layer.is-active {
   opacity: 1;
   pointer-events: auto;
+}
+
+.hero-copy-in {
+  animation: hero-copy-in 0.65s ease-out both;
+}
+
+@keyframes hero-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-progress {
+  animation: hero-progress-fill 6.5s linear forwards;
+}
+
+.hero-progress-paused {
+  transform: scaleX(var(--hero-progress, 0.5));
 }
