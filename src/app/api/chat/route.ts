@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { canonicalStoredSlug } from "@/lib/slug";
 import { money, weeklyOptionsFor } from "@/lib/money";
 import {
   buildReply,
@@ -80,17 +81,18 @@ export async function POST(req: Request) {
       },
       orderBy: [{ bestSeller: "desc" }, { reviews: "desc" }],
       take: 4,
-      select: { name: true, slug: true, priceCents: true },
+      select: { name: true, slug: true, brand: true, priceCents: true },
     });
 
     if (rows.length) {
       products = rows.map((p) => {
         const weekly = weeklyOptionsFor(p.priceCents)[0];
+        const slug = canonicalStoredSlug(p.brand, p.slug);
         return {
           name: p.name,
-          slug: p.slug,
+          slug,
           weeklyFrom: weekly ? money(weekly.weeklyCents) : money(2000),
-          href: `/product/${p.slug}`,
+          href: `/product/${slug}`,
         };
       });
     }

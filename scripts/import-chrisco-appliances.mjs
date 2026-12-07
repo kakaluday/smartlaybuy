@@ -10,20 +10,13 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { PrismaClient } from "@prisma/client";
+import { productSlug, slugify } from "./product-slug.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const prisma = new PrismaClient();
 
 const DEFAULT_RAW = path.join(__dirname, "..", "data", "chrisco-appliances-raw.json");
 const OUT_FILE = path.join(__dirname, "..", "data", "chrisco-appliances.json");
-
-function slugify(input) {
-  return input
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "")
-    .slice(0, 80);
-}
 
 function guessBrand(name) {
   const known = [
@@ -159,7 +152,7 @@ async function main() {
   let upserted = 0;
 
   for (const p of unique) {
-    let slug = slugify(`${p.brand}-${p.name}`) || slugify(p.id);
+    let slug = productSlug(p.brand, p.name) || slugify(p.id).slice(0, 80);
     if (usedSlugs.has(slug)) slug = `${slug}-${p.code}`;
     usedSlugs.add(slug);
 

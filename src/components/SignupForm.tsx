@@ -3,24 +3,65 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { dobError, maskDobInput, normalizeDob } from "@/lib/dob";
+
+type FieldErrors = Record<string, string>;
 
 export function SignupForm() {
   const router = useRouter();
   const [sameAsDelivery, setSameAsDelivery] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [success, setSuccess] = useState<{ number: string; message: string } | null>(null);
+
+  function collectErrors(form: FormData): FieldErrors {
+    const next: FieldErrors = {};
+    const requiredText: Array<[string, string]> = [
+      ["name", "Full legal name is required"],
+      ["email", "Email is required"],
+      ["address", "Address is required"],
+      ["mobilePhone", "Mobile is required"],
+      ["idNumber", "ID number is required"],
+    ];
+    for (const [name, message] of requiredText) {
+      if (!String(form.get(name) || "").trim()) next[name] = message;
+    }
+    const email = String(form.get("email") || "").trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = "Enter a valid email";
+
+    const password = String(form.get("password") || "");
+    if (!password) next.password = "Password is required";
+    else if (password.length < 8) next.password = "Password must be at least 8 characters";
+
+    const dob = String(form.get("dateOfBirth") || "");
+    const dobMessage = dobError(dob);
+    if (dobMessage) next.dateOfBirth = dobMessage;
+
+    if (!sameAsDelivery && String(form.get("deliveryAddress") || "").trim().length < 5) {
+      next.deliveryAddress = "Delivery address is required";
+    }
+    if (!String(form.get("idType") || "")) next.idType = "Select an ID type";
+    if (form.get("acceptTerms") !== "on") next.acceptTerms = "You need to accept the terms";
+    if (form.get("acceptAge") !== "on") next.acceptAge = "You need to confirm you are 18 or older";
+    return next;
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
-    setLoading(true);
     const form = new FormData(e.currentTarget);
+    const nextErrors = collectErrors(form);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
+
+    setLoading(true);
+    const dateOfBirth = normalizeDob(String(form.get("dateOfBirth") || "")) || "";
     const payload = {
       name: String(form.get("name") || ""),
       email: String(form.get("email") || ""),
       password: String(form.get("password") || ""),
-      dateOfBirth: String(form.get("dateOfBirth") || ""),
+      dateOfBirth,
       address: String(form.get("address") || ""),
       deliveryAddress: String(form.get("deliveryAddress") || ""),
       homePhone: String(form.get("homePhone") || ""),
@@ -74,18 +115,24 @@ export function SignupForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-8">
+    <form onSubmit={onSubmit} noValidate className="space-y-8">
+      <p className="text-sm text-[var(--muted)]">
+        Fields marked <RequiredMark /> are required for your layby agreement.
+      </p>
+
       <section className="space-y-4">
         <h2 className="text-xl font-extrabold tracking-tight">Account</h2>
-        <Field label="Full legal name" name="name" required autoComplete="name" />
-        <Field label="Email" name="email" type="email" required autoComplete="email" />
+        <Field label="Full legal name" name="name" required autoComplete="name" error={errors.name} />
+        <Field label="Email" name="email" type="email" required autoComplete="email" error={errors.email} />
         <Field
           label="Password"
           name="password"
           type="password"
           required
+          minLength={8}
           autoComplete="new-password"
           hint="At least 8 characters"
+          error={errors.password}
         />
       </section>
 
@@ -94,8 +141,8 @@ export function SignupForm() {
         <p className="text-sm text-[var(--muted)]">
           These details appear on your Smartlaybuy sale agreement (same fields as our layby contract).
         </p>
-        <Field label="Date of birth" name="dateOfBirth" type="date" required />
-        <Field label="Address" name="address" required autoComplete="street-address" />
+        <DobField error={errors.dateOfBirth} />
+        <Field label="Address" name="address" required autoComplete="street-address" error={errors.address} />
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -106,13 +153,20 @@ export function SignupForm() {
           Delivery address same as above
         </label>
         {!sameAsDelivery ? (
-          <Field label="Delivery address" name="deliveryAddress" required />
+          <Field label="Delivery address" name="deliveryAddress" required error={errors.deliveryAddress} />
         ) : (
           <input type="hidden" name="deliveryAddress" value="" />
         )}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Home phone" name="homePhone" type="tel" autoComplete="tel" />
-          <Field label="Mobile" name="mobilePhone" type="tel" required autoComplete="tel" />
+          <Field
+            label="Mobile"
+            name="mobilePhone"
+            type="tel"
+            required
+            autoComplete="tel"
+            error={errors.mobilePhone}
+          />
         </div>
       </section>
 
@@ -120,10 +174,13 @@ export function SignupForm() {
         <h2 className="text-xl font-extrabold tracking-tight">Identification</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm">
-            <span className="mb-1.5 block font-medium">ID type</span>
+            <span className="mb-1.5 block font-medium">
+              ID type <RequiredMark />
+            </span>
             <select
               name="idType"
               required
+              aria-invalid={errors.idType ? true : undefined}
               className="h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--surface-elevated)] px-3 outline-none ring-[var(--primary)] focus:ring-2"
               defaultValue=""
             >
@@ -135,8 +192,9 @@ export function SignupForm() {
               <option>18+ Card</option>
               <option>Other</option>
             </select>
+            {errors.idType ? <FieldError message={errors.idType} /> : null}
           </label>
-          <Field label="ID number" name="idNumber" required />
+          <Field label="ID number" name="idNumber" required error={errors.idNumber} />
         </div>
       </section>
 
@@ -153,13 +211,15 @@ export function SignupForm() {
             <Link href="/legal/terms" className="font-semibold text-[var(--primary)] underline">
               Terms and Conditions of Sale
             </Link>
-            , and consent to electronic notices.
+            , and consent to electronic notices. <RequiredMark />
           </span>
         </label>
+        {errors.acceptTerms ? <FieldError message={errors.acceptTerms} /> : null}
         <label className="flex items-start gap-2">
           <input type="checkbox" name="acceptAge" required className="mt-1 size-4 accent-[var(--primary)]" />
-          <span>I confirm I am at least 18 years of age, and the information I provided is true and correct.</span>
+          <span>I confirm I am at least 18 years of age, and the information I provided is true and correct. <RequiredMark /></span>
         </label>
+        {errors.acceptAge ? <FieldError message={errors.acceptAge} /> : null}
       </section>
 
       {error ? <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
@@ -175,6 +235,46 @@ export function SignupForm() {
   );
 }
 
+function RequiredMark() {
+  return (
+    <span className="text-[var(--primary)]" aria-hidden="true">
+      *
+    </span>
+  );
+}
+
+function FieldError({ message }: { message: string }) {
+  return <span className="mt-1 block text-xs font-semibold text-red-700">{message}</span>;
+}
+
+function DobField({ error }: { error?: string }) {
+  const [value, setValue] = useState("");
+  return (
+    <label className="block text-sm">
+      <span className="mb-1.5 block font-medium">
+        Date of birth <RequiredMark />
+      </span>
+      <input
+        name="dateOfBirth"
+        type="text"
+        inputMode="numeric"
+        required
+        autoComplete="bday"
+        placeholder="dd/mm/yyyy"
+        title="Date of birth in New Zealand format: dd/mm/yyyy"
+        pattern="\d{2}/\d{2}/\d{4}"
+        minLength={10}
+        maxLength={10}
+        value={value}
+        aria-invalid={error ? true : undefined}
+        onChange={(e) => setValue(maskDobInput(e.target.value))}
+        className="h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--surface-elevated)] px-3 outline-none ring-[var(--primary)] focus:ring-2"
+      />
+      {error ? <FieldError message={error} /> : <span className="mt-1 block text-xs text-[var(--muted)]">New Zealand format: dd/mm/yyyy</span>}
+    </label>
+  );
+}
+
 function Field({
   label,
   name,
@@ -182,6 +282,8 @@ function Field({
   required,
   autoComplete,
   hint,
+  error,
+  minLength,
 }: {
   label: string;
   name: string;
@@ -189,18 +291,24 @@ function Field({
   required?: boolean;
   autoComplete?: string;
   hint?: string;
+  error?: string;
+  minLength?: number;
 }) {
   return (
     <label className="block text-sm">
-      <span className="mb-1.5 block font-medium">{label}</span>
+      <span className="mb-1.5 block font-medium">
+        {label} {required ? <RequiredMark /> : null}
+      </span>
       <input
         name={name}
         type={type}
         required={required}
+        minLength={minLength}
         autoComplete={autoComplete}
+        aria-invalid={error ? true : undefined}
         className="h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--surface-elevated)] px-3 outline-none ring-[var(--primary)] focus:ring-2"
       />
-      {hint ? <span className="mt-1 block text-xs text-[var(--muted)]">{hint}</span> : null}
+      {error ? <FieldError message={error} /> : hint ? <span className="mt-1 block text-xs text-[var(--muted)]">{hint}</span> : null}
     </label>
   );
 }

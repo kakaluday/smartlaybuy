@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { buildContractHtml } from "@/lib/contract-template";
 import { prisma } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
+import { normalizeDob } from "@/lib/dob";
 import { signupSchema } from "@/lib/signup-schema";
 
 function agreementNumber() {
@@ -29,6 +30,10 @@ export async function POST(req: Request) {
     }
 
     const data = parsed.data;
+    const dateOfBirth = normalizeDob(data.dateOfBirth);
+    if (!dateOfBirth) {
+      return NextResponse.json({ error: "Enter a valid date of birth (dd/mm/yyyy)" }, { status: 400 });
+    }
     const deliveryAddress = data.sameAsDelivery ? data.address : data.deliveryAddress;
 
     const existing = await prisma.user.findUnique({ where: { email: data.email.toLowerCase() } });
@@ -45,7 +50,7 @@ export async function POST(req: Request) {
         email: data.email.toLowerCase(),
         name: data.name.trim(),
         passwordHash,
-        dateOfBirth: data.dateOfBirth,
+        dateOfBirth,
         address: data.address.trim(),
         deliveryAddress: deliveryAddress.trim(),
         homePhone: data.homePhone?.trim() || "",
@@ -62,7 +67,7 @@ export async function POST(req: Request) {
       signedAt: now,
       customerName: user.name,
       customerEmail: user.email,
-      dateOfBirth: data.dateOfBirth,
+      dateOfBirth,
       address: data.address.trim(),
       deliveryAddress: deliveryAddress.trim(),
       homePhone: data.homePhone?.trim() || "",
@@ -90,7 +95,7 @@ export async function POST(req: Request) {
         agreementNumber: number,
         customerName: user.name,
         customerEmail: user.email,
-        dateOfBirth: data.dateOfBirth,
+        dateOfBirth,
         address: data.address.trim(),
         deliveryAddress: deliveryAddress.trim(),
         homePhone: data.homePhone?.trim() || "",

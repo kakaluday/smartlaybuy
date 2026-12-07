@@ -1,10 +1,14 @@
 import { z } from "zod";
+import { dobError } from "@/lib/dob";
 
 export const signupSchema = z.object({
   email: z.string().email("Enter a valid email"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   name: z.string().min(2, "Full name is required"),
-  dateOfBirth: z.string().min(4, "Date of birth is required"),
+  dateOfBirth: z.string().superRefine((value, ctx) => {
+    const message = dobError(value);
+    if (message) ctx.addIssue({ code: "custom", message });
+  }),
   address: z.string().min(5, "Address is required"),
   deliveryAddress: z.string().min(5, "Delivery address is required"),
   homePhone: z.string().optional().default(""),

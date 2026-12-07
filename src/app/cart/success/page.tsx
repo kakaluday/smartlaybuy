@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { syncPaymentIntentById } from "@/lib/billing";
 import { prisma } from "@/lib/db";
 import { money } from "@/lib/money";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Order received",
+  description: "Your Smart Laybuy payment was received. We’ll email your agreement and delivery details.",
+};
 
 type SearchParams = Promise<{ order?: string }>;
 

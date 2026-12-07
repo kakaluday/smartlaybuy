@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s · Smart Laybuy",
   },
   description:
-    "Buy phones, TVs, laptops and more on Smartlaybuy. From $20/week, no credit check, ships when paid. Secure checkout with Airwallex.",
+    "Kiwi-owned layby for phones, TVs, laptops and more. From $20/week, delivered after 10 prompt weekly payments, or buy now at the full listed price. NZ-wide shipping.",
 };
 
 export default function RootLayout({

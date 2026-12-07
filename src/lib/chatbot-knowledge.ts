@@ -32,21 +32,21 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "what is",
     ],
     answer:
-      "Pick a product, create your Smart Laybuy Limited account, choose a weekly amount from $20, and pay securely with Airwallex. Once the full price is paid, delivery is approved and we ship to your door.\n\nThe total price never changes — no interest, no credit check. You can cancel before delivery (a fee may apply under our Terms).",
+      "Pick a product and create your Smart Laybuy Limited account. Laybuy is weekly payments from $20 with Airwallex — we deliver after 10 prompt weekly payments. You can also buy now at the full listed price. We ship NZ-wide.\n\nNo interest is added to the listed price. Delivery, cancellation, storage, and redelivery charges can apply under our Terms. We do not run a credit check to get started; our Terms allow a creditworthiness check where the law permits.",
   },
   {
     id: "credit-check",
     title: "Credit check",
     keywords: ["credit", "check", "score", "finance", "loan", "bnpl", "approval"],
     answer:
-      "No credit check. Smartlaybuy is genuine layby — not buy-now-pay-later credit. We do not run a credit check.",
+      "Smartlaybuy is genuine layby — not buy-now-pay-later credit. We do not run a credit check to get you started. Our Terms allow us to assess creditworthiness where the law permits.",
   },
   {
     id: "delivery",
     title: "Delivery",
     keywords: ["deliver", "delivery", "ship", "shipping", "tracking", "when do i get", "arrive", "postage"],
     answer:
-      "Once you have paid the product off in full and the final payment has cleared, delivery is approved. You’ll get confirmation and tracking so you can follow the order to your door. NZ delivery applies as set out at checkout and in your agreement.",
+      "On laybuy we deliver after 10 prompt weekly payments. You can also buy now at the full listed price. NZ-wide shipping is available. You’ll get confirmation and tracking so you can follow the order. Delivery, redelivery, and storage charges can apply as set out in the Terms.",
   },
   {
     id: "order",
@@ -60,7 +60,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     title: "Pay faster or slower",
     keywords: ["faster", "sooner", "asap", "increase", "decrease", "weekly", "change payment", "pay off"],
     answer:
-      "Want delivery sooner? Increase your weekly payments. Need more time? Decrease them (subject to our $20 minimum).\n\nEmail info@smartlaybuy.com or call 09 889 8537. The total price never changes — only how long it takes to pay it off.",
+      "You can ask us to increase or decrease your weekly amount (the minimum is $20). On laybuy we deliver after 10 prompt weekly payments. You can also buy now at the full listed price.\n\nEmail info@smartlaybuy.com or call 09 889 8537. No interest is added to the listed price.",
   },
   {
     id: "payments",
@@ -109,14 +109,14 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     title: "Minimum weekly amount",
     keywords: ["minimum", "$20", "20", "from", "cheap", "afford"],
     answer:
-      "Weekly Smartlaybuy starts from $20. You choose an amount that suits you (from $20 up), and once the full product price is paid, we ship.",
+      "Weekly Smartlaybuy starts from $20. You can also buy now at the full listed price. On laybuy, we deliver after 10 prompt weekly payments.",
   },
   {
     id: "interest",
     title: "Interest and fees",
     keywords: ["interest", "fee", "fees", "cost", "extra", "hidden", "charge"],
     answer:
-      "What you see is what you get — the total price never changes. There are no interest charges. A cancellation fee may apply if you cancel before delivery, as set out in our Terms.",
+      "No interest is added to the listed price. Delivery, cancellation, storage, and redelivery charges can apply in the situations set out in our Terms.",
   },
   {
     id: "cancel",

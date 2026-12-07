@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountProfileForm } from "@/components/AccountProfileForm";
 import { LogoutButton } from "@/components/LogoutButton";
 import { getCurrentUser } from "@/lib/session";
 import { money, weeksFor } from "@/lib/money";
+
+export const metadata: Metadata = {
+  title: "Your account",
+  description: "View your Smart Laybuy agreements, payments, and profile.",
+};
 
 function statusLabel(status: string) {
   switch (status) {

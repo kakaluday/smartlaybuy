@@ -8,6 +8,7 @@ import {
   weeklyInstallmentConsent,
 } from "@/lib/airwallex";
 import { prisma } from "@/lib/db";
+import { findProductBySlug } from "@/lib/products";
 import { weeksFor } from "@/lib/money";
 import { getSessionUserId } from "@/lib/session";
 
@@ -90,7 +91,8 @@ export async function POST(req: Request) {
     },
   });
 
-  const firstProduct = await prisma.product.findUnique({ where: { slug: items[0].slug } });
+  const resolvedProduct = await findProductBySlug(items[0].slug);
+  const firstProduct = resolvedProduct?.product;
   const userId = await getSessionUserId();
 
   const contract = await prisma.laybuyContract.create({

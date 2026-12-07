@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/db";
+import { findProductBySlug } from "@/lib/products";
+import { canonicalStoredSlug, slugify as brandSlug, unfoldDoubledPrefix } from "@/lib/slug";
 import previewCatalog from "../../data/catalog.json";
 
 type PreviewItem=(typeof previewCatalog)[number];
@@ -65,4 +67,84 @@ export async function getCategories() {
       _count: { select: { products: true } },
     },
   });
+}
+
+type CatalogSearch = {
+  q?: string;
+  category?: string;
+  onSale?: boolean;
+  bestSeller?: boolean;
+  sort?: string;
+};
+
+export async function searchProducts(opts: CatalogSearch) {
+  if (usePreview) {
+    const q = opts.q?.trim().toLowerCase();
+    let items = previewProducts.filter((item) => {
+      if (opts.onSale && !item.onSale) return false;
+      if (opts.bestSeller && !item.bestSeller) return false;
+      if (opts.category && item.category.slug !== opts.category) return false;
+      if (q && !`${item.name} ${item.brand} ${item.description}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (opts.sort === "newest") items = [...items].reverse();
+    else {
+      items = [...items].sort(
+        (a, b) =>
+          Number(b.bestSeller) - Number(a.bestSeller) || b.priceCents - a.priceCents || a.name.localeCompare(b.name),
+      );
+    }
+    return items.slice(0, 200);
+  }
+
+  return prisma.product.findMany({
+    where: {
+      active: true,
+      ...(opts.onSale ? { onSale: true } : {}),
+      ...(opts.bestSeller ? { bestSeller: true } : {}),
+      ...(opts.category ? { category: { slug: opts.category } } : {}),
+      ...(opts.q?.trim()
+        ? {
+            OR: [
+              { name: { contains: opts.q.trim() } },
+              { brand: { contains: opts.q.trim() } },
+              { description: { contains: opts.q.trim() } },
+            ],
+          }
+        : {}),
+    },
+    orderBy:
+      opts.sort === "newest"
+        ? [{ createdAt: "desc" }]
+        : [{ bestSeller: "desc" }, { priceCents: "desc" }, { name: "asc" }],
+    take: 200,
+    include: { category: true },
+  });
+}
+
+function resolvePreviewProduct(slug: string) {
+  const direct = previewProducts.find((item) => item.slug === slug);
+  if (direct) {
+    const canonical = canonicalStoredSlug(direct.brand, direct.slug);
+    const owner = previewProducts.find((item) => item.slug === canonical);
+    if (!owner || owner.id === direct.id) return { product: direct, canonical };
+    return { product: direct, canonical: direct.slug };
+  }
+
+  const folded = unfoldDoubledPrefix(slug);
+  if (folded) {
+    const renamed = previewProducts.find(
+      (item) => item.slug === folded.deduped && brandSlug(item.brand) === folded.prefix,
+    );
+    if (renamed) return { product: renamed, canonical: canonicalStoredSlug(renamed.brand, renamed.slug) };
+  }
+
+  const match = previewProducts.find((item) => canonicalStoredSlug(item.brand, item.slug) === slug);
+  if (match) return { product: match, canonical: slug };
+  return null;
+}
+
+export async function getProductBySlug(slug: string) {
+  if (usePreview) return resolvePreviewProduct(slug);
+  return findProductBySlug(slug);
 }
