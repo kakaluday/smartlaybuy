@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { CatalogImage } from "@/components/CatalogImage";
 import { useCart } from "@/components/CartProvider";
 import { money, weeksFor, WEEKLY_AMOUNT_CENTS } from "@/lib/money";
+import { canonicalStoredSlug } from "@/lib/slug";
 
 type Props = {
   /** Kept for backward compat; recurring checkout no longer uses one-off payment links */
   payLinks?: Partial<Record<20 | 50 | 80 | 100, string>>;
+  buyNow?: boolean;
 };
 
-export function CheckoutClient(_props: Props) {
+export function CheckoutClient({ buyNow = false }: Props) {
   const { items, ready, removeItem, totalCents, count, clear } = useCart();
   const [weeklyCents, setWeeklyCents] = useState(2000);
   const [name, setName] = useState("");
@@ -103,7 +106,9 @@ export function CheckoutClient(_props: Props) {
     return (
       <div className="rounded-[var(--radius)] border border-[var(--line)] bg-white p-8 text-center">
         <h2 className="text-xl font-extrabold">Your cart is empty</h2>
-        <p className="mt-2 text-sm text-[var(--muted)]">Add a product, then choose your weekly amount here.</p>
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          Add a product, then laybuy it or buy it now at the full listed price.
+        </p>
         <Link
           href="/shop"
           className="mt-6 inline-flex h-11 items-center rounded-full bg-[var(--primary)] px-5 text-sm font-bold uppercase tracking-wide text-white hover:bg-[var(--primary-hover)]"
@@ -125,16 +130,13 @@ export function CheckoutClient(_props: Props) {
         <ul className="divide-y divide-[var(--line)]">
           {items.map((item) => (
             <li key={item.slug} className="flex gap-3 p-4 sm:gap-4 sm:p-5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={item.imageUrl}
-                alt={item.name}
-                className="h-20 w-20 shrink-0 rounded-xl bg-[var(--surface)] object-contain p-2"
-              />
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[var(--surface)]">
+                <CatalogImage src={item.imageUrl} alt={item.name} eager className="h-full w-full p-2" />
+              </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">{item.brand}</p>
                 <Link
-                  href={`/product/${item.slug}`}
+                  href={`/product/${canonicalStoredSlug(item.brand, item.slug)}`}
                   className="mt-0.5 block text-sm font-bold leading-snug hover:text-[var(--primary)]"
                 >
                   {item.name}
@@ -156,10 +158,37 @@ export function CheckoutClient(_props: Props) {
         </ul>
       </section>
 
-      <aside className="h-fit rounded-[var(--radius)] border border-[var(--line)] bg-white p-4 sm:p-5">
-        <h2 className="text-lg font-extrabold">Recurring weekly plan</h2>
+      <aside className="h-fit space-y-4">
+        <div
+          className={`rounded-[var(--radius)] border bg-white p-4 sm:p-5 ${
+            buyNow ? "border-[var(--primary)]" : "border-[var(--line)]"
+          }`}
+        >
+          <h2 className="text-lg font-extrabold">Buy now</h2>
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            Pay the full listed price today. NZ-wide shipping. This does not start a weekly laybuy.
+          </p>
+          <p className="mt-3 text-2xl font-extrabold">{money(totalCents)}</p>
+          <a
+            href={`mailto:info@smartlaybuy.com?subject=${encodeURIComponent("Buy now at the full listed price")}&body=${encodeURIComponent(
+              `Kia ora,\n\nI would like to buy now at the full listed price:\n${items
+                .map((item) => `- ${item.name} × ${item.qty} — ${money(item.priceCents * item.qty)}`)
+                .join("\n")}\n\nTotal: ${money(totalCents)}\n`,
+            )}`}
+            className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full border border-[var(--ink)] px-6 text-sm font-bold uppercase tracking-wide text-[var(--ink)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+          >
+            Email to buy now
+          </a>
+          <p className="mt-2 text-center text-[11px] text-[var(--muted)]">
+            Or call <a href="tel:098898537" className="font-semibold text-[var(--ink)]">09 889 8537</a>
+          </p>
+        </div>
+
+        <div className="rounded-[var(--radius)] border border-[var(--line)] bg-white p-4 sm:p-5">
+        <h2 className="text-lg font-extrabold">Laybuy weekly plan</h2>
         <p className="mt-1 text-xs text-[var(--muted)]">
-          First payment today, then automatic weekly instalments until the total is paid. Card is saved with your consent.
+          First payment today, then automatic weekly instalments. We deliver after 10 prompt weekly payments. Card is
+          saved with your consent.
         </p>
 
         <div className="mt-4 space-y-3">
@@ -247,6 +276,7 @@ export function CheckoutClient(_props: Props) {
         <Link href="/shop" className="mt-4 block text-center text-sm font-bold text-[var(--primary)] hover:underline">
           ← Back to store
         </Link>
+        </div>
       </aside>
     </div>
   );

@@ -52,7 +52,7 @@ export default async function HomePage() {
       eyebrow: "Shop all",
       title: "All",
       titleAccent: "electronics",
-      subtitle: "Phones, TVs, laptops & more — laybuy from $20/week.",
+      subtitle: "Phones, TVs, laptops and more — laybuy from $20/week, or buy now at the full price.",
       imageUrl: HERO_BACKGROUNDS.electronics,
       ctaHref: "/shop?category=electronics",
       ctaLabel: "Shop electronics",
@@ -62,7 +62,7 @@ export default async function HomePage() {
       eyebrow: "TVs",
       title: "Big screens,",
       titleAccent: "small payments",
-      subtitle: "From $20 a week. Ships when paid.",
+      subtitle: "From $20 a week. Delivered after 10 prompt payments.",
       imageUrl: HERO_BACKGROUNDS.tvs,
       ctaHref: "/shop?category=tvs",
       ctaLabel: "Shop TVs",
@@ -72,7 +72,7 @@ export default async function HomePage() {
       eyebrow: "Mobile phones",
       title: "Latest",
       titleAccent: "phones",
-      subtitle: "No credit check. Pay weekly.",
+      subtitle: "Genuine layby from $20/week, or buy now at the full price.",
       imageUrl: HERO_BACKGROUNDS.phones,
       ctaHref: "/shop?category=phones",
       ctaLabel: "Shop phones",
@@ -102,7 +102,7 @@ export default async function HomePage() {
       eyebrow: "Furniture",
       title: "Furnish home,",
       titleAccent: "pay over time",
-      subtitle: "Laybuy furniture with no credit check.",
+      subtitle: "Laybuy furniture, delivered after 10 prompt payments.",
       imageUrl: HERO_BACKGROUNDS.furniture,
       ctaHref: "/shop?category=furniture",
       ctaLabel: "Shop furniture",
@@ -117,16 +117,16 @@ export default async function HomePage() {
 
       <section className="home-promises">
         <span>
-          <b>✓</b>No credit check
+          <b>✓</b>No credit check to start
         </span>
         <span>
-          <b>↻</b>Flexible weekly payments
+          <b>↻</b>10 prompt weekly payments
         </span>
         <span>
-          <b>◇</b>Secure checkout
+          <b>◇</b>Or buy at the full price
         </span>
         <span>
-          <b>→</b>Ships when paid
+          <b>→</b>NZ-wide shipping
         </span>
       </section>
 
@@ -172,7 +172,7 @@ export default async function HomePage() {
       <ProductSection
         eyebrow="Stay connected"
         title="Mobile phones"
-        copy="Shop the latest smartphones without a credit check."
+        copy="Shop the latest smartphones on laybuy, or buy now at the full listed price."
         href="/shop?category=phones"
         products={phones}
       />

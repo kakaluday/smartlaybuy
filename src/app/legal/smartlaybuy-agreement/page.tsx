@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { buildContractHtml } from "@/lib/contract-template";
 import Link from "next/link";
+import { scopeEmbeddedLegalHtml } from "@/lib/legal-html";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Smartlaybuy Agreement & Terms",
+  description: "Preview of the Smartlaybuy sale agreement and Terms and Conditions of Sale.",
 };
 
 export default function LegalAgreementPage() {
@@ -35,8 +38,8 @@ export default function LegalAgreementPage() {
         </Link>
       </p>
       <div
-        className="mt-8 overflow-hidden rounded-2xl border border-[var(--line)] bg-white"
-        dangerouslySetInnerHTML={{ __html: sample }}
+        className="legal-doc mt-8 overflow-x-auto rounded-2xl border border-[var(--line)] bg-white p-4 sm:p-6"
+        dangerouslySetInnerHTML={{ __html: scopeEmbeddedLegalHtml(sample) }}
       />
     </div>
   );

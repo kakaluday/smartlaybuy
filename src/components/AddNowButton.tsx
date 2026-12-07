@@ -13,9 +13,10 @@ type Props = {
   };
   className?: string;
   label?: string;
+  buyNow?: boolean;
 };
 
-export function AddNowButton({ product, className, label = "Add now" }: Props) {
+export function AddNowButton({ product, className, label = "Laybuy", buyNow = false }: Props) {
   const router = useRouter();
   const { addItem } = useCart();
 
@@ -30,7 +31,7 @@ export function AddNowButton({ product, className, label = "Add now" }: Props) {
           imageUrl: product.imageUrl,
           priceCents: product.priceCents,
         });
-        router.push("/cart");
+        router.push(buyNow ? "/cart?buy=1" : "/cart");
       }}
       className={
         className ??

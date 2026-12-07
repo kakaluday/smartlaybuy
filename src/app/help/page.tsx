@@ -15,13 +15,14 @@ const FAQS: { q: string; a: ReactNode }[] = [
         <p>
           Select the product you want and create your account with{" "}
           <strong className="text-[var(--ink)]">Smart Laybuy Limited</strong>. Choose a weekly amount from $20, make
-          payments securely (Airwallex), and once you have paid off the total price, delivery is approved and the
-          product is sent to your home.
+          payments securely (Airwallex). On laybuy we deliver the product after 10 prompt weekly payments. You can also
+          buy now at the full listed price. NZ-wide shipping is available.
         </p>
         <p className="mt-3">
-          What you see is what you get — the total price never changes. There are no interest charges and no credit
-          check. You can cancel at any time before delivery of the product (a cancellation fee may apply under our
-          Terms where allowed).
+          No interest is added to the listed price. Delivery, cancellation, storage, and redelivery charges can apply
+          as set out in our Terms. We do not run a credit check to start a laybuy. Our Terms allow a creditworthiness
+          assessment where the law permits. You can cancel at any time before delivery of the product (a cancellation
+          fee may apply under our Terms where allowed).
         </p>
         <p className="mt-3">
           You can also increase or decrease your weekly payments by contacting our team. We understand circumstances
@@ -34,8 +35,9 @@ const FAQS: { q: string; a: ReactNode }[] = [
     q: "Do you run a credit check?",
     a: (
       <p>
-        No. Smartlaybuy from <strong className="text-[var(--ink)]">Smart Laybuy Limited</strong> is genuine layby —
-        not buy-now-pay-later credit. We do not run a credit check.
+        Smartlaybuy from <strong className="text-[var(--ink)]">Smart Laybuy Limited</strong> is genuine layby — not
+        buy-now-pay-later credit. We do not run a credit check to get you started. Our Terms allow us to assess
+        creditworthiness where the law permits.
       </p>
     ),
   },
@@ -43,9 +45,10 @@ const FAQS: { q: string; a: ReactNode }[] = [
     q: "How does delivery work?",
     a: (
       <p>
-        Once you have paid off the product in full and your final payment has cleared, your delivery is approved. You
-        will receive confirmation and tracking details so you can follow your order to your door. NZ delivery applies
-        as set out at checkout and in your agreement.
+        On laybuy, we deliver after you have made 10 prompt weekly payments. You can also buy now at the full listed
+        price. NZ-wide shipping is available. You will receive confirmation and tracking details so you can follow
+        your order to your door. Delivery, redelivery, and storage charges can apply as set out in our Terms and your
+        agreement.
       </p>
     ),
   },
@@ -80,14 +83,17 @@ const FAQS: { q: string; a: ReactNode }[] = [
         </p>
         <ul className="mt-3 list-disc space-y-1 pl-5">
           <li>
-            <strong className="text-[var(--ink)]">Increase payments</strong> — pay off faster, get delivery sooner.
+            <strong className="text-[var(--ink)]">Increase payments</strong> — put more toward the item each week.
           </li>
           <li>
-            <strong className="text-[var(--ink)]">Decrease payments</strong> — pay off slower, get delivery later (subject
-            to our minimum weekly amount).
+            <strong className="text-[var(--ink)]">Decrease payments</strong> — a smaller weekly amount, down to our $20
+            minimum.
           </li>
         </ul>
-        <p className="mt-3">In both cases the total price never changes — only how long it takes to pay it off.</p>
+        <p className="mt-3">
+          On laybuy we deliver after 10 prompt weekly payments. No interest is added to the listed price. You can also
+          buy now at the full listed price.
+        </p>
       </>
     ),
   },

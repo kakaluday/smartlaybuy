@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import fs from "fs";
 import path from "path";
+import { productSlug, slugify } from "../src/lib/slug";
 
 const prisma = new PrismaClient();
 
@@ -21,14 +22,6 @@ type RawProduct = {
   bestSeller?: boolean;
   saleTag?: boolean;
 };
-
-function slugify(input: string) {
-  return input
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "")
-    .slice(0, 80);
-}
 
 function categoryName(slug: string) {
   return slug
@@ -58,11 +51,11 @@ async function main() {
     categoryMap.set(slug, cat.id);
   }
 
-  let usedSlugs = new Set<string>();
+  const usedSlugs = new Set<string>();
   let upserted = 0;
 
   for (const p of products) {
-    let slug = slugify(`${p.brand}-${p.name}`) || slugify(p.id);
+    let slug = productSlug(p.brand, p.name) || slugify(p.id).slice(0, 80);
     if (usedSlugs.has(slug)) slug = `${slug}-${upserted}`;
     usedSlugs.add(slug);
 

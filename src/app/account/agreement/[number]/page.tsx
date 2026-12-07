@@ -1,10 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { scopeEmbeddedLegalHtml } from "@/lib/legal-html";
 
 export const dynamic = "force-dynamic";
 
 type Params = Promise<{ number: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { number } = await params;
+  return {
+    title: `Agreement ${number}`,
+    description: `Your Smart Laybuy agreement ${number}.`,
+  };
+}
 
 export default async function AgreementPage({ params }: { params: Params }) {
   const { number } = await params;
@@ -40,8 +50,8 @@ export default async function AgreementPage({ params }: { params: Params }) {
         </div>
       </div>
       <div
-        className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-sm"
-        dangerouslySetInnerHTML={{ __html: agreement.contractHtml }}
+        className="legal-doc overflow-x-auto rounded-2xl border border-[var(--line)] bg-white p-4 shadow-sm sm:p-6"
+        dangerouslySetInnerHTML={{ __html: scopeEmbeddedLegalHtml(agreement.contractHtml) }}
       />
     </div>
   );

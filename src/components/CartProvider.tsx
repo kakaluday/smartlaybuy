@@ -49,8 +49,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setItems(loadCart());
-    setReady(true);
+    const stored = loadCart();
+    const frame = window.requestAnimationFrame(() => {
+      setItems(stored);
+      setReady(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {

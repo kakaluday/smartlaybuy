@@ -12,8 +12,8 @@ const NAV = [
   { href: "/shop?category=electronics", label: "Electronics" },
   { href: "/shop?category=appliances", label: "Appliances" },
   { href: "/shop?category=furniture", label: "Furniture" },
-  { href: "/shop?onSale=1", label: "Best Sellers" },
-  { href: "/laybuy", label: "What's New", accent: true },
+  { href: "/shop?bestSeller=1", label: "Best Sellers" },
+  { href: "/shop?sort=newest", label: "What's New", accent: true },
 ];
 
 export function SiteHeader() {
@@ -76,8 +76,8 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <nav className="border-t border-[var(--line)]">
-        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 py-2 text-[13px] font-semibold uppercase tracking-wide text-[#555] sm:px-6">
+      <nav className="min-w-0 border-t border-[var(--line)]">
+        <div className="mx-auto flex w-full min-w-0 max-w-7xl gap-1 overflow-x-auto px-3 py-2 text-[13px] font-semibold uppercase tracking-wide text-[#555] sm:px-6">
           {NAV.map((item) => (
             <Link
               key={item.href + item.label}
@@ -93,12 +93,18 @@ export function SiteHeader() {
       </nav>
 
       <div className="border-t border-[var(--line)] bg-[var(--surface)]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1.5 text-xs text-[var(--muted)] sm:px-6">
-          <Link href="/shop" className="font-semibold text-[var(--ink)] hover:text-[var(--primary)]">
-            Quick Shop
-          </Link>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-1.5 text-xs text-[var(--muted)] sm:px-6">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Link href="/shop" className="font-semibold text-[var(--ink)] hover:text-[var(--primary)]">
+              Quick Shop
+            </Link>
+            <Link href="/laybuy" className="font-semibold text-[var(--ink)] hover:text-[var(--primary)]">
+              How it works
+            </Link>
+          </p>
           <p>
-            From <strong className="text-[var(--ink)]">$20/wk</strong> · No credit check · Ships when paid
+            From <strong className="text-[var(--ink)]">$20/wk</strong> · Delivered after 10 prompt payments · NZ-wide
+            shipping
           </p>
         </div>
       </div>
@@ -114,7 +120,7 @@ export function SiteFooter() {
           <p className="text-lg font-extrabold text-[var(--primary)]">Smart Laybuy</p>
           <p className="mt-0.5 text-xs font-semibold text-[var(--muted)]">Smart way to your gadgets</p>
           <p className="mt-2 text-sm text-[var(--muted)]">
-            NZ gadget layby — from $20/week, no credit check, ships when paid.
+            Kiwi-owned layby from $20/week. Delivered after 10 prompt weekly payments, or buy now at the full price.
           </p>
         </div>
         <div className="text-sm">
@@ -126,8 +132,13 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link href="/shop?onSale=1" className="hover:text-[var(--primary)]">
+              <Link href="/shop?sort=newest" className="hover:text-[var(--primary)]">
                 What&apos;s New
+              </Link>
+            </li>
+            <li>
+              <Link href="/shop?bestSeller=1" className="hover:text-[var(--primary)]">
+                Best Sellers
               </Link>
             </li>
             <li>
