@@ -59,42 +59,6 @@ export async function getPopularProducts(limit = 8) {
   }).then((rows) => rows.map(withLocalImages));
 }
 
-const DEVICE_CATEGORIES = ["phones", "refurbished", "tablets"];
-const ACCESSORY_NAME =
-  /case|cover|keyboard|charger|cable|protector|battery|adapter|holder|dock|\bfilm\b|stand|mount|selfie|tempered/i;
-
-/** Phones, tablets and similar devices whose names match `needle`. Accessories are left out. */
-export async function findDevicesByName(needle: string, limit = 30) {
-  const q = needle.trim();
-  if (!q) return [];
-  if (usePreview) {
-    const lowered = q.toLowerCase();
-    return previewProducts
-      .filter(
-        (item) =>
-          DEVICE_CATEGORIES.includes(item.category.slug) &&
-          item.name.toLowerCase().includes(lowered) &&
-          !ACCESSORY_NAME.test(item.name),
-      )
-      .sort((a, b) => a.priceCents - b.priceCents || a.name.localeCompare(b.name))
-      .slice(0, limit);
-  }
-  const rows = await prisma.product.findMany({
-    where: {
-      active: true,
-      name: { contains: q },
-      category: { slug: { in: DEVICE_CATEGORIES } },
-    },
-    orderBy: [{ priceCents: "asc" }, { name: "asc" }],
-    take: Math.max(limit * 4, limit),
-    include: { category: true },
-  });
-  return rows
-    .map(withLocalImages)
-    .filter((item) => !ACCESSORY_NAME.test(item.name))
-    .slice(0, limit);
-}
-
 export async function getNewArrivals(limit = 8) {
   if(usePreview)return [...previewProducts].reverse().slice(0,limit);
   return prisma.product.findMany({

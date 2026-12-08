@@ -1,41 +1,28 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CatalogImage } from "@/components/CatalogImage";
+import { HomeHero } from "@/components/HomeHero";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductRail } from "@/components/ProductRail";
-import { findDevicesByName, getCategories, getFeaturedProducts, getPopularProducts, getProductsByCategory } from "@/lib/catalog";
-import { effectiveWeekly } from "@/lib/money";
-import { canonicalStoredSlug } from "@/lib/slug";
+import { getCategories, getFeaturedProducts, getPopularProducts, getProductsByCategory } from "@/lib/catalog";
 import "./home.css";
 
 export const dynamic = "force-dynamic";
 
 const CATEGORY_ORDER = ["phones", "tvs", "laptops", "audio", "gaming", "appliances", "furniture", "smart-watches"];
 
-const ACCESSORY_NAME =
-  /case|cover|keyboard|charger|cable|protector|battery|adapter|holder|dock|\bfilm\b|stand|mount|selfie|tempered/i;
-
-type CatalogProduct = Awaited<ReturnType<typeof getFeaturedProducts>>[number];
-
 export default async function HomePage() {
-  const [featured, popular, categories, iphones, galaxies, ipads, categorySamples] = await Promise.all([
+  const [featured, popular, categories, categorySamples] = await Promise.all([
     getFeaturedProducts(12),
     getPopularProducts(12),
     getCategories(),
-    findDevicesByName("iPhone 17", 30),
-    findDevicesByName("Galaxy S26", 30),
-    findDevicesByName("iPad Pro 11", 24),
     Promise.all(CATEGORY_ORDER.map((slug) => getProductsByCategory(slug, 1))),
   ]);
 
-  const showcase = pickShowcase(iphones, galaxies, ipads, featured);
-  const showcaseIds = new Set(showcase.map((product) => product.id));
-  const featuredShown = preferFresh(featured, showcaseIds).slice(0, 8);
+  const featuredShown = featured.slice(0, 8);
   const featuredIds = new Set(featuredShown.map((product) => product.id));
-  const popularShown = preferFresh(
-    popular,
-    new Set([...showcaseIds, ...featuredIds]),
-  ).slice(0, 8);
+  const popularFresh = popular.filter((product) => !featuredIds.has(product.id));
+  const popularShown = (popularFresh.length >= 4 ? popularFresh : popular).slice(0, 8);
 
   const categoryTiles = CATEGORY_ORDER.map((slug, index) => {
     const category = categories.find((item) => item.slug === slug);
@@ -45,40 +32,7 @@ export default async function HomePage() {
 
   return (
     <div className="home-page">
-      <section className="home-hero" aria-labelledby="home-heading">
-        <div className="home-hero-panel">
-          <div className="home-hero-copy">
-            <p className="home-kicker">
-              <span className="home-kicker-dot" aria-hidden />
-              Kiwi-owned layby · 11 years
-            </p>
-            <h1 id="home-heading">The latest gadgets, from $20 a week.</h1>
-            <p className="home-lead">
-              No credit check to start. We deliver after 10 prompt weekly payments, or you can buy now at the full
-              listed price.
-            </p>
-            <div className="home-hero-actions">
-              <Link href="/signup" className="home-btn home-btn-primary">
-                Start a laybuy
-              </Link>
-              <Link href="/shop" className="home-btn home-btn-ghost">
-                Shop now
-              </Link>
-            </div>
-          </div>
-
-          {showcase.length ? (
-            <div className="home-hero-stage">
-              {showcase.map((product, index) => (
-                <HeroProduct key={product.id} product={product} lead={index === 0} />
-              ))}
-              <p className="home-hero-note">
-                Laybuy from $20 a week. On laybuy, the item is delivered after 10 prompt payments — not before.
-              </p>
-            </div>
-          ) : null}
-        </div>
-      </section>
+      <HomeHero />
 
       <section className="home-trust" aria-label="Why Smart Laybuy">
         <ul>
@@ -284,75 +238,8 @@ export default async function HomePage() {
   );
 }
 
-function compactMoney(cents: number) {
-  const whole = cents % 100 === 0;
-  return new Intl.NumberFormat("en-NZ", {
-    style: "currency",
-    currency: "NZD",
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2,
-  }).format(cents / 100);
-}
-
 function tidyCategoryName(name: string) {
   return name.replace(/\bTvs\b/g, "TVs");
-}
-
-function pickCheapest(items: CatalogProduct[], pattern: RegExp) {
-  return items
-    .filter((item) => pattern.test(item.name) && !ACCESSORY_NAME.test(item.name) && item.imageUrl)
-    .sort((a, b) => a.priceCents - b.priceCents || a.name.localeCompare(b.name))[0];
-}
-
-function pickShowcase(
-  iphones: CatalogProduct[],
-  galaxies: CatalogProduct[],
-  ipads: CatalogProduct[],
-  fallback: CatalogProduct[],
-) {
-  const chosen = [
-    pickCheapest(iphones, /iPhone 17(?!\s*Pro)/i) ??
-      pickCheapest(iphones, /iPhone 17/i) ??
-      pickCheapest(fallback, /iPhone/i),
-    pickCheapest(galaxies, /Galaxy S26(?!\s*(Ultra|\+))/i) ??
-      pickCheapest(galaxies, /Galaxy S26/i) ??
-      pickCheapest(fallback, /Galaxy/i),
-    pickCheapest(ipads, /iPad Pro 11/i) ?? pickCheapest(ipads, /iPad/i) ?? pickCheapest(fallback, /iPad|MacBook|TV/i),
-  ].filter((item): item is CatalogProduct => Boolean(item));
-
-  const seen = new Set<string>();
-  const unique = chosen.filter((item) => (seen.has(item.id) ? false : (seen.add(item.id), true)));
-  if (unique.length >= 3) return unique.slice(0, 3);
-  for (const item of fallback) {
-    if (unique.length >= 3) break;
-    if (!seen.has(item.id) && item.imageUrl) {
-      seen.add(item.id);
-      unique.push(item);
-    }
-  }
-  return unique;
-}
-
-function preferFresh(items: CatalogProduct[], used: Set<string>) {
-  const fresh = items.filter((item) => !used.has(item.id));
-  return fresh.length >= 4 ? fresh : items;
-}
-
-function HeroProduct({ product, lead }: { product: CatalogProduct; lead: boolean }) {
-  const slug = canonicalStoredSlug(product.brand, product.slug);
-  const weekly = effectiveWeekly(product.priceCents, 2000);
-  return (
-    <Link href={`/product/${slug}`} className={`home-hero-card${lead ? " is-lead" : ""}`}>
-      <span className="home-hero-photo">
-        <CatalogImage src={product.imageUrl} alt="" eager className="home-hero-img" />
-      </span>
-      <span className="home-hero-card-copy">
-        <span className="home-hero-name">{product.name}</span>
-        <span className="home-hero-week">From {compactMoney(weekly.weeklyCents)}/wk</span>
-        <span className="home-hero-full">Buy now {compactMoney(product.priceCents)}</span>
-      </span>
-    </Link>
-  );
 }
 
 function SectionHeading({
