@@ -9,7 +9,7 @@ export async function AuthNav() {
     return (
       <>
         <Link href="/login" className="text-xs font-semibold hover:text-[var(--primary)]">
-          Sign In
+          Sign in
         </Link>
         <Link href="/signup" className="hidden text-xs font-semibold sm:inline hover:text-[var(--primary)]">
           Join
