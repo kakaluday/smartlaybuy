@@ -17,7 +17,10 @@ export type HeroVisual = {
 export type HeroSlide = {
   id: string;
   label: string;
-  line: string;
+  title: string;
+  sub: string;
+  cta: string;
+  href: string;
   images: HeroVisual[];
 };
 
@@ -41,20 +44,23 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     id: "phones",
     label: "Phones",
-    line: "iPhone 17 and Galaxy S26. Laybuy from $20 a week.",
+    title: "Latest phones, from $20 a week.",
+    sub: "No credit check. We deliver after 10 prompt weekly payments, or buy now at the full price.",
+    cta: "Shop phones",
+    href: "/shop?category=phones",
     images: [
       {
         src: "/hero/stage-galaxy-s26.webp",
         alt: "Samsung Galaxy S26 phones",
-        width: 1800,
-        height: 1350,
+        width: 1168,
+        height: 626,
         className: "shot-galaxy",
       },
       {
         src: "/hero/stage-iphone-17.webp",
         alt: "Apple iPhone 17",
-        width: 797,
-        height: 1400,
+        width: 723,
+        height: 1265,
         className: "shot-iphone",
       },
     ],
@@ -62,20 +68,23 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     id: "computers",
     label: "Tablets and laptops",
-    line: "iPad Pro and MacBook Air. Delivered after 10 prompt payments.",
+    title: "iPad and MacBook, paid weekly.",
+    sub: "From $20 a week. Delivered after 10 prompt payments, or buy now at the full listed price.",
+    cta: "Shop laptops",
+    href: "/shop?category=laptops",
     images: [
       {
         src: "/hero/stage-ipad-pro.webp",
         alt: "Apple iPad Pro with keyboard",
-        width: 1488,
-        height: 1126,
+        width: 1164,
+        height: 885,
         className: "shot-ipad",
       },
       {
         src: "/hero/stage-macbook-air.webp",
         alt: "Apple MacBook Air",
-        width: 1600,
-        height: 973,
+        width: 1412,
+        height: 863,
         className: "shot-mac",
       },
     ],
@@ -83,20 +92,23 @@ export const HERO_SLIDES: HeroSlide[] = [
   {
     id: "screen",
     label: "TVs and audio",
-    line: "Crystal UHD and AirPods Max. Or buy now at the full listed price.",
+    title: "Screens and sound, on laybuy.",
+    sub: "From $20 a week, no credit check. Delivered after 10 prompt payments, or buy now at the full price.",
+    cta: "Shop TVs",
+    href: "/shop?category=tvs",
     images: [
       {
         src: "/hero/stage-crystal-uhd.webp",
         alt: "Samsung Crystal UHD television",
-        width: 1800,
-        height: 1105,
+        width: 1463,
+        height: 899,
         className: "shot-tv",
       },
       {
         src: "/hero/stage-airpods-max.webp",
         alt: "Apple AirPods Max",
-        width: 1058,
-        height: 1169,
+        width: 782,
+        height: 853,
         className: "shot-pods",
       },
     ],
@@ -137,86 +149,99 @@ export function HomeHero() {
   return (
     <section className={`home-hero ${paused || reduce ? "is-paused" : ""}`} aria-labelledby="home-heading">
       <div className={`home-hero-glow tone-${slide.id}`} aria-hidden />
-      <div className="home-hero-inner">
-        <div className="home-hero-copy">
-          <p className="home-kicker">
-            <span className="home-kicker-dot" aria-hidden />
-            Kiwi-owned layby · 11 years
-          </p>
-          <h1 id="home-heading">The latest gadgets, from $20 a week.</h1>
-          <p className="home-lead">
-            No credit check to start. We deliver after 10 prompt weekly payments, or you can buy now at the full listed
-            price.
-          </p>
-          <p className="home-hero-line" aria-live="polite">
-            {slide.line}
-          </p>
-          <div className="home-hero-actions">
-            <Link href="/signup" className="home-btn home-btn-primary">
-              Start a laybuy
-            </Link>
-            <Link href="/shop" className="home-btn home-btn-ghost">
-              Shop now
-            </Link>
-          </div>
-          <ul className="home-hero-points">
-            <li>No credit check</li>
-            <li>10 weekly payments</li>
-            <li>Kiwi-owned 11 years</li>
-            <li>NZ-wide shipping</li>
-          </ul>
-        </div>
-
-        <div
-          className="home-hero-stage"
-          aria-roledescription="carousel"
-          aria-label="Featured gadgets"
-          tabIndex={0}
-          onMouseEnter={() => setHeld(true)}
-          onMouseLeave={() => setHeld(false)}
-          onFocus={() => setHeld(true)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setHeld(false);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowRight") {
-              event.preventDefault();
-              go(index + 1);
-            }
-            if (event.key === "ArrowLeft") {
-              event.preventDefault();
-              go(index - 1);
-            }
-          }}
-        >
-          {slides.map((item, slideIndex) => {
-            const active = slideIndex === index;
-            return (
-              <div
-                key={item.id}
-                className={`home-hero-frame ${active ? "is-active" : ""}`}
-                aria-hidden={!active}
-                inert={!active}
-              >
+      <div
+        className="home-hero-deck"
+        aria-roledescription="carousel"
+        aria-label="Featured gadgets"
+        tabIndex={0}
+        onMouseEnter={() => setHeld(true)}
+        onMouseLeave={() => setHeld(false)}
+        onFocus={() => setHeld(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            go(index + 1);
+          }
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            go(index - 1);
+          }
+        }}
+      >
+        {slides.map((item, slideIndex) => {
+          const active = slideIndex === index;
+          return (
+            <div
+              key={item.id}
+              className={`home-hero-frame ${active ? "is-active" : ""}`}
+              aria-hidden={!active}
+              inert={!active}
+            >
+              <div className="home-hero-copy">
+                <p className="home-kicker">
+                  <span className="home-kicker-dot" aria-hidden />
+                  Kiwi-owned layby · 11 years
+                </p>
+                <h1 id={active ? "home-heading" : undefined}>{item.title}</h1>
+                <p className="home-lead">{item.sub}</p>
+                <div className="home-hero-actions">
+                  <Link href="/signup" className="home-btn home-btn-primary" tabIndex={active ? 0 : -1}>
+                    Start a laybuy
+                  </Link>
+                  <Link href={item.href} className="home-btn home-btn-ghost" tabIndex={active ? 0 : -1}>
+                    {item.cta}
+                  </Link>
+                </div>
+                <ul className="home-hero-points">
+                  <li>No credit check</li>
+                  <li>10 weekly payments</li>
+                  <li>Kiwi-owned 11 years</li>
+                  <li>NZ-wide shipping</li>
+                </ul>
+              </div>
+              <div className="home-hero-stage">
                 {item.images.map((image) => (
-                  <Image
-                    key={image.src}
-                    src={image.src}
-                    alt={active ? image.alt : ""}
-                    width={image.width}
-                    height={image.height}
-                    priority={slideIndex === 0}
-                    sizes="(max-width: 860px) 92vw, 48vw"
-                    className={`home-hero-shot ${image.className}`}
-                  />
+                  <span key={image.src} className={`home-hero-figure ${image.className}`}>
+                    <Image
+                      src={image.src}
+                      alt={active ? image.alt : ""}
+                      width={image.width}
+                      height={image.height}
+                      priority={slideIndex === 0}
+                      sizes="(max-width: 860px) 86vw, 36vw"
+                      className="home-hero-shot"
+                      style={{ width: "100%", height: "auto" }}
+                    />
+                    <Image
+                      src={image.src}
+                      alt=""
+                      aria-hidden
+                      width={image.width}
+                      height={image.height}
+                      sizes="(max-width: 860px) 86vw, 36vw"
+                      className="home-hero-reflect"
+                      style={{ width: "100%", height: "auto" }}
+                    />
+                  </span>
                 ))}
               </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="home-hero-nav">
+        <button type="button" className="home-hero-arrow" aria-label="Previous slide" onClick={() => go(index - 1)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <p className="home-hero-caption" aria-live="polite">
+          {slide.label}
+        </p>
         <div className="home-hero-dots" role="group" aria-label="Choose a hero slide">
           {slides.map((item, slideIndex) => (
             <button
@@ -231,6 +256,11 @@ export function HomeHero() {
             </button>
           ))}
         </div>
+        <button type="button" className="home-hero-arrow" aria-label="Next slide" onClick={() => go(index + 1)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
         <button
           type="button"
           className="home-hero-pause"
