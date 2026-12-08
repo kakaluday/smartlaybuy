@@ -12,6 +12,7 @@ const body = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://smartlaybuy.com"),
   title: {
     default: "Smart Laybuy — NZ gadget layby from $20/week",
     template: "%s · Smart Laybuy",

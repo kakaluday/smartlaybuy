@@ -19,12 +19,18 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   }
   const { product, canonical } = resolved;
   const detail = product.description?.trim() || `${product.name} from ${product.brand}.`;
+  const image = product.imageUrl?.trim();
   return {
     title: product.name,
     description: clipMeta(
       `${detail} Laybuy from $20/week, delivered after 10 prompt weekly payments, or buy now at the full listed price.`,
     ),
     alternates: { canonical: `/product/${canonical}` },
+    openGraph: {
+      title: product.name,
+      description: clipMeta(detail),
+      images: image ? [{ url: image, alt: product.name }] : undefined,
+    },
   };
 }
 

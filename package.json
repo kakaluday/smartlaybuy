@@ -11,6 +11,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "export:catalog": "node scripts/export-catalog.mjs",
+    "images:sync": "node scripts/sync-product-images.mjs",
     "import:chrisco-appliances": "node scripts/import-chrisco-appliances.mjs",
     "import:chrisco-batch": "node scripts/import-chrisco-batch.mjs",
     "airwallex:payment-links": "node scripts/create-airwallex-payment-links.mjs",
@@ -40,6 +41,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.11",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "tsx": "^4.23.1",
     "typescript": "^5"

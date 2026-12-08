@@ -1,0 +1,235 @@
+{
+  "reuse": [
+    {
+      "externalIds": [
+        "product_bda8127c7-3b48-36e5-a466-077bf950ac5"
+      ],
+      "slugs": [
+        "king-size-memory-foam-mattress-103"
+      ],
+      "fromExternalId": "product_f06c326dd-854e-0626-d4a2-be3db535fe5",
+      "note": "Duplicate of King Size Memory Foam Mattress. Reuses that listing's photo.",
+      "credit": "Existing catalogue photo on the sibling listing king-size-memory-foam-mattress."
+    },
+    {
+      "externalIds": [
+        "product_cd6522376-c9a6-b405-4a91-4c9a7b3654b"
+      ],
+      "slugs": [
+        "queen-compressed-mattress-base-set-104"
+      ],
+      "fromExternalId": "product_c3db9d811-d29d-f1b1-af54-4306f8cd097",
+      "note": "Duplicate of Queen Compressed Mattress + Base Set. Reuses that listing's photo.",
+      "credit": "Existing catalogue photo on the sibling listing queen-compressed-mattress-base-set."
+    },
+    {
+      "externalIds": [
+        "product_5e6e9e0ee-18ea-8079-fb8f-1c570b8f1d2"
+      ],
+      "slugs": [
+        "l-shape-corner-sofa-charcoal-106"
+      ],
+      "fromExternalId": "product_27935f9d0-513f-bc4f-c336-dee17e60117",
+      "note": "Duplicate of L-Shape Corner Sofa — Charcoal. Reuses that listing's photo.",
+      "credit": "Existing catalogue photo on the sibling listing l-shape-corner-sofa-charcoal."
+    },
+    {
+      "externalIds": [
+        "product_f95622a31-7720-6e52-ee05-0336e91022a"
+      ],
+      "slugs": [
+        "full-bedroom-suite-queen-108"
+      ],
+      "fromExternalId": "product_9739d8b17-4f76-50bc-18a7-2f764778a0b",
+      "note": "Duplicate of Full Bedroom Suite — Queen. Reuses that listing's photo.",
+      "credit": "Existing catalogue photo on the sibling listing full-bedroom-suite-queen."
+    },
+    {
+      "externalIds": [
+        "product_addc1e68-ab7f-4933-05a6-a97ed7df04fc"
+      ],
+      "slugs": [
+        "wireless-headphones-bluetooth-5-0-headset-40h-play-time-touch-control-s-663"
+      ],
+      "fromExternalId": "product_382064c5-1e07-44de-678a-954e45d8ba4c",
+      "note": "Duplicate of Wireless Headphones Bluetooth 5.0 Headset 40H Play time Touch Control. Reuses the sibling listing that has photos.",
+      "credit": "Existing catalogue photo on the sibling headphones listing (product_382064c5)."
+    }
+  ],
+  "sources": [
+    {
+      "externalIds": [
+        "chrisco-8616",
+        "chrisco-8614",
+        "chrisco-8592",
+        "chrisco-8606",
+        "chrisco-8600"
+      ],
+      "slugs": [
+        "apple-ipad-pro-13in-wifi-cell-space-black-2tb",
+        "apple-ipad-pro-13in-wifi-space-black-2tb",
+        "apple-ipad-pro-13in-wifi-cell-space-black-1tb",
+        "apple-ipad-pro-13in-wifi-space-black-512gb",
+        "apple-ipad-pro-13in-wifi-cell-space-black-256gb"
+      ],
+      "mapUrls": [
+        "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/favourites-2026/8616_square.jpg?v=0",
+        "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/favourites-2026/8614_square.jpg?v=0",
+        "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/favourites-2026/8592_square.jpg?v=0",
+        "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/favourites-2026/8606_square.jpg?v=0",
+        "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/favourites-2026/8600_square.jpg?v=0"
+      ],
+      "sourceUrl": "https://www.apple.com/newsroom/images/2025/10/apple-introduces-the-powerful-new-ipad-pro-with-the-m5-chip/article/Apple-iPad-Pro-color-lineups-251015_inline.jpg.large.jpg",
+      "note": "Broken Chrisco photos for iPad Pro 13-inch Space Black (Cellular 256GB/1TB/2TB and Wi-Fi 512GB/2TB).",
+      "credit": "Apple Newsroom press image, 15 October 2025, “Apple introduces the powerful new iPad Pro with the M5 chip” — Space Black (left) beside Silver. https://www.apple.com/newsroom/2025/10/apple-introduces-the-powerful-new-ipad-pro-with-the-m5-chip/"
+    },
+    {
+      "externalIds": [
+        "chrisco-8573"
+      ],
+      "slugs": [
+        "samsung-galaxy-s26-512gb-cobalt-violet"
+      ],
+      "mapUrls": [
+        "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/favourites-2026/8573_square.jpg?v=0"
+      ],
+      "sourceUrl": "https://img.global.news.samsung.com/ca/wp-content/uploads/2026/02/Galaxy-S26Plus_Family.jpg",
+      "crop": {
+        "left": 0.04,
+        "top": 0.22,
+        "width": 0.28,
+        "height": 0.58
+      },
+      "note": "Broken Chrisco photo for Galaxy S26+ 512GB Cobalt Violet. Cropped to the cobalt-violet phone in Samsung's S26+ family press photo.",
+      "credit": "Samsung Newsroom Canada, Galaxy S26+ family press photo, February 2026. https://img.global.news.samsung.com/ca/wp-content/uploads/2026/02/Galaxy-S26Plus_Family.jpg — article https://news.samsung.com/ca/samsung-unveils-galaxy-s26-series-our-most-intuitive-galaxy-ai-phone-yet"
+    },
+    {
+      "externalIds": [
+        "chrisco-8570"
+      ],
+      "slugs": [
+        "samsung-galaxy-s26-512gb-sky-blue"
+      ],
+      "mapUrls": [
+        "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/favourites-2026/8570_square.jpg?v=0"
+      ],
+      "sourceUrl": "https://img.global.news.samsung.com/ca/wp-content/uploads/2026/02/Galaxy-S26Plus_Family.jpg",
+      "crop": {
+        "left": 0.535,
+        "top": 0.2,
+        "width": 0.15,
+        "height": 0.58
+      },
+      "note": "Broken Chrisco photo for Galaxy S26+ 512GB Sky Blue. Cropped to the sky-blue phone in the same press photo.",
+      "credit": "Samsung Newsroom Canada, Galaxy S26+ family press photo, February 2026. https://img.global.news.samsung.com/ca/wp-content/uploads/2026/02/Galaxy-S26Plus_Family.jpg"
+    },
+    {
+      "externalIds": [
+        "chrisco-8487"
+      ],
+      "slugs": [
+        "samsung-75-crystal-uhd-4k-smart-tv"
+      ],
+      "mapUrls": [
+        "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/favourites-2026/8487_square.jpg?v=0"
+      ],
+      "sourceUrl": "https://images.samsung.com/is/image/samsung/p6pim/ca/un75du8000fxzc/gallery/ca-crystal-uhd-du8000-un75du8000fxzc-544919044?$Q90_2052_1641_JPG$",
+      "note": "Broken Chrisco photo for Samsung 75\" Crystal UHD 4K Smart TV.",
+      "credit": "Samsung Canada official gallery image for the 75-inch Crystal UHD DU8000 (UN75DU8000FXZC). https://www.samsung.com/ca/tvs/uhd-4k-tv/du8000-75-inch-crystal-uhd-4k-tizen-os-smart-tv-un75du8000fxzc/"
+    },
+    {
+      "externalIds": [
+        "chrisco-8488"
+      ],
+      "slugs": [
+        "samsung-55-crystal-uhd-4k-smart-tv"
+      ],
+      "mapUrls": [
+        "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/favourites-2026/8488_square.jpg?v=0"
+      ],
+      "sourceUrl": "https://images.samsung.com/is/image/samsung/p6pim/ca/un55du8000fxzc/gallery/ca-crystal-uhd-du8000-un55du8000fxzc-544919003?$Q90_2052_1641_JPG$",
+      "note": "Broken Chrisco photo for Samsung 55\" Crystal UHD 4K Smart TV.",
+      "credit": "Samsung Canada official gallery image for the 55-inch Crystal UHD DU8000 (UN55DU8000FXZC). https://www.samsung.com/ca/tvs/uhd-4k-tv/du8000-55-inch-crystal-uhd-4k-tizen-os-smart-tv-un55du8000fxzc/"
+    },
+    {
+      "externalIds": [
+        "chrisco-8490"
+      ],
+      "slugs": [
+        "samsung-50-crystal-uhd-4k-smart-tv"
+      ],
+      "mapUrls": [
+        "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/favourites-2026/8490_square.jpg?v=0"
+      ],
+      "sourceUrl": "https://images.samsung.com/is/image/samsung/p6pim/ca/un50du8000fxzc/gallery/ca-crystal-uhd-du8000-un50du8000fxzc-544918990?$Q90_2052_1641_JPG$",
+      "note": "Broken Chrisco photo for Samsung 50\" Crystal UHD 4K Smart TV.",
+      "credit": "Samsung Canada official gallery image for the 50-inch Crystal UHD DU8000 (UN50DU8000FXZC). https://www.samsung.com/ca/tvs/uhd-4k-tv/du8000-50-inch-crystal-uhd-4k-tizen-os-smart-tv-un50du8000fxzc/"
+    },
+    {
+      "externalIds": [
+        "chrisco-8491"
+      ],
+      "slugs": [
+        "samsung-43-full-hd-smart-tv"
+      ],
+      "mapUrls": [
+        "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/favourites-2026/8491_square.jpg?v=0"
+      ],
+      "sourceUrl": "https://images.samsung.com/is/image/samsung/p6pim/africa_en/ua43t5300auxly/gallery/africa-en-fhd-t5300-ua43t5300auxly-545183384?$Q90_2052_1641_JPG$",
+      "note": "Broken Chrisco photo for Samsung 43\" Full HD Smart TV.",
+      "credit": "Samsung official gallery image for the 43-inch T5300 Full HD Smart TV (UA43T5300AUXLY). https://www.samsung.com/africa_en/tvs/full-hd-tv/t5300-43-inch-full-hd-smart-tv-ua43t5300auxly/"
+    },
+    {
+      "externalIds": [
+        "chrisco-8411"
+      ],
+      "slugs": [
+        "lenco-80-watt-bt-turntable-speaker-system"
+      ],
+      "mapUrls": [
+        "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/favourites-2026/8411_square.jpg?v=0"
+      ],
+      "sourceUrl": "https://catalog.lenco.com/cdn/shop/files/LS-570OK_P10.jpg",
+      "note": "Broken Chrisco photo for Lenco 80-Watt BT Turntable Speaker system. This is the Lenco LS-570OK, the 80W Bluetooth turntable with built-in speakers.",
+      "credit": "Lenco official product photo of the LS-570OK from catalog.lenco.com. https://catalog.lenco.com/cdn/shop/files/LS-570OK_P10.jpg"
+    },
+    {
+      "externalIds": [
+        "product_8740519d6-b9b0-fb0a-2ae6-8229e9d2b3b",
+        "product_b40793085-b9bc-c10b-a575-9188edd1092"
+      ],
+      "slugs": [
+        "solid-oak-dining-table-6-seater",
+        "solid-oak-dining-table-6-seater-107"
+      ],
+      "mapUrls": [],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Dining_with_a_view_%28Unsplash%29.jpg",
+      "note": "Both Solid Oak Dining Table 6-Seater listings have no photo. Neutral dining-table photograph with a public-domain dedication.",
+      "credit": "CC0. “Dining with a view (Unsplash)” by Rik van der Kroon, via Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Dining_with_a_view_(Unsplash).jpg"
+    },
+    {
+      "externalIds": [
+        "product_19cfc6753-19e6-7a30-4feb-3d3f7f1f287"
+      ],
+      "slugs": [
+        "3-seater-fabric-sofa-grey"
+      ],
+      "mapUrls": [],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Living_Room_3D_Render_with_Interior_Design_by_NONAGON_studio.png",
+      "note": "3-Seater Fabric Sofa — Grey has no photo. Neutral interior showing a light grey fabric 3-seater.",
+      "credit": "CC BY-SA 4.0. “Living Room 3D Render with Interior Design by NONAGON studio” by Isobelmckenzie, via Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Living_Room_3D_Render_with_Interior_Design_by_NONAGON_studio.png"
+    },
+    {
+      "externalIds": [
+        "product_312fd5953-dc8a-5818-95cc-3176fd87b8f"
+      ],
+      "slugs": [
+        "ergonomic-office-chair-black-mesh"
+      ],
+      "mapUrls": [],
+      "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Sihoo_M57_mesh_office_chair_01.jpg",
+      "note": "Ergonomic Office Chair — Black Mesh has no photo.",
+      "credit": "CC BY-SA 4.0. “Sihoo M57 mesh office chair 01” by Waldyrious, via Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Sihoo_M57_mesh_office_chair_01.jpg"
+    }
+  ]
+}
