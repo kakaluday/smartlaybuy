@@ -1,6 +1,18 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { productImagePath } from "@/lib/image-hash";
+
+function imageCandidates(src: string) {
+  const value = src.trim();
+  if (!value) return [];
+  if (value.startsWith("/")) return [value];
+  if (/^https?:\/\//i.test(value)) {
+    const local = productImagePath(value);
+    return local === value ? [value] : [local, value];
+  }
+  return [value];
+}
 
 function nearViewport(node: HTMLElement) {
   const rect = node.getBoundingClientRect();
@@ -18,16 +30,20 @@ export function CatalogImage({
   className?: string;
   eager?: boolean;
 }) {
+  const options = imageCandidates(src);
   const [trackedSrc, setTrackedSrc] = useState(src);
+  const [candidate, setCandidate] = useState(0);
   const [inView, setInView] = useState(eager);
   const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(!src);
+  const [failed, setFailed] = useState(options.length === 0);
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const active = options[candidate] ?? "";
 
   if (src !== trackedSrc) {
     setTrackedSrc(src);
+    setCandidate(0);
     setLoaded(false);
-    setFailed(!src);
+    setFailed(imageCandidates(src).length === 0);
     if (eager) setInView(true);
   }
 
@@ -58,7 +74,7 @@ export function CatalogImage({
     else if (node.complete && node.src && node.naturalWidth === 0) setFailed(true);
   }
 
-  if (failed || !src) {
+  if (failed || !active) {
     return (
       <div className={`catalog-image-fallback ${className}`} role="img" aria-label={`${alt} image unavailable`}>
         <b>SLB</b>
@@ -75,14 +91,22 @@ export function CatalogImage({
       {inView ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          key={active}
           ref={bindImg}
-          src={src}
+          src={active}
           alt={alt}
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : "auto"}
           decoding="async"
           onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
+          onError={() => {
+            if (candidate + 1 < options.length) {
+              setCandidate(candidate + 1);
+              setLoaded(false);
+            } else {
+              setFailed(true);
+            }
+          }}
         />
       ) : null}
     </span>

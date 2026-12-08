@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { localizeGallery, resolveProductImage } from "@/lib/product-image";
 import { findProductBySlug } from "@/lib/products";
 import { canonicalStoredSlug, slugify as brandSlug, unfoldDoubledPrefix } from "@/lib/slug";
 import previewCatalog from "../../data/catalog.json";
@@ -7,7 +8,16 @@ type PreviewItem=(typeof previewCatalog)[number];
 const usePreview=!process.env.DATABASE_URL;
 const slugify=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const previewProduct=(item:PreviewItem)=>({id:item.id,externalId:item.id,name:item.name,brand:item.brand,slug:`${slugify(item.name)}-${item.id.slice(-6)}`,description:item.desc??"",priceCents:Math.round(item.price*100),oldPriceCents:item.oldPrice?Math.round(item.oldPrice*100):null,rating:item.rating??0,reviews:item.reviews??0,imageUrl:item.img??"",galleryJson:JSON.stringify(item.gallery??[]),specsJson:JSON.stringify(item.specs??[]),bestSeller:Boolean(item.bestSeller),onSale:Boolean(item.saleTag),active:true,categoryId:item.category,createdAt:new Date(0),updatedAt:new Date(0),category:{id:item.category,slug:item.category,name:item.category.replace(/-/g," ").replace(/\b\w/g,(letter:string)=>letter.toUpperCase())}});
-const previewProducts=previewCatalog.map(previewProduct);
+const previewProducts=previewCatalog.map(previewProduct).map(withLocalImages);
+
+function withLocalImages<T extends { imageUrl: string; galleryJson: string; slug: string; externalId?: string; id?: string }>(product: T): T {
+  const ids = { slug: product.slug, externalId: product.externalId, id: product.id };
+  return {
+    ...product,
+    imageUrl: resolveProductImage(product.imageUrl, ids),
+    galleryJson: localizeGallery(product.galleryJson, ids),
+  };
+}
 
 export async function getFeaturedProducts(limit = 8) {
   if(usePreview)return [...previewProducts].sort((a,b)=>Number(b.bestSeller)-Number(a.bestSeller)||b.reviews-a.reviews).slice(0,limit);
@@ -16,7 +26,7 @@ export async function getFeaturedProducts(limit = 8) {
     orderBy: [{ bestSeller: "desc" }, { reviews: "desc" }],
     take: limit,
     include: { category: true },
-  });
+  }).then((rows) => rows.map(withLocalImages));
 }
 
 export async function getProductsByCategory(slug: string, limit = 8) {
@@ -26,7 +36,7 @@ export async function getProductsByCategory(slug: string, limit = 8) {
     orderBy: [{ reviews: "desc" }],
     take: limit,
     include: { category: true },
-  });
+  }).then((rows) => rows.map(withLocalImages));
 }
 
 export async function getSaleProducts(limit = 8) {
@@ -36,7 +46,7 @@ export async function getSaleProducts(limit = 8) {
     orderBy: [{ reviews: "desc" }],
     take: limit,
     include: { category: true },
-  });
+  }).then((rows) => rows.map(withLocalImages));
 }
 
 export async function getPopularProducts(limit = 8) {
@@ -46,7 +56,7 @@ export async function getPopularProducts(limit = 8) {
     orderBy: [{ reviews: "desc" }, { rating: "desc" }],
     take: limit,
     include: { category: true },
-  });
+  }).then((rows) => rows.map(withLocalImages));
 }
 
 export async function getNewArrivals(limit = 8) {
@@ -56,7 +66,7 @@ export async function getNewArrivals(limit = 8) {
     orderBy: [{ createdAt: "desc" }],
     take: limit,
     include: { category: true },
-  });
+  }).then((rows) => rows.map(withLocalImages));
 }
 
 export async function getCategories() {
@@ -119,7 +129,7 @@ export async function searchProducts(opts: CatalogSearch) {
         : [{ bestSeller: "desc" }, { priceCents: "desc" }, { name: "asc" }],
     take: 200,
     include: { category: true },
-  });
+  }).then((rows) => rows.map(withLocalImages));
 }
 
 function resolvePreviewProduct(slug: string) {
@@ -145,6 +155,7 @@ function resolvePreviewProduct(slug: string) {
 }
 
 export async function getProductBySlug(slug: string) {
-  if (usePreview) return resolvePreviewProduct(slug);
-  return findProductBySlug(slug);
+  const resolved = usePreview ? resolvePreviewProduct(slug) : await findProductBySlug(slug);
+  if (!resolved) return null;
+  return { ...resolved, product: withLocalImages(resolved.product) };
 }

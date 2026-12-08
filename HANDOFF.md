@@ -114,6 +114,6 @@ Past agent work for this project is in Cursor chat history on **this machine**. 
 
 - Complete or cancel the open test checkout (`SLB-MS1RVA7I`)
 - `/account` — placeholder; no contract list UI yet
-- Product images still on Wix CDN
+- Product photos are copied into `public/products` and mapped at render time (`scripts/sync-product-images.mjs`). The database still stores the original URLs; do not rewrite them in production. Merging this to master deploys the local copies.
 - Email contracts via Resend (`RESEND_API_KEY` may be empty)
 - Migrate deploy from ZIP upload to GitHub → Hostinger auto-deploy if desired
