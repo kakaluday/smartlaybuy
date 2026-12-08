@@ -1,318 +1,339 @@
 import Link from "next/link";
-import { HeroSlideshow, type HeroSlide } from "@/components/HeroSlideshow";
-import { ProductCard } from "@/components/ProductCard";
+import type { ReactNode } from "react";
 import { CatalogImage } from "@/components/CatalogImage";
-import {
-  getCategories,
-  getFeaturedProducts,
-  getNewArrivals,
-  getPopularProducts,
-  getProductsByCategory,
-} from "@/lib/catalog";
+import { HomeHero } from "@/components/HomeHero";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductRail } from "@/components/ProductRail";
+import { getCategories, getFeaturedProducts, getPopularProducts, getProductsByCategory } from "@/lib/catalog";
 import "./home.css";
 
 export const dynamic = "force-dynamic";
 
 const CATEGORY_ORDER = ["phones", "tvs", "laptops", "audio", "gaming", "appliances", "furniture", "smart-watches"];
 
-const HERO_BACKGROUNDS: Record<string, string> = {
-  electronics: "/hero/hero-electronics.png",
-  tvs: "/hero/hero-tvs.png",
-  phones: "/hero/hero-phones.png",
-  computers: "/hero/hero-computers.png",
-  audio: "/hero/hero-audio.png",
-  furniture: "/hero/hero-furniture.png",
-};
-
 export default async function HomePage() {
-  const [featured, popular, tvs, phones, laptops, gaming, audio, newArrivals, categories] = await Promise.all([
-    getFeaturedProducts(8),
-    getPopularProducts(5),
-    getProductsByCategory("tvs", 5),
-    getProductsByCategory("phones", 5),
-    getProductsByCategory("laptops", 5),
-    getProductsByCategory("gaming", 3),
-    getProductsByCategory("audio", 3),
-    getNewArrivals(5),
+  const [featured, popular, categories, categorySamples] = await Promise.all([
+    getFeaturedProducts(12),
+    getPopularProducts(12),
     getCategories(),
+    Promise.all(CATEGORY_ORDER.map((slug) => getProductsByCategory(slug, 1))),
   ]);
 
-  const categoryTiles = await Promise.all(
-    CATEGORY_ORDER.map(async (slug) => {
-      const category = categories.find((item) => item.slug === slug);
-      if (!category) return null;
-      const sample = await getProductsByCategory(slug, 1);
-      return { ...category, imageUrl: sample[0]?.imageUrl ?? "" };
-    }),
-  ).then((rows) => rows.filter(Boolean) as Array<(typeof categories)[number] & { imageUrl: string }>);
+  const featuredShown = featured.slice(0, 8);
+  const featuredIds = new Set(featuredShown.map((product) => product.id));
+  const popularFresh = popular.filter((product) => !featuredIds.has(product.id));
+  const popularShown = (popularFresh.length >= 4 ? popularFresh : popular).slice(0, 8);
 
-  const heroSlides: HeroSlide[] = [
-    {
-      id: "electronics",
-      eyebrow: "Shop all",
-      title: "All",
-      titleAccent: "electronics",
-      subtitle: "Phones, TVs, laptops and more — laybuy from $20/week, or buy now at the full price.",
-      imageUrl: HERO_BACKGROUNDS.electronics,
-      ctaHref: "/shop?category=electronics",
-      ctaLabel: "Shop electronics",
-    },
-    {
-      id: "tvs",
-      eyebrow: "TVs",
-      title: "Big screens,",
-      titleAccent: "small payments",
-      subtitle: "From $20 a week. Delivered after 10 prompt payments.",
-      imageUrl: HERO_BACKGROUNDS.tvs,
-      ctaHref: "/shop?category=tvs",
-      ctaLabel: "Shop TVs",
-    },
-    {
-      id: "phones",
-      eyebrow: "Mobile phones",
-      title: "Latest",
-      titleAccent: "phones",
-      subtitle: "Genuine layby from $20/week, or buy now at the full price.",
-      imageUrl: HERO_BACKGROUNDS.phones,
-      ctaHref: "/shop?category=phones",
-      ctaLabel: "Shop phones",
-    },
-    {
-      id: "computers",
-      eyebrow: "Computers & tablets",
-      title: "Work & play,",
-      titleAccent: "pay weekly",
-      subtitle: "Laptops and tablets on Smartlaybuy.",
-      imageUrl: HERO_BACKGROUNDS.computers,
-      ctaHref: "/shop?category=laptops",
-      ctaLabel: "Shop computers",
-    },
-    {
-      id: "audio",
-      eyebrow: "Audio & accessories",
-      title: "Sound that",
-      titleAccent: "fits your budget",
-      subtitle: "Headphones, speakers & gear from $20/wk.",
-      imageUrl: HERO_BACKGROUNDS.audio,
-      ctaHref: "/shop?category=audio",
-      ctaLabel: "Shop audio",
-    },
-    {
-      id: "furniture",
-      eyebrow: "Furniture",
-      title: "Furnish home,",
-      titleAccent: "pay over time",
-      subtitle: "Laybuy furniture, delivered after 10 prompt payments.",
-      imageUrl: HERO_BACKGROUNDS.furniture,
-      ctaHref: "/shop?category=furniture",
-      ctaLabel: "Shop furniture",
-    },
-  ];
+  const categoryTiles = CATEGORY_ORDER.map((slug, index) => {
+    const category = categories.find((item) => item.slug === slug);
+    if (!category || category._count.products < 1) return null;
+    return { ...category, imageUrl: categorySamples[index]?.[0]?.imageUrl ?? "" };
+  }).filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
     <div className="home-page">
-      <section className="home-hero">
-        <HeroSlideshow slides={heroSlides} />
+      <HomeHero />
+
+      <section className="home-trust" aria-label="Why Smart Laybuy">
+        <ul>
+          <TrustItem
+            icon="check"
+            title="No credit check"
+            copy="Genuine layby. We do not run a credit check to get you started."
+          />
+          <TrustItem
+            icon="weeks"
+            title="10 weekly payments"
+            copy="We deliver after 10 prompt weekly payments."
+          />
+          <TrustItem
+            icon="kiwi"
+            title="Kiwi-owned, 11 years"
+            copy="Customer service is based in New Zealand."
+          />
+          <TrustItem icon="ship" title="NZ-wide shipping" copy="We ship across New Zealand." />
+        </ul>
       </section>
 
-      <section className="home-promises">
-        <span>
-          <b>✓</b>No credit check to start
-        </span>
-        <span>
-          <b>↻</b>10 prompt weekly payments
-        </span>
-        <span>
-          <b>◇</b>Or buy at the full price
-        </span>
-        <span>
-          <b>→</b>NZ-wide shipping
-        </span>
-      </section>
-
-      <section className="home-categories">
-        <SectionHeading eyebrow="Discover" title="Shop by category" href="/shop" link="View all products" />
-        <div className="home-category-grid">
-          {categoryTiles.map((category) => (
-            <Link href={`/shop?category=${category.slug}`} key={category.id} className="home-category-card">
-              <div>
-                <p>{category.name}</p>
-                <span>{category._count.products} products</span>
-                <b>Explore →</b>
-              </div>
-              <CatalogImage src={category.imageUrl} alt={category.name} eager />
-            </Link>
-          ))}
+      <section className="home-section" aria-labelledby="how-heading">
+        <div className="home-wrap">
+          <SectionHeading
+            id="how-heading"
+            eyebrow="How laybuy works"
+            title="Three steps. Then we deliver."
+            copy="Smart Laybuy is genuine layby, not buy-now-pay-later. You do not receive the item first."
+          />
+          <ol className="home-steps">
+            <li>
+              <span>01</span>
+              <h3>Choose your gadget</h3>
+              <p>Browse phones, TVs, laptops and more. Start a laybuy, or buy now at the full listed price.</p>
+            </li>
+            <li>
+              <span>02</span>
+              <h3>Pay weekly from $20</h3>
+              <p>No credit check to get started, and no interest is added to the listed price.</p>
+            </li>
+            <li>
+              <span>03</span>
+              <h3>We deliver after 10 prompt payments</h3>
+              <p>The item is sent after those payments, not before. NZ-wide shipping is available.</p>
+            </li>
+          </ol>
+          <p className="home-fine">
+            Delivery, cancellation, storage and redelivery charges can apply, as set out in our{" "}
+            <Link href="/legal/terms">Terms</Link>. Our Terms also allow a creditworthiness check where the law
+            permits.{" "}
+            <Link href="/laybuy">Read how laybuy works</Link>.
+          </p>
         </div>
       </section>
 
-      <ProductSection
-        eyebrow="Curated for you"
-        title="Featured products"
-        copy="Standout technology and customer favourites, selected for SmartLayBuy."
-        href="/shop"
-        products={featured}
-      />
-      <ProductSection
-        eyebrow="Trending now"
-        title="Popular this week"
-        copy="The products customers are viewing and choosing right now."
-        href="/shop"
-        products={popular}
-        contrast
-      />
-      <CategoryFeature
-        eyebrow="Big-screen entertainment"
-        title="TVs for every room"
-        copy="Discover 4K, OLED and smart TVs with a clear weekly payment plan from start to finish."
-        href="/shop?category=tvs"
-        products={tvs}
-        image={tvs[0]?.imageUrl}
-      />
-      <ProductSection
-        eyebrow="Stay connected"
-        title="Mobile phones"
-        copy="Shop the latest smartphones on laybuy, or buy now at the full listed price."
-        href="/shop?category=phones"
-        products={phones}
-      />
-      <ProductSection
-        eyebrow="Just landed"
-        title="New arrivals"
-        copy="The newest additions to the SmartLayBuy catalogue."
-        href="/shop?sort=newest"
-        products={newArrivals}
-        soft
-      />
+      {categoryTiles.length ? (
+        <section className="home-section home-section-tight" aria-labelledby="categories-heading">
+          <div className="home-wrap">
+            <SectionHeading
+              id="categories-heading"
+              eyebrow="Catalogue"
+              title="Shop by category"
+              href="/shop"
+              link="View all products"
+            />
+            <div className="home-category-grid">
+              {categoryTiles.map((category, index) => (
+                <Link href={`/shop?category=${category.slug}`} key={category.id} className="home-cat">
+                  <span className="home-cat-media">
+                    <CatalogImage
+                      src={category.imageUrl}
+                      alt=""
+                      eager={index < 4}
+                      className="home-cat-img"
+                    />
+                  </span>
+                  <span className="home-cat-meta">
+                    <span>{tidyCategoryName(category.name)}</span>
+                    <small>{category._count.products} products</small>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
-      <section className="home-account-cta">
-        <div>
-          <p>YOUR SMARTLAYBUY ACCOUNT</p>
-          <h2>
-            Every payment.
-            <br />
-            Perfectly clear.
-          </h2>
-          <span>
-            See the amount paid, balance remaining, next payment, history, and order status in one place.
-          </span>
-          <div>
-            <Link href="/signup">
-              Create an account <b>→</b>
+      {featuredShown.length ? (
+        <section className="home-section" aria-labelledby="featured-heading">
+          <div className="home-wrap">
+            <SectionHeading
+              id="featured-heading"
+              eyebrow="Featured"
+              title="From the catalogue"
+              copy="Phones, home tech and everyday gadgets you can laybuy or buy outright."
+              href="/shop"
+              link="Shop all"
+            />
+            <div className="home-product-grid">
+              {featuredShown.map((product, index) => (
+                <ProductCard key={product.id} product={product} eagerImage={index < 4} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {popularShown.length ? (
+        <section className="home-section home-section-tight" aria-labelledby="popular-heading">
+          <div className="home-wrap">
+            <SectionHeading
+              id="popular-heading"
+              eyebrow="Popular"
+              title="More to look at"
+              copy="A further selection from the catalogue."
+              href="/shop?bestSeller=1"
+              link="Best sellers"
+            />
+            <ProductRail label="Popular products">
+              {popularShown.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </ProductRail>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="home-section" aria-labelledby="buynow-heading">
+        <div className="home-wrap">
+          <div className="home-buynow">
+            <div>
+              <p className="home-eyebrow">Buy outright</p>
+              <h2 id="buynow-heading">Buy now at the full listed price.</h2>
+              <p>
+                Every item can be purchased outright, instead of on a weekly laybuy. Same catalogue. Same Kiwi team.
+              </p>
+            </div>
+            <Link href="/shop" className="home-btn home-btn-primary">
+              Shop now
             </Link>
-            <Link href="/login">Sign in</Link>
           </div>
         </div>
-        <aside>
-          <small>ACTIVE LAYBUY</small>
-          <h3>Your progress at a glance</h3>
-          <div>
-            <span>Amount paid</span>
-            <b>$840</b>
+      </section>
+
+      <section className="home-section home-section-tight" aria-labelledby="faq-heading">
+        <div className="home-wrap home-faq-wrap">
+          <SectionHeading
+            id="faq-heading"
+            eyebrow="FAQ"
+            title="Questions, answered plainly"
+            href="/help"
+            link="Read all questions"
+          />
+          <div className="home-faq">
+            <Faq
+              q="Do you run a credit check?"
+              a="Smart Laybuy is genuine layby, not buy-now-pay-later credit. We do not run a credit check to get you started. Our Terms allow a creditworthiness assessment where the law permits."
+            />
+            <Faq
+              q="When is the item delivered?"
+              a="On laybuy, we deliver after 10 prompt weekly payments. You do not receive the item before those payments. NZ-wide shipping is available. You can also buy now at the full listed price."
+            />
+            <Faq
+              q="Can I buy it outright?"
+              a="Yes. Every item can be bought now at the full listed price."
+            />
+            <Faq
+              q="What if I miss a payment?"
+              a="Your layby term is extended to cover that missed instalment. The total amount payable does not increase because of a missed payment, and we do not charge default fees for a missed instalment."
+            />
           </div>
-          <i>
-            <b />
-          </i>
+        </div>
+      </section>
+
+      <section className="home-close" aria-labelledby="close-heading">
+        <div className="home-wrap home-close-panel">
           <div>
-            <span>Remaining</span>
-            <b>$560</b>
+            <p className="home-kicker">
+              <span className="home-kicker-dot" aria-hidden />
+              Kiwi customer service
+            </p>
+            <h2 id="close-heading">Start a laybuy, or talk to us.</h2>
+            <p>Create an account to begin. If you would rather speak to someone in New Zealand, call or email.</p>
           </div>
-          <p>Next payment · Friday</p>
-        </aside>
+          <div className="home-close-actions">
+            <Link href="/signup" className="home-btn home-btn-primary">
+              Start a laybuy
+            </Link>
+            <Link href="/login" className="home-btn home-btn-ghost">
+              Sign in
+            </Link>
+            <a href="tel:098898537" className="home-btn home-btn-ghost">
+              09 889 8537
+            </a>
+            <a href="mailto:info@smartlaybuy.com" className="home-btn home-btn-ghost">
+              info@smartlaybuy.com
+            </a>
+          </div>
+        </div>
       </section>
     </div>
   );
 }
 
+function tidyCategoryName(name: string) {
+  return name.replace(/\bTvs\b/g, "TVs");
+}
+
 function SectionHeading({
+  id,
   eyebrow,
   title,
   copy,
   href,
   link,
 }: {
+  id: string;
   eyebrow: string;
   title: string;
   copy?: string;
-  href: string;
-  link: string;
+  href?: string;
+  link?: string;
 }) {
   return (
     <header className="home-section-head">
       <div>
-        <p>{eyebrow}</p>
-        <h2>{title}</h2>
-        {copy && <span>{copy}</span>}
+        <p className="home-eyebrow">{eyebrow}</p>
+        <h2 id={id}>{title}</h2>
+        {copy ? <p className="home-section-copy">{copy}</p> : null}
       </div>
-      <Link href={href}>{link} →</Link>
+      {href && link ? (
+        <Link href={href} className="home-text-link">
+          {link}
+        </Link>
+      ) : null}
     </header>
   );
 }
 
-function ProductSection({
-  eyebrow,
+function TrustItem({
+  icon,
   title,
   copy,
-  href,
-  products,
-  contrast = false,
-  soft = false,
 }: {
-  eyebrow: string;
+  icon: "check" | "weeks" | "kiwi" | "ship";
   title: string;
   copy: string;
-  href: string;
-  products: Awaited<ReturnType<typeof getFeaturedProducts>>;
-  contrast?: boolean;
-  soft?: boolean;
 }) {
-  if (!products.length) return null;
   return (
-    <section className={`home-products ${contrast ? "contrast" : ""} ${soft ? "soft" : ""}`}>
-      <SectionHeading eyebrow={eyebrow} title={title} copy={copy} href={href} link="Shop all" />
-      <div className="home-product-grid">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} eagerImage />
-        ))}
-      </div>
-    </section>
+    <li>
+      <span className="home-trust-icon" aria-hidden>
+        <TrustIcon name={icon} />
+      </span>
+      <span>
+        <strong>{title}</strong>
+        <small>{copy}</small>
+      </span>
+    </li>
   );
 }
 
-function CategoryFeature({
-  eyebrow,
-  title,
-  copy,
-  href,
-  products,
-  image,
-}: {
-  eyebrow: string;
-  title: string;
-  copy: string;
-  href: string;
-  products: Awaited<ReturnType<typeof getFeaturedProducts>>;
-  image?: string;
-}) {
-  if (!products.length) return null;
+function TrustIcon({ name }: { name: "check" | "weeks" | "kiwi" | "ship" }) {
+  if (name === "check") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.75" />
+        <path d="M8.5 12.2l2.3 2.3 4.7-5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (name === "weeks") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none">
+        <rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" strokeWidth="1.75" />
+        <path d="M8 3.5V7M16 3.5V7M4 10h16" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (name === "kiwi") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+        <circle cx="12" cy="11" r="1.6" fill="currentColor" />
+      </svg>
+    );
+  }
   return (
-    <section className="home-category-feature">
-      <div className="category-feature-banner">
-        <div>
-          <p>{eyebrow}</p>
-          <h2>{title}</h2>
-          <span>{copy}</span>
-          <Link href={href}>
-            Shop TVs <b>→</b>
-          </Link>
-        </div>
-        <CatalogImage src={image ?? ""} alt="Featured television" eager />
-      </div>
-      <div className="home-product-grid compact">
-        {products.slice(0, 4).map((product) => (
-          <ProductCard key={product.id} product={product} eagerImage />
-        ))}
-      </div>
-    </section>
+    <svg viewBox="0 0 24 24" fill="none">
+      <path d="M3 8h11v8H3zM14 11h4l3 3v2h-7" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />
+      <circle cx="7.5" cy="17.5" r="1.5" stroke="currentColor" strokeWidth="1.75" />
+      <circle cx="17" cy="17.5" r="1.5" stroke="currentColor" strokeWidth="1.75" />
+    </svg>
+  );
+}
+
+function Faq({ q, a }: { q: string; a: ReactNode }) {
+  return (
+    <details>
+      <summary>{q}</summary>
+      <p>{a}</p>
+    </details>
   );
 }
