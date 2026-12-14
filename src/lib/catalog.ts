@@ -10,6 +10,15 @@ const slugify=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,"-").rep
 const previewProduct=(item:PreviewItem)=>({id:item.id,externalId:item.id,name:item.name,brand:item.brand,slug:`${slugify(item.name)}-${item.id.slice(-6)}`,description:item.desc??"",priceCents:Math.round(item.price*100),oldPriceCents:item.oldPrice?Math.round(item.oldPrice*100):null,rating:item.rating??0,reviews:item.reviews??0,imageUrl:item.img??"",galleryJson:JSON.stringify(item.gallery??[]),specsJson:JSON.stringify(item.specs??[]),bestSeller:Boolean(item.bestSeller),onSale:Boolean(item.saleTag),active:true,categoryId:item.category,createdAt:new Date(0),updatedAt:new Date(0),category:{id:item.category,slug:item.category,name:item.category.replace(/-/g," ").replace(/\b\w/g,(letter:string)=>letter.toUpperCase())}});
 const previewProducts=previewCatalog.map(previewProduct).map(withLocalImages);
 
+/** Same rows the shop shows when DATABASE_URL is unset. Null when the database is configured. */
+export function listedPreviewPrices(slugs: string[]) {
+  if (process.env.DATABASE_URL) return null;
+  const wanted = new Set(slugs);
+  return previewProducts
+    .filter((product) => wanted.has(product.slug) && product.active && product.priceCents > 0)
+    .map((product) => ({ slug: product.slug, priceCents: product.priceCents }));
+}
+
 function withLocalImages<T extends { imageUrl: string; galleryJson: string; slug: string; externalId?: string; id?: string }>(product: T): T {
   const ids = { slug: product.slug, externalId: product.externalId, id: product.id };
   return {

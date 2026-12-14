@@ -1,11 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CatalogImage } from "@/components/CatalogImage";
 import { useCart } from "@/components/CartProvider";
+import { pricesDiffer } from "@/lib/cart-pricing";
 import { money, weeksFor, WEEKLY_AMOUNT_CENTS } from "@/lib/money";
 import { canonicalStoredSlug } from "@/lib/slug";
+
+async function fetchListedPrices(slugs: string[]) {
+  const params = new URLSearchParams({ slugs: slugs.join(",") });
+  const res = await fetch(`/api/cart/prices?${params.toString()}`);
+  if (!res.ok) return null;
+  const data = (await res.json()) as { items?: { slug: string; priceCents: number }[] };
+  if (!Array.isArray(data.items)) return null;
+  return data.items.filter(
+    (item): item is { slug: string; priceCents: number } =>
+      !!item && typeof item.slug === "string" && Number.isInteger(item.priceCents) && item.priceCents > 0,
+  );
+}
 
 type Props = {
   /** Kept for backward compat; recurring checkout no longer uses one-off payment links */
@@ -14,12 +27,35 @@ type Props = {
 };
 
 export function CheckoutClient({ buyNow = false }: Props) {
-  const { items, ready, removeItem, totalCents, count, clear } = useCart();
+  const { items, ready, removeItem, totalCents, count, clear, updatePrices } = useCart();
   const [weeklyCents, setWeeklyCents] = useState(2000);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pricesUpdated, setPricesUpdated] = useState(false);
+  const priceSyncStarted = useRef(false);
+
+  useEffect(() => {
+    if (!ready || items.length === 0 || priceSyncStarted.current) return;
+    priceSyncStarted.current = true;
+    const snapshot = items;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const listed = await fetchListedPrices(snapshot.map((item) => item.slug));
+        if (cancelled || !listed || !pricesDiffer(snapshot, listed)) return;
+        updatePrices(listed);
+        setPricesUpdated(true);
+      } catch {
+        // Checkout still charges the database price.
+      }
+    })();
+    return () => {
+      cancelled = true;
+      priceSyncStarted.current = false;
+    };
+  }, [ready, items, updatePrices]);
 
   const options = useMemo(() => {
     if (totalCents <= 0) return [];
@@ -41,6 +77,14 @@ export function CheckoutClient({ buyNow = false }: Props) {
     }
     setBusy(true);
     try {
+      const listed = await fetchListedPrices(items.map((item) => item.slug));
+      if (listed && pricesDiffer(items, listed)) {
+        updatePrices(listed);
+        setPricesUpdated(true);
+        setBusy(false);
+        return;
+      }
+
       const res = await fetch("/api/checkout/recurring", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -56,7 +100,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
           })),
         }),
       });
-      const data = (await res.json()) as {
+      const data = (await res.json().catch(() => ({}))) as {
         error?: unknown;
         intentId?: string;
         clientSecret?: string;
@@ -214,6 +258,12 @@ export function CheckoutClient({ buyNow = false }: Props) {
             />
           </label>
         </div>
+
+        {pricesUpdated ? (
+          <p role="status" className="mt-4 text-sm font-semibold">
+            Prices updated.
+          </p>
+        ) : null}
 
         <div className="mt-4">
           <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Payment amount</p>

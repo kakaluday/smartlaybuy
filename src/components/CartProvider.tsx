@@ -23,6 +23,7 @@ type CartContextValue = {
   items: CartItem[];
   ready: boolean;
   addItem: (item: Omit<CartItem, "qty">, qty?: number) => void;
+  updatePrices: (updates: { slug: string; priceCents: number }[]) => void;
   removeItem: (slug: string) => void;
   clear: () => void;
   count: number;
@@ -72,6 +73,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const updatePrices = useCallback((updates: { slug: string; priceCents: number }[]) => {
+    const bySlug = new Map(updates.map((update) => [update.slug, update.priceCents]));
+    setItems((prev) => {
+      let changed = false;
+      const next = prev.map((item) => {
+        const priceCents = bySlug.get(item.slug);
+        if (priceCents == null || !Number.isInteger(priceCents) || priceCents <= 0 || priceCents === item.priceCents) {
+          return item;
+        }
+        changed = true;
+        return { ...item, priceCents };
+      });
+      return changed ? next : prev;
+    });
+  }, []);
+
   const removeItem = useCallback((slug: string) => {
     setItems((prev) => prev.filter((p) => p.slug !== slug));
   }, []);
@@ -81,8 +98,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const value = useMemo<CartContextValue>(() => {
     const count = items.reduce((n, i) => n + i.qty, 0);
     const totalCents = items.reduce((n, i) => n + i.priceCents * i.qty, 0);
-    return { items, ready, addItem, removeItem, clear, count, totalCents };
-  }, [items, ready, addItem, removeItem, clear]);
+    return { items, ready, addItem, updatePrices, removeItem, clear, count, totalCents };
+  }, [items, ready, addItem, updatePrices, removeItem, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
