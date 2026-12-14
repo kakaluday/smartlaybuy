@@ -1,0 +1,155 @@
+/**
+ * Apply data/price-match-2026-12-15.json to Product.priceCents.
+ *
+ * Idempotent. For each slug, write newPriceCents only when the row exists and
+ * its current priceCents is still the expected old price. A price that is
+ * already new is left alone. Anything else is skipped and logged so a change
+ * made after this list was prepared is not overwritten.
+ *
+ * oldPriceCents is never written.
+ *
+ * Missing DATABASE_URL, a bad list, or a database error is logged and the
+ * process exits 0. Hostinger runs this from `npm run build`; a failure here
+ * must not stop `next build`.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const listPath = path.join(__dirname, "..", "data", "price-match-2026-12-15.json");
+
+function loadEntries() {
+  const raw = JSON.parse(readFileSync(listPath, "utf8"));
+  if (!Array.isArray(raw) || raw.length === 0) {
+    throw new Error("price list is empty or not an array");
+  }
+
+  const bySlug = new Map();
+  for (const [index, entry] of raw.entries()) {
+    const slug = typeof entry?.slug === "string" ? entry.slug.trim() : "";
+    if (!slug) throw new Error(`entry ${index} is missing a slug`);
+    if (!Number.isInteger(entry.oldPriceCents) || entry.oldPriceCents <= 0) {
+      throw new Error(`entry ${slug} has an invalid oldPriceCents`);
+    }
+    if (!Number.isInteger(entry.newPriceCents) || entry.newPriceCents <= 0) {
+      throw new Error(`entry ${slug} has an invalid newPriceCents`);
+    }
+
+    const next = {
+      slug,
+      oldPriceCents: entry.oldPriceCents,
+      newPriceCents: entry.newPriceCents,
+    };
+    const prev = bySlug.get(slug);
+    if (
+      prev &&
+      (prev.oldPriceCents !== next.oldPriceCents || prev.newPriceCents !== next.newPriceCents)
+    ) {
+      throw new Error(`conflicting prices for ${slug}`);
+    }
+    bySlug.set(slug, next);
+  }
+
+  return [...bySlug.values()];
+}
+
+async function applyPrices(prisma, entries) {
+  const counts = {
+    updated: 0,
+    "already-applied": 0,
+    "skipped-mismatch": 0,
+    "not-found": 0,
+  };
+
+  const current = await prisma.product.findMany({
+    where: { slug: { in: entries.map((entry) => entry.slug) } },
+    select: { slug: true, priceCents: true },
+  });
+  const priceBySlug = new Map(current.map((row) => [row.slug, row.priceCents]));
+
+  for (const entry of entries) {
+    const priceCents = priceBySlug.get(entry.slug);
+    if (priceCents === undefined) {
+      counts["not-found"] += 1;
+      console.log(`apply-price-match: not-found slug=${entry.slug}`);
+      continue;
+    }
+    if (priceCents === entry.newPriceCents) {
+      counts["already-applied"] += 1;
+      continue;
+    }
+    if (priceCents !== entry.oldPriceCents) {
+      counts["skipped-mismatch"] += 1;
+      console.log(
+        `apply-price-match: skipped-mismatch slug=${entry.slug} current=${priceCents} expected=${entry.oldPriceCents}`,
+      );
+      continue;
+    }
+
+    const result = await prisma.product.updateMany({
+      where: { slug: entry.slug, priceCents: entry.oldPriceCents },
+      data: { priceCents: entry.newPriceCents },
+    });
+    if (result.count === 1) {
+      counts.updated += 1;
+      priceBySlug.set(entry.slug, entry.newPriceCents);
+      continue;
+    }
+
+    const again = await prisma.product.findUnique({
+      where: { slug: entry.slug },
+      select: { priceCents: true },
+    });
+    if (!again) {
+      counts["not-found"] += 1;
+      console.log(`apply-price-match: not-found slug=${entry.slug}`);
+      continue;
+    }
+    if (again.priceCents === entry.newPriceCents) {
+      counts["already-applied"] += 1;
+      continue;
+    }
+    counts["skipped-mismatch"] += 1;
+    console.log(
+      `apply-price-match: skipped-mismatch slug=${entry.slug} current=${again.priceCents} expected=${entry.oldPriceCents}`,
+    );
+  }
+
+  return counts;
+}
+
+function logSummary(counts) {
+  console.log(
+    `apply-price-match: updated=${counts.updated} already-applied=${counts["already-applied"]} skipped-mismatch=${counts["skipped-mismatch"]} not-found=${counts["not-found"]}`,
+  );
+}
+
+async function main() {
+  if (!process.env.DATABASE_URL?.trim()) {
+    console.log("apply-price-match: DATABASE_URL is not set; skipping price update.");
+    return;
+  }
+
+  const entries = loadEntries();
+  const { PrismaClient } = await import("@prisma/client");
+  const prisma = new PrismaClient();
+  try {
+    const counts = await prisma.$transaction((tx) => applyPrices(tx, entries), { timeout: 120_000 });
+    logSummary(counts);
+  } finally {
+    await prisma.$disconnect().catch((err) => {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`apply-price-match: disconnect failed: ${message}`);
+    });
+  }
+}
+
+main()
+  .catch((err) => {
+    const message = err instanceof Error ? err.stack || err.message : String(err);
+    console.error(`apply-price-match: failed; this run rolled back and did not change prices.\n${message}`);
+  })
+  .then(() => {
+    process.exit(0);
+  });
