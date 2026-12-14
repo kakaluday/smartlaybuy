@@ -199,7 +199,7 @@ export function HomeHero() {
                   <li>No credit check</li>
                   <li>10 weekly payments</li>
                   <li>Kiwi-owned 11 years</li>
-                  <li>NZ-wide shipping</li>
+                  <li>$15 NZ shipping</li>
                 </ul>
               </div>
               <div className="home-hero-stage">

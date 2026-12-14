@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { CartProvider } from "@/components/CartProvider";
 import { AnnouncementBar, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { SmartChatbot } from "@/components/SmartChatbot";
 import "./globals.css";
 
-const body = Plus_Jakarta_Sans({
+const body = Geist({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const mono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -27,12 +33,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-NZ" className={`${body.variable} h-full antialiased`}>
+    <html lang="en-NZ" className={`${body.variable} ${mono.variable} h-full antialiased`}>
       <body className={`${body.className} flex min-h-full flex-col`}>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
         <CartProvider>
           <AnnouncementBar />
           <SiteHeader />
-          <main className="flex-1">{children}</main>
+          <main id="main" className="flex-1">
+            {children}
+          </main>
           <SiteFooter />
           <SmartChatbot />
         </CartProvider>

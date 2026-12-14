@@ -104,7 +104,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
 
   if (!items.length) {
     return (
-      <div className="rounded-[var(--radius)] border border-[var(--line)] bg-white p-8 text-center">
+      <div className="rounded-[var(--radius)] border border-[var(--line)] glass-panel p-8 text-center">
         <h2 className="text-xl font-extrabold">Your cart is empty</h2>
         <p className="mt-2 text-sm text-[var(--muted)]">
           Add a product, then laybuy it or buy it now at the full listed price.
@@ -121,7 +121,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-      <section className="overflow-hidden rounded-[var(--radius)] border border-[var(--line)] bg-white">
+      <section className="overflow-hidden rounded-[var(--radius)] border border-[var(--line)] glass-panel">
         <div className="border-b border-[var(--line)] px-4 py-3 sm:px-5">
           <h2 className="text-lg font-extrabold">
             Your items <span className="font-semibold text-[var(--muted)]">({count})</span>
@@ -130,14 +130,14 @@ export function CheckoutClient({ buyNow = false }: Props) {
         <ul className="divide-y divide-[var(--line)]">
           {items.map((item) => (
             <li key={item.slug} className="flex gap-3 p-4 sm:gap-4 sm:p-5">
-              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[var(--surface)]">
+              <div className="media-well h-20 w-20 shrink-0 overflow-hidden rounded-xl">
                 <CatalogImage src={item.imageUrl} alt={item.name} eager className="h-full w-full p-2" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">{item.brand}</p>
                 <Link
                   href={`/product/${canonicalStoredSlug(item.brand, item.slug)}`}
-                  className="mt-0.5 block text-sm font-bold leading-snug hover:text-[var(--primary)]"
+                  className="mt-0.5 block text-sm font-bold leading-snug hover:text-[var(--accent)]"
                 >
                   {item.name}
                 </Link>
@@ -149,7 +149,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
               <button
                 type="button"
                 onClick={() => removeItem(item.slug)}
-                className="self-start text-xs font-semibold text-[var(--muted)] hover:text-[var(--primary)]"
+                className="self-start text-xs font-semibold text-[var(--muted)] hover:text-[var(--accent)]"
               >
                 Remove
               </button>
@@ -160,7 +160,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
 
       <aside className="h-fit space-y-4">
         <div
-          className={`rounded-[var(--radius)] border bg-white p-4 sm:p-5 ${
+          className={`rounded-[var(--radius)] border glass-panel p-4 sm:p-5 ${
             buyNow ? "border-[var(--primary)]" : "border-[var(--line)]"
           }`}
         >
@@ -175,7 +175,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
                 .map((item) => `- ${item.name} × ${item.qty} — ${money(item.priceCents * item.qty)}`)
                 .join("\n")}\n\nTotal: ${money(totalCents)}\n`,
             )}`}
-            className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full border border-[var(--ink)] px-6 text-sm font-bold uppercase tracking-wide text-[var(--ink)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+            className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full border border-[var(--ink)] px-6 text-sm font-bold uppercase tracking-wide text-[var(--ink)] transition hover:border-[var(--primary)] hover:text-[var(--accent)]"
           >
             Email to buy now
           </a>
@@ -184,7 +184,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
           </p>
         </div>
 
-        <div className="rounded-[var(--radius)] border border-[var(--line)] bg-white p-4 sm:p-5">
+        <div className="rounded-[var(--radius)] border border-[var(--line)] glass-panel p-4 sm:p-5">
         <h2 className="text-lg font-extrabold">Laybuy weekly plan</h2>
         <p className="mt-1 text-xs text-[var(--muted)]">
           First payment today, then automatic weekly instalments. We deliver after 10 prompt weekly payments. Card is
@@ -229,7 +229,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
                   className={`rounded-full px-3.5 py-2 text-sm font-semibold transition ${
                     active
                       ? "bg-[var(--primary)] text-white"
-                      : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                      : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--accent)]"
                   }`}
                 >
                   {money(o.weeklyCents)}/wk
@@ -242,7 +242,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
         <div className="mt-5 space-y-2 border-t border-[var(--line)] pt-4 text-sm">
           <div className="flex justify-between gap-3">
             <span className="text-[var(--muted)]">Per week</span>
-            <span className="text-xl font-extrabold text-[var(--primary)]">{money(activeWeekly)}</span>
+            <span className="text-xl font-extrabold text-[var(--accent)]">{money(activeWeekly)}</span>
           </div>
           <div className="flex justify-between gap-3">
             <span className="text-[var(--muted)]">Plan length</span>
@@ -258,7 +258,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
           </div>
         </div>
 
-        {error ? <p className="mt-3 text-sm font-semibold text-[var(--primary)]">{error}</p> : null}
+        {error ? <p className="note-error mt-3">{error}</p> : null}
 
         <button
           type="button"
@@ -273,7 +273,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
           for ~{weeks} weeks (installment consent).
         </p>
 
-        <Link href="/shop" className="mt-4 block text-center text-sm font-bold text-[var(--primary)] hover:underline">
+        <Link href="/shop" className="mt-4 block text-center text-sm font-bold text-[var(--accent)] hover:underline">
           ← Back to store
         </Link>
         </div>

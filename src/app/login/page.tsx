@@ -12,12 +12,23 @@ export default async function LoginPage() {
   if (userId) redirect("/account");
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12 sm:px-6">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--primary)]">Account</p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Sign in</h1>
-      <p className="mt-3 text-[var(--muted)]">Use the email and password from when you created your account.</p>
-      <div className="mt-8">
-        <LoginForm />
+    <div className="auth-shell">
+      <aside className="auth-aside">
+        <p className="page-kicker">Account</p>
+        <h1>Welcome back.</h1>
+        <p>Sign in to see your laybuy agreements, payments, and the gadgets you are paying off.</p>
+        <ul className="auth-points">
+          <li>No credit check</li>
+          <li>Kiwi-owned 11 years</li>
+          <li>$15 NZ shipping</li>
+        </ul>
+      </aside>
+      <div className="auth-card glass-panel">
+        <h2 className="text-2xl font-semibold tracking-tight">Sign in</h2>
+        <p className="mt-2 text-sm text-[var(--muted)]">Use the email and password from when you created your account.</p>
+        <div className="mt-6">
+          <LoginForm />
+        </div>
       </div>
     </div>
   );

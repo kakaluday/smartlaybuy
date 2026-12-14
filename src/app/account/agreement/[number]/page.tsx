@@ -24,7 +24,7 @@ export default async function AgreementPage({ params }: { params: Params }) {
   if (!agreement) notFound();
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <div className="page-wrap">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm text-[var(--muted)]">Your Smartlaybuy agreement</p>

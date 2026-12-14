@@ -57,7 +57,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
     a: (
       <p>
         Browse our shop, open a product, and start Smartlaybuy. If you are new,{" "}
-        <Link href="/signup" className="font-semibold text-[var(--primary)] hover:underline">
+        <Link href="/signup" className="font-semibold text-[var(--accent)] hover:underline">
           create an account
         </Link>{" "}
         first — we will email your Smartlaybuy agreement and paperwork. Then choose your weekly amount and complete
@@ -72,11 +72,11 @@ const FAQS: { q: string; a: ReactNode }[] = [
         <p>
           If you want to increase or decrease your weekly payments, contact{" "}
           <strong className="text-[var(--ink)]">Smart Laybuy Limited</strong> at{" "}
-          <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--primary)] hover:underline">
+          <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
             info@smartlaybuy.com
           </a>{" "}
           or call{" "}
-          <a href="tel:098898537" className="font-semibold text-[var(--primary)] hover:underline">
+          <a href="tel:098898537" className="font-semibold text-[var(--accent)] hover:underline">
             09 889 8537
           </a>
           .
@@ -121,7 +121,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
     a: (
       <p>
         Email{" "}
-        <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--primary)] hover:underline">
+        <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
           info@smartlaybuy.com
         </a>{" "}
         with your name, agreement number (if you have it), and the details to update. Our team at{" "}
@@ -134,12 +134,12 @@ const FAQS: { q: string; a: ReactNode }[] = [
     a: (
       <p>
         Contact us as soon as possible at{" "}
-        <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--primary)] hover:underline">
+        <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
           info@smartlaybuy.com
         </a>
         . Your rights under the Consumer Guarantees Act still apply, and manufacturer warranties are passed on where
         available. See also our{" "}
-        <Link href="/legal/terms" className="font-semibold text-[var(--primary)] hover:underline">
+        <Link href="/legal/terms" className="font-semibold text-[var(--accent)] hover:underline">
           Terms and Conditions of Sale
         </Link>
         .
@@ -151,11 +151,11 @@ const FAQS: { q: string; a: ReactNode }[] = [
     a: (
       <p>
         You can make a complaint anytime by emailing{" "}
-        <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--primary)] hover:underline">
+        <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
           info@smartlaybuy.com
         </a>{" "}
         or calling{" "}
-        <a href="tel:098898537" className="font-semibold text-[var(--primary)] hover:underline">
+        <a href="tel:098898537" className="font-semibold text-[var(--accent)] hover:underline">
           09 889 8537
         </a>
         . Please include your name, contact details, agreement or order reference, and a clear description of the issue.
@@ -167,10 +167,10 @@ const FAQS: { q: string; a: ReactNode }[] = [
 
 export default function HelpPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--primary)]">Smart Laybuy Limited</p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Frequently Asked Questions</h1>
-      <p className="mt-3 text-[var(--muted)]">
+    <div className="page-wrap max-w-3xl">
+      <p className="page-kicker">Smart Laybuy Limited</p>
+      <h1>Frequently Asked Questions</h1>
+      <p className="page-lead">
         Common questions about how Smartlaybuy works — payments, delivery, and your agreement with Smart Laybuy Limited.
       </p>
 
@@ -179,7 +179,7 @@ export default function HelpPage() {
           <details
             key={item.q}
             open={i === 0}
-            className="rounded-[var(--radius)] border border-[var(--line)] bg-white p-4"
+            className="faq-item"
           >
             <summary className="cursor-pointer text-base font-bold text-[var(--ink)]">{item.q}</summary>
             <div className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{item.a}</div>

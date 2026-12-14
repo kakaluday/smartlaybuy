@@ -4,6 +4,7 @@ import { CatalogImage } from "@/components/CatalogImage";
 import { HomeHero } from "@/components/HomeHero";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductRail } from "@/components/ProductRail";
+import { Reveal } from "@/components/Reveal";
 import { getCategories, getFeaturedProducts, getPopularProducts, getProductsByCategory } from "@/lib/catalog";
 import "./home.css";
 
@@ -34,25 +35,49 @@ export default async function HomePage() {
     <div className="home-page">
       <HomeHero />
 
-      <section className="home-trust" aria-label="Why Smart Laybuy">
-        <ul>
-          <TrustItem
-            icon="check"
-            title="No credit check"
-            copy="Genuine layby. We do not run a credit check to get you started."
-          />
-          <TrustItem
-            icon="weeks"
-            title="10 weekly payments"
-            copy="We deliver after 10 prompt weekly payments."
-          />
-          <TrustItem
-            icon="kiwi"
-            title="Kiwi-owned, 11 years"
-            copy="Customer service is based in New Zealand."
-          />
-          <TrustItem icon="ship" title="NZ-wide shipping" copy="We ship across New Zealand." />
-        </ul>
+      <section className="home-bento-wrap" aria-label="Why Smart Laybuy">
+        <div className="home-bento">
+          <article className="home-bento-hero">
+            <p className="home-eyebrow">Laybuy or buy now</p>
+            <h2>From $20 a week, or the full price today.</h2>
+            <p>
+              Genuine layby, not buy-now-pay-later. We deliver after 10 prompt weekly payments. Or buy now at the listed
+              price.
+            </p>
+            <div className="home-price-pair">
+              <div>
+                <span>Laybuy from</span>
+                <strong>$20</strong>
+                <em>per week · no credit check</em>
+              </div>
+              <div>
+                <span>Buy now</span>
+                <strong>Full price</strong>
+                <em>$15 shipping, NZ-wide</em>
+              </div>
+            </div>
+          </article>
+          <div className="home-trust">
+            <ul>
+              <TrustItem
+                icon="check"
+                title="No credit check"
+                copy="Genuine layby. We do not run a credit check to get you started."
+              />
+              <TrustItem
+                icon="weeks"
+                title="10 weekly payments"
+                copy="We deliver after 10 prompt weekly payments."
+              />
+              <TrustItem
+                icon="kiwi"
+                title="Kiwi-owned, 11 years"
+                copy="Customer service is based in New Zealand."
+              />
+              <TrustItem icon="ship" title="$15 NZ shipping" copy="Flat rate anywhere in New Zealand." />
+            </ul>
+          </div>
+        </div>
       </section>
 
       <section className="home-section" aria-labelledby="how-heading">
@@ -77,7 +102,7 @@ export default async function HomePage() {
             <li>
               <span>03</span>
               <h3>We deliver after 10 prompt payments</h3>
-              <p>The item is sent after those payments, not before. NZ-wide shipping is available.</p>
+              <p>The item is sent after those payments, not before. Shipping is $15 anywhere in New Zealand.</p>
             </li>
           </ol>
           <p className="home-fine">
@@ -90,6 +115,7 @@ export default async function HomePage() {
       </section>
 
       {categoryTiles.length ? (
+        <Reveal>
         <section className="home-section home-section-tight" aria-labelledby="categories-heading">
           <div className="home-wrap">
             <SectionHeading
@@ -119,9 +145,11 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+        </Reveal>
       ) : null}
 
       {featuredShown.length ? (
+        <Reveal>
         <section className="home-section" aria-labelledby="featured-heading">
           <div className="home-wrap">
             <SectionHeading
@@ -139,6 +167,7 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+        </Reveal>
       ) : null}
 
       {popularShown.length ? (

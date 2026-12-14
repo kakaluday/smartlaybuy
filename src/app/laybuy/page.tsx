@@ -9,11 +9,9 @@ export const metadata: Metadata = {
 
 export default function LaybuyPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--primary)]">Smartlaybuy</p>
-      <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
-        Pay weekly. We deliver after 10 prompt payments.
-      </h1>
+    <div className="page-wrap max-w-3xl">
+      <p className="page-kicker">How it works</p>
+      <h1>Pay weekly. We deliver after 10 prompt payments.</h1>
       <div className="mt-8 space-y-6 text-[var(--muted)]">
         <p>
           Smart Laybuy is genuine layby — not buy-now-pay-later. There is no credit check to get started. Choose a
@@ -35,13 +33,13 @@ export default function LaybuyPage() {
       <div className="mt-10 flex flex-wrap gap-3">
         <Link
           href="/shop"
-          className="inline-flex h-12 items-center rounded-full bg-[var(--primary)] px-6 text-sm font-semibold text-white"
+          className="btn btn-primary"
         >
           Browse products
         </Link>
         <Link
           href="/legal/terms"
-          className="inline-flex h-12 items-center rounded-full border border-[var(--line)] px-6 text-sm font-semibold"
+          className="btn btn-ghost"
         >
           Read the terms
         </Link>

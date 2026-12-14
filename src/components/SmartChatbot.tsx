@@ -95,13 +95,10 @@ export function SmartChatbot() {
   }
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div className="chat-root">
       {open && (
-        <section
-          className="pointer-events-auto flex w-[min(100vw-2rem,380px)] flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-[0_18px_50px_rgba(26,26,26,0.18)] animate-rise"
-          aria-label="Smart Laybuy chat"
-        >
-          <header className="flex items-center gap-3 bg-[var(--navy)] px-4 py-3 text-white">
+        <section className="chat-panel" aria-label="Smart Laybuy chat">
+          <header className="flex items-center gap-3 border-b border-[var(--line)] bg-[var(--navy)] px-4 py-3 text-white">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--primary)] text-sm font-extrabold">
               SL
             </span>
@@ -128,7 +125,7 @@ export function SmartChatbot() {
                   className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                     m.role === "user"
                       ? "rounded-br-md bg-[var(--primary)] text-white"
-                      : "rounded-bl-md border border-[var(--line)] bg-white text-[var(--ink)]"
+                      : "rounded-bl-md border border-[var(--line)] bg-white/5 text-[var(--ink)]"
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{m.text}</p>
@@ -138,7 +135,7 @@ export function SmartChatbot() {
                         <li key={p.slug}>
                           <Link
                             href={p.href}
-                            className="block rounded-lg bg-[var(--surface)] px-2.5 py-2 text-[13px] font-semibold text-[var(--ink)] transition hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
+                            className="block rounded-lg bg-[var(--surface)] px-2.5 py-2 text-[13px] font-semibold text-[var(--ink)] transition hover:bg-[var(--primary-soft)] hover:text-[var(--accent)]"
                             onClick={() => setOpen(false)}
                           >
                             {p.name}
@@ -158,7 +155,7 @@ export function SmartChatbot() {
                           type="button"
                           disabled={busy}
                           onClick={() => void send(s)}
-                          className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)] transition hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
+                          className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)] transition hover:border-[var(--primary)] hover:text-[var(--accent)] disabled:opacity-50"
                         >
                           {s.replace(/\?$/, "").slice(0, 36)}
                           {s.length > 36 ? "…" : ""}
@@ -172,7 +169,7 @@ export function SmartChatbot() {
 
             {busy && (
               <div className="flex justify-start">
-                <div className="rounded-2xl rounded-bl-md border border-[var(--line)] bg-white px-3.5 py-3">
+                <div className="rounded-2xl rounded-bl-md border border-[var(--line)] bg-white/5 px-3.5 py-3">
                   <span className="inline-flex gap-1">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--muted)]" />
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--muted)] [animation-delay:120ms]" />
@@ -184,7 +181,7 @@ export function SmartChatbot() {
             <div ref={bottomRef} />
           </div>
 
-          <form onSubmit={onSubmit} className="flex items-center gap-2 border-t border-[var(--line)] bg-white p-2.5">
+          <form onSubmit={onSubmit} className="flex items-center gap-2 border-t border-[var(--line)] bg-transparent p-2.5">
             <input
               ref={inputRef}
               value={input}
@@ -192,7 +189,7 @@ export function SmartChatbot() {
               placeholder="Ask about laybuy or products…"
               maxLength={500}
               disabled={busy}
-              className="h-10 min-w-0 flex-1 rounded-full border-0 bg-[var(--surface)] px-3.5 text-sm outline-none placeholder:text-[var(--muted)] focus:bg-[#eeeef2]"
+              className="h-10 min-w-0 flex-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 text-sm text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
             />
             <button
               type="submit"
@@ -211,7 +208,7 @@ export function SmartChatbot() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="pointer-events-auto inline-flex h-12 items-center gap-2 rounded-full bg-[var(--primary)] px-4 text-sm font-bold text-white shadow-[0_10px_28px_rgba(218,41,28,0.35)] transition hover:bg-[var(--primary-hover)]"
+        className="chat-launcher"
         aria-expanded={open}
         aria-label={open ? "Close chat" : "Open Smart Laybuy assistant"}
       >
@@ -220,7 +217,7 @@ export function SmartChatbot() {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
             </svg>
-            Close
+            <span className="chat-launcher-label">Close</span>
           </>
         ) : (
           <>
@@ -233,7 +230,7 @@ export function SmartChatbot() {
               <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
               <circle cx="15" cy="12" r="1" fill="currentColor" stroke="none" />
             </svg>
-            Chat
+            <span className="chat-launcher-label">Chat</span>
           </>
         )}
       </button>

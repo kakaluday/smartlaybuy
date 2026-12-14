@@ -83,21 +83,22 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
             : "Quick Shop";
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <div className="page-wrap">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">{heading}</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+          <p className="page-kicker">Catalogue</p>
+          <h1>{heading}</h1>
+          <p className="page-lead">
             {products.length} products{q ? ` for “${q}”` : ""}
-            {categoryName ? ` in ${categoryName}` : ""}
+            {categoryName ? ` in ${categoryName}` : ""}. Laybuy from $20/week, or buy now at the listed price.
           </p>
         </div>
-        <Link href="/" className="text-sm font-bold text-[var(--primary)] hover:underline">
-          ← Home
+        <Link href="/" className="text-sm font-semibold text-[var(--accent)] hover:underline">
+          Home
         </Link>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2">
+      <div className="chip-row mt-6">
         <FilterLink href="/shop" active={!category && !onSale && !bestSeller && !newest}>
           All
         </FilterLink>
@@ -118,7 +119,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
       </div>
 
       {products.length ? (
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
           {products.map((p, index) => (
             <ProductCard key={p.id} product={p} eagerImage={index < 8} />
           ))}
@@ -134,9 +135,7 @@ function FilterLink({ href, active, children }: { href: string; active: boolean;
   return (
     <Link
       href={href}
-      className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ${
-        active ? "bg-[var(--primary)] text-white" : "bg-[var(--surface)] text-[var(--ink)] hover:bg-[#eeeef2]"
-      }`}
+      className={`chip ${active ? "is-active" : ""}`}
     >
       {children}
     </Link>
