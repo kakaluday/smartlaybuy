@@ -64,7 +64,7 @@ export function LoginForm() {
         />
       </label>
 
-      {error ? <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="note-error">{error}</p> : null}
 
       <button
         type="submit"
@@ -76,7 +76,7 @@ export function LoginForm() {
 
       <p className="text-center text-sm text-[var(--muted)]">
         New here?{" "}
-        <Link href="/signup" className="font-semibold text-[var(--primary)]">
+        <Link href="/signup" className="font-semibold text-[var(--accent)]">
           Create an account
         </Link>
       </p>

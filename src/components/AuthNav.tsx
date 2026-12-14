@@ -8,10 +8,10 @@ export async function AuthNav() {
   if (!user) {
     return (
       <>
-        <Link href="/login" className="text-xs font-semibold hover:text-[var(--primary)]">
+        <Link href="/login" className="text-xs font-semibold hover:text-[var(--accent)]">
           Sign in
         </Link>
-        <Link href="/signup" className="hidden text-xs font-semibold sm:inline hover:text-[var(--primary)]">
+        <Link href="/signup" className="hidden text-xs font-semibold sm:inline hover:text-[var(--accent)]">
           Join
         </Link>
       </>
@@ -20,7 +20,7 @@ export async function AuthNav() {
 
   return (
     <>
-      <Link href="/account" className="hidden text-xs font-semibold sm:inline hover:text-[var(--primary)]">
+      <Link href="/account" className="hidden text-xs font-semibold sm:inline hover:text-[var(--accent)]">
         My account
       </Link>
       <HeaderLogoutButton />

@@ -24,8 +24,9 @@ export default function LegalAgreementPage() {
   });
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+    <div className="page-wrap">
+      <p className="page-kicker">Legal</p>
+      <h1>
         Smartlaybuy Agreement &amp; Terms
       </h1>
       <p className="mt-3 text-sm text-[var(--muted)]">
@@ -33,7 +34,7 @@ export default function LegalAgreementPage() {
         Have a NZ lawyer review before production use.
       </p>
       <p className="mt-2 text-sm">
-        <Link href="/legal/terms" className="font-bold text-[var(--primary)] hover:underline">
+        <Link href="/legal/terms" className="font-bold text-[var(--accent)] hover:underline">
           View Terms and Conditions of Sale only →
         </Link>
       </p>

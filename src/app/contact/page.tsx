@@ -9,19 +9,19 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--primary)]">Smart Laybuy Limited</p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Contact Us</h1>
-      <p className="mt-3 text-[var(--muted)]">
+    <div className="page-wrap">
+      <p className="page-kicker">Smart Laybuy Limited</p>
+      <h1>Contact Us</h1>
+      <p className="page-lead">
         Send us a message and we&apos;ll get back to you as soon as we can. Submitting opens an email to{" "}
-        <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--primary)] hover:underline">
+        <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
           info@smartlaybuy.com
         </a>
         .
       </p>
 
       <div className="mt-8 grid gap-8 sm:grid-cols-[1.2fr_0.8fr]">
-        <div className="rounded-[var(--radius)] border border-[var(--line)] bg-white p-5 sm:p-6">
+        <div className="glass-panel rounded-[var(--radius)] p-5 sm:p-6">
           <ContactForm />
         </div>
 
@@ -30,14 +30,14 @@ export default function ContactPage() {
             <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Email</p>
             <a
               href="mailto:info@smartlaybuy.com"
-              className="mt-1 block text-lg font-bold text-[var(--primary)] hover:underline"
+              className="mt-1 block text-lg font-semibold text-[var(--accent)] hover:underline"
             >
               info@smartlaybuy.com
             </a>
           </div>
           <div className="rounded-[var(--radius)] bg-[var(--surface)] p-5">
             <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Phone</p>
-            <a href="tel:098898537" className="mt-1 block text-lg font-bold text-[var(--ink)] hover:text-[var(--primary)]">
+            <a href="tel:098898537" className="mt-1 block text-lg font-semibold text-[var(--ink)] hover:text-[var(--accent)]">
               09 889 8537
             </a>
           </div>

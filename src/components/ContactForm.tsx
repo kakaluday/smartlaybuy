@@ -92,7 +92,7 @@ export function ContactForm() {
       {sent ? (
         <p className="text-sm text-[var(--muted)]">
           Your email app should open addressed to{" "}
-          <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--primary)] hover:underline">
+          <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
             info@smartlaybuy.com
           </a>
           . If it doesn&apos;t, email us directly.

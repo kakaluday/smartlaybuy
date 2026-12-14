@@ -72,7 +72,7 @@ export function AccountProfileForm({ profile }: { profile: Profile }) {
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="text-sm font-semibold text-[var(--primary)] hover:underline"
+            className="text-sm font-semibold text-[var(--accent)] hover:underline"
           >
             Edit
           </button>
@@ -87,7 +87,7 @@ export function AccountProfileForm({ profile }: { profile: Profile }) {
           {profile.dateOfBirth ? <Detail label="Date of birth" value={profile.dateOfBirth} /> : null}
           {profile.idType ? <Detail label="ID" value={`${profile.idType} · ${profile.idNumber || "—"}`} /> : null}
         </dl>
-        {saved ? <p className="mt-4 text-sm font-medium text-green-700">{saved}</p> : null}
+        {saved ? <p className="note-ok mt-4">{saved}</p> : null}
       </div>
     );
   }
@@ -158,7 +158,7 @@ export function AccountProfileForm({ profile }: { profile: Profile }) {
         </div>
       </div>
 
-      {error ? <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="note-error mt-4">{error}</p> : null}
 
       <button
         type="submit"
@@ -204,7 +204,7 @@ function Field({
         required={required}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-11 w-full rounded-xl border border-[var(--line)] bg-white px-3 outline-none ring-[var(--primary)] focus:ring-2"
+        className="h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-[var(--ink)] outline-none ring-[var(--accent)] focus:ring-2"
       />
     </label>
   );

@@ -208,7 +208,7 @@ export function SignupForm() {
           <input type="checkbox" name="acceptTerms" required className="mt-1 size-4 accent-[var(--primary)]" />
           <span>
             I have read and agree to the{" "}
-            <Link href="/legal/terms" className="font-semibold text-[var(--primary)] underline">
+            <Link href="/legal/terms" className="font-semibold text-[var(--accent)] underline">
               Terms and Conditions of Sale
             </Link>
             , and consent to electronic notices. <RequiredMark />
@@ -222,7 +222,7 @@ export function SignupForm() {
         {errors.acceptAge ? <FieldError message={errors.acceptAge} /> : null}
       </section>
 
-      {error ? <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p className="note-error">{error}</p> : null}
 
       <button
         type="submit"
@@ -237,14 +237,14 @@ export function SignupForm() {
 
 function RequiredMark() {
   return (
-    <span className="text-[var(--primary)]" aria-hidden="true">
+    <span className="text-[var(--accent)]" aria-hidden="true">
       *
     </span>
   );
 }
 
 function FieldError({ message }: { message: string }) {
-  return <span className="mt-1 block text-xs font-semibold text-red-700">{message}</span>;
+  return <span className="field-error">{message}</span>;
 }
 
 function DobField({ error }: { error?: string }) {

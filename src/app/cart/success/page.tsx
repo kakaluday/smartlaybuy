@@ -41,9 +41,9 @@ export default async function CheckoutSuccessPage({ searchParams }: { searchPara
   const active = contract?.status === "active" || contract?.status === "paid_off";
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-14 sm:px-6">
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--primary)]">Payment</p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight">
+    <div className="page-wrap max-w-xl">
+      <p className="page-kicker">Payment</p>
+      <h1>
         {active ? "You’re on Smart Laybuy" : "Thanks — you’re set up"}
       </h1>
       <p className="mt-3 text-sm text-[var(--muted)]">
@@ -53,7 +53,7 @@ export default async function CheckoutSuccessPage({ searchParams }: { searchPara
       </p>
 
       {contract ? (
-        <div className="mt-6 rounded-[var(--radius)] border border-[var(--line)] bg-white p-5 text-sm">
+        <div className="glass-panel mt-6 rounded-[var(--radius)] p-5 text-sm">
           <p>
             <span className="text-[var(--muted)]">Order</span>{" "}
             <strong className="font-mono">{contract.orderNumber}</strong>
@@ -81,7 +81,7 @@ export default async function CheckoutSuccessPage({ searchParams }: { searchPara
         </Link>
         <Link
           href="/help"
-          className="inline-flex h-11 items-center rounded-full border border-[var(--line)] px-5 text-sm font-bold hover:border-[var(--primary)] hover:text-[var(--primary)]"
+          className="inline-flex h-11 items-center rounded-full border border-[var(--line)] px-5 text-sm font-bold hover:border-[var(--primary)] hover:text-[var(--accent)]"
         >
           FAQ
         </Link>

@@ -33,7 +33,7 @@ export default async function AccountPage() {
   const activeOrders = user.contracts.filter((c) => c.status === "active" || c.status === "pending_payment");
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
+    <div className="page-wrap">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Hi, {user.name}</h1>
@@ -123,7 +123,7 @@ export default async function AccountPage() {
 
                   {c.payments.length > 0 ? (
                     <details className="mt-4">
-                      <summary className="cursor-pointer text-sm font-semibold text-[var(--primary)]">
+                      <summary className="cursor-pointer text-sm font-semibold text-[var(--accent)]">
                         Payment history
                       </summary>
                       <ul className="mt-2 space-y-1 text-sm text-[var(--muted)]">
@@ -140,7 +140,7 @@ export default async function AccountPage() {
                     <div className="mt-4">
                       <Link
                         href="/shop"
-                        className="text-sm font-semibold text-[var(--primary)] hover:underline"
+                        className="text-sm font-semibold text-[var(--accent)] hover:underline"
                       >
                         Add another item to laybuy →
                       </Link>

@@ -20,7 +20,7 @@ export function HeaderLogoutButton() {
       type="button"
       onClick={logout}
       disabled={loading}
-      className="text-xs font-semibold hover:text-[var(--primary)] disabled:opacity-60"
+      className="text-xs font-semibold hover:text-[var(--accent)] disabled:opacity-60"
     >
       {loading ? "Signing out…" : "Sign out"}
     </button>

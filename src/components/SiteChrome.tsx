@@ -5,6 +5,7 @@ import { CartNavLink } from "@/components/CartNavLink";
 const NAV = [
   { href: "/shop", label: "Shop all" },
   { href: "/laybuy", label: "How it works" },
+  { href: "/about", label: "About" },
   { href: "/shop?category=phones", label: "Phones" },
   { href: "/shop?category=tvs", label: "TVs" },
   { href: "/shop?category=laptops", label: "Laptops" },
@@ -17,34 +18,42 @@ const NAV = [
   { href: "/shop?sort=newest", label: "What's new", accent: true },
 ];
 
+function Mark() {
+  return (
+    <svg viewBox="0 0 48 48" className="h-full w-full" aria-hidden>
+      <defs>
+        <linearGradient id="slb-mark" x1="8" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#6ae7ff" />
+          <stop offset="1" stopColor="#2a56f6" />
+        </linearGradient>
+      </defs>
+      <rect width="48" height="48" rx="14" fill="url(#slb-mark)" />
+      <path
+        d="M14 31c5.2-7.2 8.2-7.2 10.2-7.2 2.4 0 4.2 1.2 6.2-2.2 1.6-2.6 3-4.4 5.6-6.2"
+        stroke="#041016"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx="35.2" cy="14.2" r="2.3" fill="#041016" />
+    </svg>
+  );
+}
+
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-4 sm:px-6">
+    <header className="site-header">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
         <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center sm:h-12 sm:w-12" aria-hidden>
-            <svg viewBox="0 0 48 48" className="h-full w-full text-[var(--primary)]" fill="none">
-              <path
-                d="M14 16h20l2 24H12l2-24z"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinejoin="round"
-              />
-              <path d="M18 16v-2a6 6 0 0 1 12 0v2" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-              <circle cx="24" cy="28" r="3.5" fill="currentColor" />
-              <path d="M24 31.5V36M20.5 28h7" stroke="white" strokeWidth="1.6" strokeLinecap="round" />
-              <circle cx="18" cy="24" r="1.2" fill="currentColor" />
-              <circle cx="30" cy="24" r="1.2" fill="currentColor" />
-              <path d="M19.2 24h4.2M24.6 24H28.8" stroke="currentColor" strokeWidth="1.2" />
-            </svg>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center sm:h-11 sm:w-11">
+            <Mark />
           </span>
           <span className="leading-none">
-            <span className="block text-[1.35rem] font-extrabold tracking-tight sm:text-[1.55rem]">
-              <span className="text-[var(--primary)]">Smart</span>{" "}
-              <span className="text-[var(--ink)]">Laybuy</span>
+            <span className="block text-[1.2rem] font-semibold tracking-tight sm:text-[1.35rem]">
+              <span className="text-[var(--accent)]">Smart</span> <span className="text-[var(--ink)]">Laybuy</span>
             </span>
-            <span className="mt-1 block text-[11px] font-medium text-[var(--muted)]">
-              Smart way to your gadgets
+            <span className="mt-1 block text-[11px] font-medium tracking-wide text-[var(--muted)]">
+              Kiwi tech, paid weekly
             </span>
           </span>
         </Link>
@@ -55,12 +64,12 @@ export function SiteHeader() {
             name="q"
             placeholder="Search phones, TVs, laptops"
             aria-label="Search products"
-            className="h-10 w-full rounded-full border border-transparent bg-[var(--surface)] py-2 pl-4 pr-12 text-sm text-[var(--ink)] outline-none ring-0 placeholder:text-[var(--muted)] focus:border-[var(--line)] focus:bg-white"
+            className="h-10 w-full rounded-full border border-[var(--line)] bg-[var(--surface)] py-2 pl-4 pr-12 text-sm text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
           />
           <button
             type="submit"
             aria-label="Search"
-            className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--primary)] text-white transition hover:bg-[var(--primary-hover)]"
+            className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--primary)] text-white transition hover:bg-[var(--primary-hover)]"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
               <circle cx="11" cy="11" r="7" />
@@ -70,7 +79,7 @@ export function SiteHeader() {
         </form>
 
         <div className="ml-auto flex shrink-0 items-center gap-2.5 text-[var(--ink)] sm:gap-3">
-          <a href="tel:098898537" className="hidden text-xs font-semibold lg:inline hover:text-[var(--primary)]">
+          <a href="tel:098898537" className="hidden text-xs font-semibold lg:inline hover:text-[var(--accent)]">
             09 889 8537
           </a>
           <AuthNav />
@@ -79,13 +88,13 @@ export function SiteHeader() {
       </div>
 
       <nav className="min-w-0 border-t border-[var(--line)]" aria-label="Shop">
-        <div className="mx-auto flex w-full min-w-0 max-w-7xl gap-0.5 overflow-x-auto px-3 py-2 text-sm font-semibold text-[#2a2a2e] sm:px-6">
+        <div className="mx-auto flex w-full min-w-0 max-w-7xl gap-0.5 overflow-x-auto px-3 py-1.5 text-sm font-medium text-[var(--muted)] sm:px-6">
           {NAV.map((item) => (
             <Link
               key={item.href + item.label}
               href={item.href}
-              className={`whitespace-nowrap rounded-full px-2.5 py-1 transition hover:bg-[var(--surface)] hover:text-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
-                item.accent ? "text-[var(--primary)]" : ""
+              className={`whitespace-nowrap rounded-full px-2.5 py-1.5 transition hover:bg-white/5 hover:text-[var(--ink)] ${
+                item.accent ? "text-[var(--accent)]" : ""
               }`}
             >
               {item.label}
@@ -93,30 +102,29 @@ export function SiteHeader() {
           ))}
         </div>
       </nav>
-
     </header>
   );
 }
 
 const footerLink =
-  "text-white/75 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "text-white/72 transition hover:text-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto bg-[#121212] text-white">
+    <footer className="mt-auto border-t border-[var(--line)] bg-[#08090e] text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-12">
         <div className="md:col-span-5">
-          <p className="text-xl font-extrabold tracking-tight">
-            <span className="text-[var(--primary)]">Smart</span> Laybuy
+          <p className="text-xl font-semibold tracking-tight">
+            <span className="text-[var(--accent)]">Smart</span> Laybuy
           </p>
-          <p className="mt-1 text-xs font-semibold text-white/60">Smart way to your gadgets</p>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/75">
+          <p className="mt-1 text-xs font-medium tracking-wide text-white/60">Kiwi tech, paid weekly</p>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/72">
             Kiwi-owned for 11 years. Layby from $20/week, delivered after 10 prompt weekly payments, or buy now at the
-            full listed price. Customer service is based in New Zealand.
+            full listed price. $15 shipping across New Zealand. Customer service is based here.
           </p>
         </div>
         <div className="text-sm md:col-span-2">
-          <p className="font-bold">Shop</p>
+          <p className="font-semibold">Shop</p>
           <ul className="mt-3 space-y-2">
             <li>
               <Link href="/shop" className={footerLink}>
@@ -146,8 +154,13 @@ export function SiteFooter() {
           </ul>
         </div>
         <div className="text-sm md:col-span-2">
-          <p className="font-bold">Help</p>
+          <p className="font-semibold">Help</p>
           <ul className="mt-3 space-y-2">
+            <li>
+              <Link href="/about" className={footerLink}>
+                About
+              </Link>
+            </li>
             <li>
               <Link href="/help" className={footerLink}>
                 FAQ
@@ -176,8 +189,8 @@ export function SiteFooter() {
           </ul>
         </div>
         <div className="text-sm md:col-span-3">
-          <p className="font-bold">Smart Laybuy Limited</p>
-          <ul className="mt-3 space-y-2 text-white/75">
+          <p className="font-semibold">Smart Laybuy Limited</p>
+          <ul className="mt-3 space-y-2 text-white/72">
             <li>
               <a href="mailto:info@smartlaybuy.com" className={footerLink}>
                 info@smartlaybuy.com
@@ -188,12 +201,12 @@ export function SiteFooter() {
                 09 889 8537
               </a>
             </li>
-            <li>NZ-wide shipping</li>
+            <li>$15 NZ-wide shipping</li>
           </ul>
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-white/60 sm:px-6">
+        <p className="mx-auto max-w-7xl px-4 py-5 text-xs text-white/55 sm:px-6">
           © {new Date().getFullYear()} Smart Laybuy Limited. All rights reserved.
         </p>
       </div>
@@ -203,21 +216,12 @@ export function SiteFooter() {
 
 export function AnnouncementBar() {
   return (
-    <div className="bg-[#121212] text-white">
-      <p className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-[13px] font-medium leading-5 text-white/90 sm:px-6">
-        <span>Kiwi-owned for 11 years</span>
-        <span className="text-white/35" aria-hidden>
-          ·
-        </span>
+    <div className="site-announcement">
+      <p>
+        <span>Kiwi-owned 11 years</span>
+        <span>No credit check</span>
         <span>From $20/week</span>
-        <span className="text-white/35" aria-hidden>
-          ·
-        </span>
-        <span>Delivered after 10 prompt payments</span>
-        <span className="hidden text-white/35 sm:inline" aria-hidden>
-          ·
-        </span>
-        <span className="hidden sm:inline">NZ-wide shipping</span>
+        <span>$15 NZ shipping</span>
       </p>
     </div>
   );

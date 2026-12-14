@@ -47,7 +47,7 @@ export function CheckoutCalculator({
                 className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
                   active
                     ? "border border-[var(--primary)] bg-[var(--primary)] text-white"
-                    : "border border-dashed border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                    : "border border-dashed border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--accent)]"
                 }`}
               >
                 {money(o.weeklyCents)}/wk
@@ -58,7 +58,7 @@ export function CheckoutCalculator({
       </div>
 
       <div className="rounded-[var(--radius)] bg-[var(--surface)] p-4">
-        <p className="text-3xl font-extrabold text-[var(--primary)]">{money(weeklyCents)}</p>
+        <p className="text-3xl font-extrabold text-[var(--accent)]">{money(weeklyCents)}</p>
         <p className="mt-1 text-xs font-bold uppercase tracking-wide text-[var(--muted)]">per week</p>
         <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
           <div>

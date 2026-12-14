@@ -41,7 +41,7 @@ export function WeeklyCalculator({
     <div className={compact ? "space-y-2" : "space-y-4"}>
       <div>
         <p
-          className={`font-extrabold leading-none text-[var(--primary)] ${
+          className={`font-extrabold leading-none text-[var(--accent)] ${
             compact ? "text-2xl" : "text-4xl"
           }`}
         >
@@ -73,8 +73,8 @@ export function WeeklyCalculator({
                 aria-pressed={active}
                 className={`rounded-full px-3 py-1.5 text-sm font-semibold transition ${
                   active
-                    ? "border border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]"
-                    : "border border-dashed border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                    ? "border border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--accent)]"
+                    : "border border-dashed border-[var(--line)] bg-transparent text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--accent)]"
                 } ${compact ? "text-xs px-2.5 py-1" : ""}`}
               >
                 {money(o.weeklyCents)}/wk

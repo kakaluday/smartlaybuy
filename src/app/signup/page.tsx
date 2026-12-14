@@ -9,22 +9,32 @@ export const metadata = {
 
 export default function SignupPage() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[var(--primary)]">Smartlaybuy</p>
-      <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Create your account</h1>
-      <p className="mt-3 text-[var(--muted)]">
-        Laybuy delivers your item after 10 prompt weekly payments. You can also buy now at the full listed price, with
-        NZ-wide shipping. We&apos;ll capture the same customer details as our layby contract and email you a signed
-        electronic copy of the Smartlaybuy Agreement (including your Fair Trading Act cancellation notice).
-      </p>
-      <p className="mt-2 text-sm text-[var(--muted)]">
-        Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-[var(--primary)]">
-          Sign in
-        </Link>
-      </p>
-      <div className="mt-10">
-        <SignupForm />
+    <div className="auth-shell">
+      <aside className="auth-aside">
+        <p className="page-kicker">Smartlaybuy</p>
+        <h1>Create your account.</h1>
+        <p>
+          Laybuy delivers your item after 10 prompt weekly payments. You can also buy now at the full listed price.
+          Shipping is $15 anywhere in New Zealand. We&apos;ll capture the same customer details as our layby contract
+          and email you a signed electronic copy of the Smartlaybuy Agreement (including your Fair Trading Act
+          cancellation notice).
+        </p>
+        <ul className="auth-points">
+          <li>No credit check</li>
+          <li>From $20/week</li>
+          <li>Kiwi-owned 11 years</li>
+        </ul>
+      </aside>
+      <div className="auth-card glass-panel">
+        <p className="text-sm text-[var(--muted)]">
+          Already have an account?{" "}
+          <Link href="/login" className="font-semibold text-[var(--accent)]">
+            Sign in
+          </Link>
+        </p>
+        <div className="mt-6">
+          <SignupForm />
+        </div>
       </div>
     </div>
   );
