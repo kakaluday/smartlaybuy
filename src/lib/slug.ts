@@ -38,6 +38,42 @@ export function canonicalStoredSlug(brand: string, storedSlug: string) {
 }
 
 /**
+ * Stored slug guesses for a public slug whose brand prefix was saved twice
+ * (`samsung-galaxy-s26` → `samsung-samsung-galaxy-s26`).
+ * Keep scripts/product-slug.mjs in sync.
+ */
+export function doubledStoredSlugCandidates(slug: string) {
+  const parts = slug.split("-").filter(Boolean);
+  const candidates: string[] = [];
+  for (let n = 1; n <= parts.length; n += 1) {
+    const prefix = parts.slice(0, n).join("-");
+    candidates.push(`${prefix}-${slug}`);
+  }
+  return candidates;
+}
+
+type SluggedProduct = { slug: string; brand?: string };
+
+/**
+ * Resolve a cart or price-list slug to one catalogue row.
+ * An exact Product.slug wins. Otherwise the unique row whose public slug
+ * (brand prefix unfolded) equals the requested slug. Ambiguous matches are rejected.
+ */
+export function matchProductByClientSlug<T extends SluggedProduct>(requestedSlug: string, products: readonly T[]): T | null {
+  const exact = products.find((product) => product.slug === requestedSlug);
+  if (exact) return exact;
+
+  const hits = new Map<string, T>();
+  for (const product of products) {
+    if (!product.brand) continue;
+    if (canonicalStoredSlug(product.brand, product.slug) !== requestedSlug) continue;
+    hits.set(product.slug, product);
+  }
+  if (hits.size !== 1) return null;
+  return [...hits.values()][0];
+}
+
+/**
  * If a URL repeats its first hyphen-token (`apple-apple-iphone` → `apple-iphone`),
  * return that shorter form. Callers must still check the prefix matches the product brand.
  */

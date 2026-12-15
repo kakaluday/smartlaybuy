@@ -1,3 +1,4 @@
+import { listedPricesForClientSlugs } from "@/lib/cart-pricing";
 import { prisma } from "@/lib/db";
 import { localizeGallery, resolveProductImage } from "@/lib/product-image";
 import { findProductBySlug } from "@/lib/products";
@@ -13,10 +14,7 @@ const previewProducts=previewCatalog.map(previewProduct).map(withLocalImages);
 /** Same rows the shop shows when DATABASE_URL is unset. Null when the database is configured. */
 export function listedPreviewPrices(slugs: string[]) {
   if (process.env.DATABASE_URL) return null;
-  const wanted = new Set(slugs);
-  return previewProducts
-    .filter((product) => wanted.has(product.slug) && product.active && product.priceCents > 0)
-    .map((product) => ({ slug: product.slug, priceCents: product.priceCents }));
+  return listedPricesForClientSlugs(slugs, previewProducts);
 }
 
 function withLocalImages<T extends { imageUrl: string; galleryJson: string; slug: string; externalId?: string; id?: string }>(product: T): T {
