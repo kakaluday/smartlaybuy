@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { canonicalStoredSlug, slugify, unfoldDoubledPrefix } from "@/lib/slug";
+import { canonicalStoredSlug, doubledStoredSlugCandidates, matchProductByClientSlug, slugify, unfoldDoubledPrefix } from "@/lib/slug";
 
 const include = { category: true } as const;
 
@@ -52,4 +52,44 @@ export async function findProductBySlug(slug: string) {
   if (match) return { product: match, canonical: slug };
 
   return null;
+}
+
+const checkoutSelect = {
+  id: true,
+  slug: true,
+  name: true,
+  brand: true,
+  priceCents: true,
+  active: true,
+} as const;
+
+/**
+ * One indexed lookup for every slug a cart sent.
+ * Tries Product.slug itself, then the brand-doubled forms, and keeps a row only
+ * when it is the exact slug or the unique public-slug match.
+ */
+export async function findProductsByClientSlugs(slugs: string[]) {
+  const requested = [...new Set(slugs)];
+  const candidates = new Set<string>();
+  for (const slug of requested) {
+    candidates.add(slug);
+    for (const stored of doubledStoredSlugCandidates(slug)) candidates.add(stored);
+  }
+
+  if (candidates.size === 0) return new Map<string, Awaited<ReturnType<typeof loadCandidates>>[number]>();
+
+  const rows = await loadCandidates([...candidates]);
+  const resolved = new Map<string, (typeof rows)[number]>();
+  for (const slug of requested) {
+    const product = matchProductByClientSlug(slug, rows);
+    if (product) resolved.set(slug, product);
+  }
+  return resolved;
+}
+
+function loadCandidates(slugs: string[]) {
+  return prisma.product.findMany({
+    where: { slug: { in: slugs } },
+    select: checkoutSelect,
+  });
 }

@@ -15,6 +15,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { doubledStoredSlugCandidates, matchProductByClientSlug } from "./product-slug.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const listPath = path.join(__dirname, "..", "data", "price-match-2026-12-15.json");
@@ -62,14 +63,22 @@ async function applyPrices(prisma, entries) {
     "not-found": 0,
   };
 
+  const candidates = new Set();
+  for (const entry of entries) {
+    candidates.add(entry.slug);
+    for (const stored of doubledStoredSlugCandidates(entry.slug)) candidates.add(stored);
+  }
+
   const current = await prisma.product.findMany({
-    where: { slug: { in: entries.map((entry) => entry.slug) } },
-    select: { slug: true, priceCents: true },
+    where: { slug: { in: [...candidates] } },
+    select: { slug: true, brand: true, priceCents: true },
   });
   const priceBySlug = new Map(current.map((row) => [row.slug, row.priceCents]));
 
   for (const entry of entries) {
-    const priceCents = priceBySlug.get(entry.slug);
+    const product = matchProductByClientSlug(entry.slug, current);
+    const storedSlug = product?.slug;
+    const priceCents = storedSlug === undefined ? undefined : priceBySlug.get(storedSlug);
     if (priceCents === undefined) {
       counts["not-found"] += 1;
       console.log(`apply-price-match: not-found slug=${entry.slug}`);
@@ -88,17 +97,17 @@ async function applyPrices(prisma, entries) {
     }
 
     const result = await prisma.product.updateMany({
-      where: { slug: entry.slug, priceCents: entry.oldPriceCents },
+      where: { slug: storedSlug, priceCents: entry.oldPriceCents },
       data: { priceCents: entry.newPriceCents },
     });
     if (result.count === 1) {
       counts.updated += 1;
-      priceBySlug.set(entry.slug, entry.newPriceCents);
+      priceBySlug.set(storedSlug, entry.newPriceCents);
       continue;
     }
 
     const again = await prisma.product.findUnique({
-      where: { slug: entry.slug },
+      where: { slug: storedSlug },
       select: { priceCents: true },
     });
     if (!again) {
@@ -108,6 +117,7 @@ async function applyPrices(prisma, entries) {
     }
     if (again.priceCents === entry.newPriceCents) {
       counts["already-applied"] += 1;
+      priceBySlug.set(storedSlug, entry.newPriceCents);
       continue;
     }
     counts["skipped-mismatch"] += 1;

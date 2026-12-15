@@ -1,21 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import { CartProvider } from "@/components/CartProvider";
 import { AnnouncementBar, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { SmartChatbot } from "@/components/SmartChatbot";
 import "./globals.css";
 
-const body = Geist({
-  variable: "--font-body",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const mono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
+/**
+ * Self-hosted via the geist package (next/font/local). The package variable for
+ * the sans face is `--font-geist-sans`; the design tokens still read `--font-body`.
+ */
+const fontVars = {
+  "--font-body": "var(--font-geist-sans)",
+} as React.CSSProperties;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://smartlaybuy.com"),
@@ -33,8 +30,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-NZ" className={`${body.variable} ${mono.variable} h-full antialiased`}>
-      <body className={`${body.className} flex min-h-full flex-col`}>
+    <html lang="en-NZ" className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`} style={fontVars}>
+      <body className={`${GeistSans.className} flex min-h-full flex-col`}>
         <a className="skip-link" href="#main">
           Skip to content
         </a>

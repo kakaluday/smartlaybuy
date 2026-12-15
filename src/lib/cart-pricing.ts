@@ -1,4 +1,5 @@
 import { weeksFor } from "@/lib/money";
+import { matchProductByClientSlug } from "@/lib/slug";
 
 /** Per-line quantity cap. The cart UI adds one at a time; this stops a tampered payload. */
 export const MAX_LINE_QTY = 10;
@@ -14,6 +15,8 @@ export type CatalogProduct = {
   name: string;
   priceCents: number;
   active: boolean;
+  /** Present when a public slug may differ from Product.slug (doubled brand prefix). */
+  brand?: string;
 };
 
 export type QuoteRequestLine = {
@@ -56,15 +59,15 @@ export function orderTotalCents(lines: { lineCents: number }[]) {
  * `active` is the availability flag. The product table has no stock column.
  */
 export function quoteLines(requested: QuoteRequestLine[], products: CatalogProduct[]): QuoteSuccess | QuoteFailure {
-  const bySlug = new Map(products.map((product) => [product.slug, product]));
-  const seen = new Set<string>();
+  const seenSlugs = new Set<string>();
+  const seenProducts = new Set<string>();
   const lines: QuoteLine[] = [];
 
   for (const item of requested) {
-    if (seen.has(item.slug)) {
+    if (seenSlugs.has(item.slug)) {
       return { ok: false, status: 400, error: `Duplicate product in cart: ${item.slug}` };
     }
-    seen.add(item.slug);
+    seenSlugs.add(item.slug);
 
     if (!Number.isInteger(item.qty) || item.qty < 1 || item.qty > MAX_LINE_QTY) {
       return {
@@ -74,10 +77,14 @@ export function quoteLines(requested: QuoteRequestLine[], products: CatalogProdu
       };
     }
 
-    const product = bySlug.get(item.slug);
+    const product = matchProductByClientSlug(item.slug, products);
     if (!product) {
       return { ok: false, status: 404, error: `Product not found: ${item.slug}` };
     }
+    if (seenProducts.has(product.id)) {
+      return { ok: false, status: 400, error: `Duplicate product in cart: ${item.slug}` };
+    }
+    seenProducts.add(product.id);
     if (!product.active) {
       return { ok: false, status: 409, error: `Product is unavailable: ${product.name}` };
     }
@@ -91,7 +98,7 @@ export function quoteLines(requested: QuoteRequestLine[], products: CatalogProdu
     }
 
     lines.push({
-      slug: product.slug,
+      slug: item.slug,
       name: product.name,
       priceCents: product.priceCents,
       qty: item.qty,
@@ -127,6 +134,18 @@ export function pricesDiffer(
     const next = bySlug.get(item.slug);
     return typeof next === "number" && next !== item.priceCents;
   });
+}
+
+/** Prices for the cart page, keyed by the slug the client sent. Inactive rows are omitted. */
+export function listedPricesForClientSlugs(requested: string[], products: CatalogProduct[]) {
+  const items: { slug: string; priceCents: number }[] = [];
+  for (const slug of requested) {
+    const product = matchProductByClientSlug(slug, products);
+    if (!product?.active) continue;
+    if (!Number.isInteger(product.priceCents) || product.priceCents <= 0) continue;
+    items.push({ slug, priceCents: product.priceCents });
+  }
+  return items;
 }
 
 export function parseSlugList(raw: string | null): { ok: true; slugs: string[] } | { ok: false; error: string } {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { parseSlugList } from "@/lib/cart-pricing";
+import { listedPricesForClientSlugs, parseSlugList } from "@/lib/cart-pricing";
 import { listedPreviewPrices } from "@/lib/catalog";
-import { prisma } from "@/lib/db";
+import { findProductsByClientSlugs } from "@/lib/products";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,17 +20,13 @@ export async function GET(req: Request) {
 
   let products;
   try {
-    products = await prisma.product.findMany({
-      where: { slug: { in: parsed.slugs }, active: true },
-      select: { slug: true, priceCents: true },
-    });
+    const resolved = await findProductsByClientSlugs(parsed.slugs);
+    products = [...new Map([...resolved.values()].map((product) => [product.slug, product])).values()];
   } catch {
     return NextResponse.json({ error: "Could not load product prices. Try again." }, { status: 503 });
   }
 
-  const items = products
-    .filter((product) => Number.isInteger(product.priceCents) && product.priceCents > 0)
-    .map((product) => ({ slug: product.slug, priceCents: product.priceCents }));
+  const items = listedPricesForClientSlugs(parsed.slugs, products);
 
   return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
 }

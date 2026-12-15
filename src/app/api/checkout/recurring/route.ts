@@ -9,6 +9,7 @@ import {
 } from "@/lib/airwallex";
 import { checkoutFigures, MAX_LINE_QTY, MAX_LINES, MAX_SLUG_LENGTH, quoteLines } from "@/lib/cart-pricing";
 import { prisma } from "@/lib/db";
+import { findProductsByClientSlugs } from "@/lib/products";
 import { getSessionUserId } from "@/lib/session";
 
 export const runtime = "nodejs";
@@ -68,10 +69,9 @@ export async function POST(req: Request) {
 
   let products;
   try {
-    products = await prisma.product.findMany({
-      where: { slug: { in: items.map((item) => item.slug) } },
-      select: { id: true, slug: true, name: true, priceCents: true, active: true },
-    });
+    const resolved = await findProductsByClientSlugs(items.map((item) => item.slug));
+    const byStoredSlug = new Map([...resolved.values()].map((product) => [product.slug, product]));
+    products = [...byStoredSlug.values()];
   } catch {
     return NextResponse.json({ error: "Could not load product prices. Try again." }, { status: 503 });
   }
