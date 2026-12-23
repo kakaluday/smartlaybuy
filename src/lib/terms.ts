@@ -14,7 +14,7 @@ export const SHIPPING_NOTE =
   "This order total is the merchandise price charged at checkout. $15 NZ-wide shipping is not included in the checkout total and is arranged separately.";
 
 export const CANCELLATION_SUMMARY =
-  "You may cancel this layby sale agreement at any time before you take possession of the goods, by giving notice to the Supplier (Fair Trading Act 1986 s 36F). If the price is more than $100 and the sale is an uninvited direct sale, you may also cancel within 5 working days after receiving a copy of this Agreement.";
+  "You may cancel this layby sale agreement at any time before you take possession of the goods, by giving notice to the Supplier (Fair Trading Act 1986 s 36F). If the price is more than $100 and the sale is an uninvited direct sale, you may also cancel within 7 days (or 5 working days, whichever is longer) after receiving a copy of this Agreement.";
 
 export const CANCELLATION_FEE_BASIS =
   "If you cancel before taking possession, a cancellation fee may be charged equal to the Supplier's reasonable costs arising directly from the Agreement and its cancellation. Reasonable costs may include, for example, loss in value of the goods, costs incurred in storing and insuring the goods, administration costs, credit card and banking costs, and selling costs.";

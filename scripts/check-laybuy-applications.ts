@@ -96,6 +96,9 @@ assert.match(first.agreementHtml, /GST: 110-642-156/);
 assert.doesNotMatch(first.agreementHtml, /NZBN/i);
 assert.doesNotMatch(first.agreementHtml, /9429042413165/);
 assert.doesNotMatch(first.agreementHtml, /TODO: confirm NZ street address/);
+assert.match(first.agreementHtml, /within 7 days \(or 5 working days, whichever is longer\)/);
+assert.doesNotMatch(first.agreementHtml, /within 5 working days after/);
+assert.doesNotMatch(first.agreementHtml, /WITHIN 5 WORKING DAYS/);
 
 section("PDF generation without Chrome");
 const pdf = await generateAgreementPdf(first.snapshot, first.contentHash);
@@ -185,6 +188,8 @@ assert.doesNotMatch(pdfText, /AB123456/);
 assert.match(pdfText, /\*\*\*\*3456/);
 assert.match(pdfText, /1 Hobson Street, Auckland CBD, 1010/);
 assert.match(pdfText, /GST: 110-642-156/);
+assert.match(pdfText, /within 7 days \(or 5 working days, whichever is longer\)/);
+assert.doesNotMatch(pdfText, /within 5 working days after/);
 assert.doesNotMatch(pdfText, /NZBN/i);
 assert.doesNotMatch(pdfText, /9429042413165/);
 assert.doesNotMatch(payloads.customer.html, /NZBN/i);
