@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Cart",
   description:
-    "Laybuy from $20/week — we deliver after 10 prompt weekly payments — or buy now at the full listed price. NZ-wide shipping.",
+    "Laybuy from $20/week, or buy now at the full listed price. NZ-wide shipping.",
 };
 
 export default async function CartPage({
@@ -20,8 +20,7 @@ export default async function CartPage({
       <p className="page-kicker">Checkout</p>
       <h1>Your Smart Laybuy</h1>
       <p className="page-lead">
-        Laybuy: choose a weekly amount and we deliver after 10 prompt weekly payments. Or buy now at the full listed
-        price. $15 NZ-wide shipping.
+        Laybuy: choose a weekly amount. Or buy now at the full listed price. $15 NZ-wide shipping.
       </p>
 
       <div className="mt-8">

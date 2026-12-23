@@ -231,7 +231,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
         <div className="rounded-[var(--radius)] border border-[var(--line)] glass-panel p-4 sm:p-5">
         <h2 className="text-lg font-extrabold">Laybuy weekly plan</h2>
         <p className="mt-1 text-xs text-[var(--muted)]">
-          First payment today, then automatic weekly instalments. We deliver after 10 prompt weekly payments. Card is
+          First payment today, then automatic weekly instalments. Card is
           saved with your consent.
         </p>
 

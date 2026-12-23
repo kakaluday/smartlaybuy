@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s · Smart Laybuy",
   },
   description:
-    "Kiwi-owned layby for phones, TVs, laptops and more. From $20/week, delivered after 10 prompt weekly payments, or buy now at the full listed price. NZ-wide shipping.",
+    "Kiwi-owned layby for phones, TVs, laptops and more. From $20/week, or buy now at the full listed price. NZ-wide shipping.",
 };
 
 export default function RootLayout({

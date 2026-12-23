@@ -15,8 +15,8 @@ const FAQS: { q: string; a: ReactNode }[] = [
         <p>
           Select the product you want and create your account with{" "}
           <strong className="text-[var(--ink)]">Smart Laybuy Limited</strong>. Choose a weekly amount from $20, make
-          payments securely (Airwallex). On laybuy we deliver the product after 10 prompt weekly payments. You can also
-          buy now at the full listed price. NZ-wide shipping is available.
+          payments securely (Airwallex). You can also buy now at the full listed price. NZ-wide
+          shipping is available.
         </p>
         <p className="mt-3">
           No interest is added to the listed price. Delivery, cancellation, storage, and redelivery charges can apply
@@ -45,7 +45,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
     q: "How does delivery work?",
     a: (
       <p>
-        On laybuy, we deliver after you have made 10 prompt weekly payments. You can also buy now at the full listed
+        On laybuy, you do not receive the item first. You can also buy now at the full listed
         price. NZ-wide shipping is available. You will receive confirmation and tracking details so you can follow
         your order to your door. Delivery, redelivery, and storage charges can apply as set out in our Terms and your
         agreement.
@@ -91,8 +91,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
           </li>
         </ul>
         <p className="mt-3">
-          On laybuy we deliver after 10 prompt weekly payments. No interest is added to the listed price. You can also
-          buy now at the full listed price.
+          No interest is added to the listed price. You can also buy now at the full listed price.
         </p>
       </>
     ),

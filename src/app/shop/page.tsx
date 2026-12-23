@@ -50,7 +50,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     const match = categories.find((item) => item.slug === category);
     const name = match?.name || titleCase(category);
     title = name;
-    description = `Shop ${name} at Smart Laybuy. Laybuy from $20/week, delivered after 10 prompt weekly payments, or buy now.`;
+    description = `Shop ${name} at Smart Laybuy. Laybuy from $20/week, or buy now.`;
   }
 
   return { title, description: clipMeta(description) };

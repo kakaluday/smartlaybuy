@@ -119,7 +119,7 @@ export function SiteFooter() {
           </p>
           <p className="mt-1 text-xs font-medium tracking-wide text-white/60">Kiwi tech, paid weekly</p>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/72">
-            Kiwi-owned for 11 years. Layby from $20/week, delivered after 10 prompt weekly payments, or buy now at the
+            Kiwi-owned for 11 years. Layby from $20/week, or buy now at the
             full listed price. $15 shipping across New Zealand. Customer service is based here.
           </p>
         </div>
