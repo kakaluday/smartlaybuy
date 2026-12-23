@@ -7,6 +7,7 @@ import {
   getAirwallexToken,
   weeklyInstallmentConsent,
 } from "@/lib/airwallex";
+import { appUrl } from "@/lib/app-url";
 import { checkoutFigures, MAX_LINE_QTY, MAX_LINES, MAX_SLUG_LENGTH, quoteLines } from "@/lib/cart-pricing";
 import { prisma } from "@/lib/db";
 import { findProductsByClientSlugs } from "@/lib/products";
@@ -90,7 +91,7 @@ export async function POST(req: Request) {
   const orderNumber = `SLB-${Date.now().toString(36).toUpperCase()}`;
   const { firstName, lastName } = splitName(name);
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3001";
+  const checkoutAppUrl = appUrl();
   const { token, baseUrl } = await getAirwallexToken();
 
   const customer = await createAirwallexCustomer({
@@ -163,7 +164,7 @@ export async function POST(req: Request) {
     amount: figures.intentAmountDollars,
     weeks: figures.weeks,
     paymentConsent,
-    successUrl: `${appUrl}/cart/success?order=${encodeURIComponent(orderNumber)}`,
+    successUrl: `${checkoutAppUrl}/cart/success?order=${encodeURIComponent(orderNumber)}`,
     apiHost: baseUrl,
   });
 }

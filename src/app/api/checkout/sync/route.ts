@@ -1,17 +1,18 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { syncPaymentIntentById } from "@/lib/billing";
+import { CheckoutSyncBody, publicCheckoutSyncResult } from "@/lib/checkout-sync-input";
 import { prisma } from "@/lib/db";
+import { clientIp, rateLimitResponse, SYNC_IP_LIMIT, SYNC_WINDOW_MS, takeRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
-const Body = z.object({
-  orderNumber: z.string().min(3).optional(),
-  intentId: z.string().min(3).optional(),
-});
-
 /** Local / success-page helper when the Airwallex webhook is not yet reachable. */
 export async function POST(req: Request) {
+  const limited = takeRateLimit(`sync:${clientIp(req)}`, SYNC_IP_LIMIT, SYNC_WINDOW_MS);
+  if (!limited.ok) {
+    return rateLimitResponse(limited.retryAfterSec);
+  }
+
   let json: unknown;
   try {
     json = await req.json();
@@ -19,22 +20,43 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const parsed = Body.safeParse(json);
+  const parsed = CheckoutSyncBody.safeParse(json);
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    return NextResponse.json({ error: "Provide a valid order number or PaymentIntent id" }, { status: 400 });
   }
 
   let intentId = parsed.data.intentId;
+  const orderNumber = parsed.data.orderNumber;
 
-  if (!intentId && parsed.data.orderNumber) {
+  if (intentId && orderNumber) {
     const payment = await prisma.payment.findFirst({
       where: {
-        contract: { orderNumber: parsed.data.orderNumber },
-        status: "pending",
-        airwallexPaymentIntentId: { not: null },
+        airwallexPaymentIntentId: intentId,
+        contract: { orderNumber },
       },
-      orderBy: { createdAt: "desc" },
     });
+    if (!payment) {
+      return NextResponse.json({ error: "PaymentIntent does not match that order" }, { status: 404 });
+    }
+  }
+
+  if (!intentId && orderNumber) {
+    const payment =
+      (await prisma.payment.findFirst({
+        where: {
+          contract: { orderNumber },
+          status: "pending",
+          airwallexPaymentIntentId: { not: null },
+        },
+        orderBy: { createdAt: "desc" },
+      })) ||
+      (await prisma.payment.findFirst({
+        where: {
+          contract: { orderNumber },
+          airwallexPaymentIntentId: { not: null },
+        },
+        orderBy: { createdAt: "desc" },
+      }));
     intentId = payment?.airwallexPaymentIntentId || undefined;
   }
 
@@ -42,13 +64,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "No pending PaymentIntent found" }, { status: 404 });
   }
 
+  if (!orderNumber) {
+    const known = await prisma.payment.findFirst({
+      where: { airwallexPaymentIntentId: intentId },
+      select: { id: true },
+    });
+    if (!known) {
+      return NextResponse.json({ error: "Unknown PaymentIntent" }, { status: 404 });
+    }
+  }
+
   try {
     const result = await syncPaymentIntentById(intentId);
-    return NextResponse.json(result);
+    return NextResponse.json(publicCheckoutSyncResult(result));
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Sync failed" },
-      { status: 500 },
-    );
+    console.error("[checkout sync]", err);
+    return NextResponse.json({ error: "Sync failed" }, { status: 500 });
   }
 }

@@ -8,16 +8,32 @@ export type SendEmailResult =
   | { ok: true; id?: string; skipped?: boolean }
   | { ok: false; error: string };
 
+const FALLBACK_FROM = "Smart Laybuy <onboarding@resend.dev>";
+
+export function resolveEmailFrom() {
+  const from = process.env.EMAIL_FROM?.trim() || process.env.RESEND_FROM?.trim() || "";
+  if (from) return { from, fallback: false };
+  return { from: FALLBACK_FROM, fallback: true };
+}
+
+export function merchantNotificationEmail() {
+  return process.env.ORDER_NOTIFICATION_EMAIL?.trim() || "contact@newgenweb.tech";
+}
+
 /**
  * Sends email via Resend when RESEND_API_KEY is set.
  * Otherwise skips send so local/dev signup still works (contract remains viewable in-app).
  */
 export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM || "Smart Laybuy <onboarding@resend.dev>";
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const { from, fallback } = resolveEmailFrom();
+
+  if (fallback) {
+    console.warn("[email] EMAIL_FROM and RESEND_FROM are unset — using onboarding@resend.dev");
+  }
 
   if (!apiKey) {
-    console.warn("[email] RESEND_API_KEY not set — skipping send to", input.to);
+    console.warn("[email] RESEND_API_KEY not set — skipping send to", input.to, "subject:", input.subject);
     return { ok: true, skipped: true };
   }
 
@@ -36,12 +52,27 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       }),
     });
 
-    const data = (await res.json()) as { id?: string; message?: string };
+    const raw = await res.text();
+    let data: { id?: string; message?: string } = {};
+    try {
+      data = raw ? (JSON.parse(raw) as { id?: string; message?: string }) : {};
+    } catch {
+      data = {};
+    }
+
     if (!res.ok) {
+      console.error("[email] Resend rejected send", {
+        status: res.status,
+        to: input.to,
+        subject: input.subject,
+        body: raw.slice(0, 1000),
+      });
       return { ok: false, error: data.message || `Resend HTTP ${res.status}` };
     }
     return { ok: true, id: data.id };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Email send failed" };
+    const error = err instanceof Error ? err.message : "Email send failed";
+    console.error("[email] Resend request failed", { to: input.to, subject: input.subject, error });
+    return { ok: false, error };
   }
 }

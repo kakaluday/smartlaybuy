@@ -91,12 +91,13 @@ export async function createPaymentIntent(opts: {
   merchantOrderId: string;
   descriptor?: string;
   metadata?: Record<string, string>;
+  requestId?: string;
 }) {
   const res = await fetch(`${opts.baseUrl}/api/v1/pa/payment_intents/create`, {
     method: "POST",
     headers: authHeaders(opts.token),
     body: JSON.stringify({
-      request_id: randomUUID(),
+      request_id: opts.requestId || randomUUID(),
       amount: opts.amount,
       currency: opts.currency ?? "NZD",
       merchant_order_id: opts.merchantOrderId,
@@ -118,6 +119,31 @@ export async function createPaymentIntent(opts: {
     );
   }
   return { id: body.id, clientSecret: body.client_secret, status: body.status };
+}
+
+export async function listPaymentIntentsByMerchantOrderId(opts: {
+  token: string;
+  baseUrl: string;
+  merchantOrderId: string;
+}) {
+  const params = new URLSearchParams({
+    merchant_order_id: opts.merchantOrderId,
+    page_size: "50",
+  });
+  const res = await fetch(`${opts.baseUrl}/api/v1/pa/payment_intents?${params.toString()}`, {
+    headers: authHeaders(opts.token),
+  });
+  const body = (await res.json().catch(() => ({}))) as {
+    items?: Array<Record<string, unknown> & { id?: string; status?: string }>;
+    message?: string;
+    code?: string;
+  };
+  if (!res.ok) {
+    throw new Error(
+      `List PaymentIntents failed (${res.status}): ${body.message || body.code || JSON.stringify(body)}`,
+    );
+  }
+  return body.items ?? [];
 }
 
 export async function retrievePaymentIntent(opts: { token: string; baseUrl: string; intentId: string }) {

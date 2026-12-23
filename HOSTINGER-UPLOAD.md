@@ -19,18 +19,23 @@ This ZIP is the full Next.js app source. Upload it to a **Hostinger Node.js** we
 
 ## 3. Environment variables (hPanel → Node.js → Environment)
 
-Copy from `.env.hostinger.example` and fill in real values:
+Copy from `.env.hostinger.example` if present, and fill in real values. **Never paste secret values into git, chat, or tickets.**
+
+Required production keys:
 
 | Variable | Notes |
 |----------|--------|
 | `DATABASE_URL` | Use host **`localhost`** on Hostinger (not `srv….hstgr.io`) |
-| `NEXT_PUBLIC_APP_URL` | `https://smartlaybuy.com` (or your real domain, no trailing slash) |
+| `NEXT_PUBLIC_APP_URL` | **`https://www.smartlaybuy.com`** (canonical www origin, no trailing slash) |
 | `AIRWALLEX_CLIENT_ID` / `AIRWALLEX_API_KEY` | From Airwallex → Developer → API keys |
 | `AIRWALLEX_ENV` | `prod` |
-| `AIRWALLEX_WEBHOOK_SECRET` | After you create the webhook (step 5) |
-| `CRON_SECRET` | Long random string (same one you use in the weekly cron URL) |
+| `AIRWALLEX_WEBHOOK_SECRET` | After you create/update the webhook (step 5). Webhooks fail closed if this is unset. |
+| `CRON_SECRET` | Long random string. Cron must send `Authorization: Bearer <CRON_SECRET>` — query-string secrets are rejected. |
 | `NEXTAUTH_SECRET` | Long random string |
-| `NEXTAUTH_URL` | Same as `NEXT_PUBLIC_APP_URL` |
+| `NEXTAUTH_URL` | Same as `NEXT_PUBLIC_APP_URL` (`https://www.smartlaybuy.com`) |
+| `RESEND_API_KEY` | Resend API key for agreement, order, and merchant emails |
+| `EMAIL_FROM` | Verified Resend from-address, e.g. `Smart Laybuy <noreply@your-domain>` (`RESEND_FROM` is accepted as a fallback) |
+| `ORDER_NOTIFICATION_EMAIL` | **`contact@newgenweb.tech`** unless you intentionally override it |
 
 ## 4. Build & start
 
@@ -48,17 +53,20 @@ Database schema is already on your MySQL from local `prisma db push`. If tables 
 npx prisma db push
 ```
 
+This follow-up does **not** require a schema change or `prisma db push`.
+
 ## 5. After the site is live
 
-**Already configured (2026-07-27):**
+**Canonical production URL:** `https://www.smartlaybuy.com`
 
-1. Airwallex webhook **Smart Laybuy production** →  
-   `https://smartlaybuy.com/api/airwallex/webhook`  
-   Events: `payment_intent.succeeded`, `payment_consent.created`, `payment_consent.verified`, `transfer.new`  
-   `AIRWALLEX_WEBHOOK_SECRET` is set in hPanel; restart after rotating.
-2. Hostinger cron **daily 09:00** → weekly-charges endpoint with `CRON_SECRET`.
+1. Airwallex webhook **Smart Laybuy production** should point to:  
+   `https://www.smartlaybuy.com/api/airwallex/webhook`  
+   Events: `payment_intent.succeeded`, `payment_consent.created`, `payment_consent.verified`  
+   If the dashboard still lists the bare domain `https://smartlaybuy.com/api/airwallex/webhook`, update it to the www URL.  
+   `AIRWALLEX_WEBHOOK_SECRET` must stay set in hPanel; restart after rotating.
+2. Hostinger cron **daily 09:00 UTC** → `POST https://www.smartlaybuy.com/api/cron/weekly-charges` with header `Authorization: Bearer <CRON_SECRET>` only.
 
-To reconfigure, see `HANDOFF.md` and `scripts/setup-airwallex-webhook.mjs` (dashboard only — API keys may lack webhook scope).
+To reconfigure the webhook URL, see `HANDOFF.md` and `scripts/setup-airwallex-webhook.mjs` (dashboard only — API keys may lack webhook scope). The script defaults to `NEXT_PUBLIC_APP_URL` or `https://www.smartlaybuy.com`.
 
 ## Important
 

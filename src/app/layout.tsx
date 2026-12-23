@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { CartProvider } from "@/components/CartProvider";
+import { appUrl } from "@/lib/app-url";
 import { AnnouncementBar, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { SmartChatbot } from "@/components/SmartChatbot";
 import "./globals.css";
@@ -15,7 +16,7 @@ const fontVars = {
 } as React.CSSProperties;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://smartlaybuy.com"),
+  metadataBase: new URL(appUrl()),
   title: {
     default: "Smart Laybuy — NZ gadget layby from $20/week",
     template: "%s · Smart Laybuy",
