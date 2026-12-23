@@ -31,7 +31,14 @@ function encodeAttachment(attachment: EmailAttachment) {
     typeof attachment.content === "string"
       ? attachment.content
       : attachment.content.toString("base64");
-  return { filename: attachment.filename, content };
+  const encoded: { filename: string; content: string; content_type?: string } = {
+    filename: attachment.filename,
+    content,
+  };
+  if (attachment.filename.toLowerCase().endsWith(".pdf")) {
+    encoded.content_type = "application/pdf";
+  }
+  return encoded;
 }
 
 /**

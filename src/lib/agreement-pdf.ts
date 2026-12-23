@@ -157,3 +157,5 @@ export async function generateAgreementPdf(snapshot: LaybuyApplicationSnapshot, 
 export function isPdfBuffer(buffer: Buffer) {
   return buffer.subarray(0, 5).toString("utf8") === "%PDF-";
 }
+
+export { generateSignupAgreementPdf } from "@/lib/signup-agreement-pdf";
