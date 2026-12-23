@@ -47,6 +47,9 @@ model CustomerAgreement {
   emailedAt       DateTime?
   emailStatus     String   @default("pending") // pending | sent | failed | skipped
   emailError      String?
+  termsVersion    String?
+  ipAddress       String?
+  userAgent       String?  @db.Text
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -89,31 +92,75 @@ model Product {
 }
 
 model LaybuyContract {
-  id                        String    @id @default(cuid())
-  orderNumber               String    @unique
+  id                        String              @id @default(cuid())
+  orderNumber               String              @unique
   userId                    String?
-  user                      User?     @relation(fields: [userId], references: [id])
+  user                      User?               @relation(fields: [userId], references: [id])
   productId                 String?
-  product                   Product?  @relation(fields: [productId], references: [id])
+  product                   Product?            @relation(fields: [productId], references: [id])
   productName               String
   totalCents                Int
   weeklyCents               Int
-  paidCents                 Int       @default(0)
-  status                    String    @default("active")
+  paidCents                 Int                 @default(0)
+  status                    String              @default("active")
   customerName              String?
   customerEmail             String?
   airwallexCustomerId       String?
   airwallexPaymentConsentId String?
   airwallexPaymentMethodId  String?
   nextChargeAt              DateTime?
-  lastChargeError           String?   @db.Text
-  shipsWhenPaid             Boolean   @default(true)
-  createdAt                 DateTime  @default(now())
-  updatedAt                 DateTime  @updatedAt
+  lastChargeError           String?             @db.Text
+  shipsWhenPaid             Boolean             @default(true)
+  createdAt                 DateTime            @default(now())
+  updatedAt                 DateTime            @updatedAt
   payments                  Payment[]
+  application               LaybuyApplication?
 
   @@index([status, nextChargeAt])
   @@index([airwallexCustomerId])
+}
+
+/// Immutable laybuy application + legal agreement captured at checkout.
+/// Applicant fields are copied from User so later profile edits cannot rewrite history.
+model LaybuyApplication {
+  id                    String         @id @default(cuid())
+  contractId            String         @unique
+  contract              LaybuyContract @relation(fields: [contractId], references: [id])
+  applicationNumber     String         @unique
+  fullName              String
+  email                 String
+  dateOfBirth           String
+  address               String         @db.Text
+  deliveryAddress       String         @db.Text
+  homePhone             String         @default("")
+  mobilePhone           String
+  idType                String
+  /// Full ID number is stored for the legal record. Customer emails/PDFs mask to last 4.
+  idNumber              String
+  termsAccepted         Boolean
+  termsAcceptedAt       DateTime
+  termsVersion          String
+  consentTextSnapshot   String         @db.Text
+  ipAddress             String?
+  userAgent             String?        @db.Text
+  /// Canonical JSON snapshot of goods, prices, supplier, and cancellation terms.
+  /// LongText (not Json) for Hostinger MySQL/MariaDB compatibility.
+  snapshotJson          String         @db.LongText
+  agreementHtml         String         @db.LongText
+  contentHash           String
+  customerEmailedAt     DateTime?
+  customerEmailStatus   String         @default("pending")
+  customerEmailError    String?        @db.Text
+  customerResendId      String?
+  merchantEmailedAt     DateTime?
+  merchantEmailStatus   String         @default("pending")
+  merchantEmailError    String?        @db.Text
+  merchantResendId      String?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  @@index([email])
+  @@index([contentHash])
 }
 
 model Payment {

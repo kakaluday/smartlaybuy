@@ -1,3 +1,6 @@
+import { getSupplierDetails } from "@/lib/supplier";
+import { TERMS_VERSION } from "@/lib/terms";
+
 export type ContractParty = {
   agreementNumber: string;
   signedAt: Date;
@@ -26,14 +29,9 @@ export type ContractParty = {
   consultantName?: string;
 };
 
-const SUPPLIER = {
-  tradingAs: "Smart Laybuy",
-  legalName: "Smart Laybuy Limited",
-  physicalAddress: "New Zealand",
-  phone: "09 889 8537",
-  email: "info@smartlaybuy.com",
-  web: "www.smartlaybuy.com",
-};
+function supplier() {
+  return getSupplierDetails();
+}
 
 function esc(value: string) {
   return value
@@ -61,7 +59,8 @@ export function buildTermsHtml(): string {
   return `
   <h2>Terms and Conditions of Sale</h2>
   <p><strong>1. DEFINITIONS</strong><br/>
-  In these Terms: “Agreement” means any agreement for the provision of goods by the Supplier to the Customer; “CGA” means the Consumer Guarantees Act 1993 as amended; “Consumer” is a person who acquires the goods, other than a person who acquires the goods for the purpose of resupplying them in trade or using them in the course of a process of production or manufacture; “Customer” means the person named on the first page of this Agreement; “Delivery Address” means the delivery address specified on the front page of the Agreement; “FTA” means the Fair Trading Act 1986, as amended; “Goods” means the goods supplied, or to be supplied, by the Supplier to the Customer; “GST” means tax imposed on the supply of goods and services under the Goods and Services Tax Act 1985, as amended; “layby sale agreement” is defined in the FTA; “PPSA” means the Personal Property Securities Act 1999, as amended; “Privacy Act” means the Privacy Act 2020, as amended; “Supplier” means ${esc(SUPPLIER.legalName)}; “Terms” means these Terms and Conditions of Sale; and “Unsolicited Direct Sale” means a sale for the supply of goods between a supplier and a consumer made as a result of negotiations at a place other than the Supplier’s place of business (including at a consumer’s home or workplace or by telephone) where the price paid or payable is more than $100 or cannot be ascertained at the time of supply.</p>
+  In these Terms: “Agreement” means any agreement for the provision of goods by the Supplier to the Customer; “CGA” means the Consumer Guarantees Act 1993 as amended; “Consumer” is a person who acquires the goods, other than a person who acquires the goods for the purpose of resupplying them in trade or using them in the course of a process of production or manufacture; “Customer” means the person named on the first page of this Agreement; “Delivery Address” means the delivery address specified on the front page of the Agreement; “FTA” means the Fair Trading Act 1986, as amended; “Goods” means the goods supplied, or to be supplied, by the Supplier to the Customer; “GST” means tax imposed on the supply of goods and services under the Goods and Services Tax Act 1985, as amended; “layby sale agreement” is defined in the FTA; “PPSA” means the Personal Property Securities Act 1999, as amended; “Privacy Act” means the Privacy Act 2020, as amended; “Supplier” means ${esc(supplier().legalName)}; “Terms” means these Terms and Conditions of Sale; and “Unsolicited Direct Sale” means a sale for the supply of goods between a supplier and a consumer made as a result of negotiations at a place other than the Supplier’s place of business (including at a consumer’s home or workplace or by telephone) where the price paid or payable is more than $100 or cannot be ascertained at the time of supply.</p>
+  <p class="muted">Terms version ${esc(TERMS_VERSION)}.</p>
 
   <p><strong>2. TERMS</strong><br/>
   2.1 The Terms apply exclusively to each Agreement and cannot be varied or replaced by any other terms except in writing signed by the Supplier.<br/>
@@ -110,7 +109,7 @@ export function buildTermsHtml(): string {
 
   <p><strong>10. RETURNS</strong><br/>
   10.1 The Customer must inspect the goods immediately on the earlier of delivery or taking possession of the goods.<br/>
-  10.2 Subject to the Customer’s rights under the CGA and FTA, the Supplier will not be liable for any claim unless the Customer notifies the Supplier by email to ${esc(SUPPLIER.email)} with full details of the claim within 7 days of the matters giving rise to the claim becoming apparent.<br/>
+  10.2 Subject to the Customer’s rights under the CGA and FTA, the Supplier will not be liable for any claim unless the Customer notifies the Supplier by email to ${esc(supplier().email)} with full details of the claim within 7 days of the matters giving rise to the claim becoming apparent.<br/>
   10.3 To return goods: (a) the Customer must first obtain a returns authorisation from the Supplier; (b) goods should be returned in their original condition and packaging where practicable; (c) the Customer is responsible for the cost of return freight unless the Supplier is liable for the return (for example, where goods are faulty); and (d) the Customer is responsible for loss or damage to the goods in transit until received by the Supplier.<br/>
   10.4 The Supplier may refuse to accept return of goods that: (a) were specially ordered or custom-made for the Customer; (b) are no longer stocked or have been discontinued; (c) have been altered, used, misused, or damaged by the Customer’s negligence; or (d) are not in their original condition and packaging (where that is reasonably required).</p>
 
@@ -132,7 +131,7 @@ export function buildTermsHtml(): string {
   <p><strong>14. PRIVACY</strong><br/>
   14.1 The Supplier collects, stores and uses personal information about the Customer for the purposes of supplying goods, administering Smartlaybuy accounts and agreements, processing payments, communicating with the Customer, and otherwise performing the Agreement, in accordance with the Privacy Act.<br/>
   14.2 Subject to the Privacy Act, the Supplier may: (a) use personal information for account servicing and, where the Customer has consented or not opted out, for marketing of the Supplier’s products and services; (b) disclose personal information to payment providers, delivery partners, related companies, credit reporters and debt collection agencies where reasonably necessary; and (c) use personal information to assess creditworthiness where permitted by law.<br/>
-  14.3 The Customer may request access to, and correction of, personal information held by the Supplier by contacting ${esc(SUPPLIER.email)}.</p>
+  14.3 The Customer may request access to, and correction of, personal information held by the Supplier by contacting ${esc(supplier().email)}.</p>
 
   <p><strong>15. DISPUTES</strong><br/>
   15.1 If a dispute arises in connection with the Agreement, the parties will first engage in good faith discussions to attempt to resolve the dispute before commencing legal proceedings (except where urgent interlocutory relief is sought).</p>
@@ -195,9 +194,9 @@ export function buildContractHtml(party: ContractParty): string {
     <tr>
       <th>Supplier</th>
       <td colspan="3">
-        <strong>${esc(SUPPLIER.tradingAs)}</strong> (${esc(SUPPLIER.legalName)})<br/>
-        ${esc(SUPPLIER.physicalAddress)}<br/>
-        Phone: ${esc(SUPPLIER.phone)} · Email: ${esc(SUPPLIER.email)} · Web: ${esc(SUPPLIER.web)}
+        <strong>${esc(supplier().tradingAs)}</strong> (${esc(supplier().legalName)})<br/>
+        ${esc(supplier().streetAddress)}<br/>
+        Phone: ${esc(supplier().phone)} · Email: ${esc(supplier().email)} · Web: ${esc(supplier().web)}
       </td>
     </tr>
   </table>
@@ -207,7 +206,7 @@ export function buildContractHtml(party: ContractParty): string {
     <p><strong>FAIR TRADING ACT 1986 AND UNINVITED DIRECT SALES — Cooling Off Period:</strong>
     If the price payable under this agreement is more than $100 and relates to a sale made as a result of uninvited negotiations in the customer’s home or workplace or by telephone, it is an uninvited direct sale and the Fair Trading Act gives you a right to cancel this Agreement, without providing any reason, by giving notice of cancellation to the Supplier <strong>WITHIN 5 WORKING DAYS</strong> after receiving a copy of this Agreement. If you cancel this agreement within that time, the Supplier will repay all the money paid by you to the Supplier under this Agreement.</p>
     <p><strong>FAIR TRADING ACT 1986 AND LAYBY SALES:</strong>
-    This Agreement is a layby sale agreement. The Customer may cancel this Agreement at any time before the Customer takes possession of the goods, by giving notice of cancellation to the Supplier. However, a cancellation charge may be imposed if the Customer cancels this Agreement, of an amount equal to the Supplier’s reasonable costs arising directly from the Agreement. Reasonable costs may include, for example, loss in value of the goods, costs incurred in storing and insuring goods, and administration costs. Contact details for ${esc(SUPPLIER.tradingAs)} are at the top of this Agreement.</p>
+    This Agreement is a layby sale agreement. The Customer may cancel this Agreement at any time before the Customer takes possession of the goods, by giving notice of cancellation to the Supplier. However, a cancellation charge may be imposed if the Customer cancels this Agreement, of an amount equal to the Supplier’s reasonable costs arising directly from the Agreement. Reasonable costs may include, for example, loss in value of the goods, costs incurred in storing and insuring goods, and administration costs. Contact details for ${esc(supplier().tradingAs)} are at the top of this Agreement.</p>
   </div>
 
   <h2>Customer details</h2>
@@ -250,7 +249,7 @@ export function buildContractHtml(party: ContractParty): string {
 
   ${buildTermsHtml()}
 
-  <p class="muted" style="margin-top:28px;">This electronic copy was generated by Smart Laybuy on ${esc(signed)}. Keep it for your records. Questions: ${esc(SUPPLIER.email)} · ${esc(SUPPLIER.phone)}</p>
+  <p class="muted" style="margin-top:28px;">This electronic copy was generated by Smart Laybuy on ${esc(signed)}. Keep it for your records. Questions: ${esc(supplier().email)} · ${esc(supplier().phone)}</p>
 </body>
 </html>`;
 }

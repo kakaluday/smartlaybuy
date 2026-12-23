@@ -5,9 +5,10 @@ import { WEEKLY_AMOUNT_CENTS, WEEKLY_AMOUNT_COPY } from "@/lib/money";
 const weeklyLiterals = WEEKLY_AMOUNT_CENTS.map((cents) => z.literal(cents));
 
 export const RecurringCheckoutBody = z.object({
-  email: z.string().email(),
-  name: z.string().min(2).max(120),
+  email: z.string().email().optional(),
+  name: z.string().min(2).max(120).optional(),
   weeklyCents: z.union([weeklyLiterals[0], weeklyLiterals[1], ...weeklyLiterals.slice(2)]),
+  termsAccepted: z.literal(true, { message: "You must accept the Terms and Privacy Policy to start laybuy." }),
   items: z
     .array(
       z.object({
@@ -27,6 +28,7 @@ export function recurringCheckoutValidationError(error: z.ZodError) {
   if (path.includes("email")) return "Enter a valid email address.";
   if (path.includes("name")) return "Enter your name.";
   if (path.includes("weeklyCents")) return `Choose a weekly amount of ${WEEKLY_AMOUNT_COPY}.`;
+  if (path.includes("termsAccepted")) return "You must accept the Terms and Privacy Policy to start laybuy.";
   if (path.includes("items") && issue?.code === "too_big") {
     return `You can check out at most ${MAX_LINES} products at once.`;
   }

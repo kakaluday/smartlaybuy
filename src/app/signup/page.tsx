@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SignupForm } from "@/components/SignupForm";
+import { safeNextPath } from "@/lib/safe-next";
 
 export const metadata = {
   title: "Sign up",
@@ -7,7 +8,15 @@ export const metadata = {
     "Create your Smart Laybuy account. Laybuy from $20/week, or buy now at the full listed price. Your agreement is emailed to you.",
 };
 
-export default function SignupPage() {
+export default async function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const params = await searchParams;
+  const nextPath = params.next ? safeNextPath(params.next, "") : "";
+  const loginHref = nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login";
+
   return (
     <div className="auth-shell">
       <aside className="auth-aside">
@@ -28,12 +37,12 @@ export default function SignupPage() {
       <div className="auth-card glass-panel">
         <p className="text-sm text-[var(--muted)]">
           Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-[var(--accent)]">
+          <Link href={loginHref} className="font-semibold text-[var(--accent)]">
             Sign in
           </Link>
         </p>
         <div className="mt-6">
-          <SignupForm />
+          <SignupForm nextPath={nextPath || undefined} />
         </div>
       </div>
     </div>

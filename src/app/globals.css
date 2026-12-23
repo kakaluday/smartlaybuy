@@ -699,3 +699,17 @@ a {
     animation: none;
   }
 }
+
+@media print {
+  .site-header,
+  .site-announcement,
+  footer,
+  .skip-link,
+  .agreement-print-hide {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #12151c !important;
+  }
+}

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { normalizeDob } from "@/lib/dob";
 import { profileUpdateSchema } from "@/lib/profile-schema";
 import { getSessionUserId } from "@/lib/session";
 
@@ -26,6 +27,24 @@ export async function PATCH(req: Request) {
 
     const data = parsed.data;
     const deliveryAddress = data.sameAsDelivery ? data.address : data.deliveryAddress;
+    const existing = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { dateOfBirth: true, idType: true, idNumber: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: "Not signed in." }, { status: 401 });
+    }
+
+    const fillMissing: { dateOfBirth?: string; idType?: string; idNumber?: string } = {};
+    if (!existing.dateOfBirth && data.dateOfBirth) {
+      const dob = normalizeDob(data.dateOfBirth);
+      if (!dob) {
+        return NextResponse.json({ error: "Enter a valid date of birth (dd/mm/yyyy)" }, { status: 400 });
+      }
+      fillMissing.dateOfBirth = dob;
+    }
+    if (!existing.idType && data.idType?.trim()) fillMissing.idType = data.idType.trim();
+    if (!existing.idNumber && data.idNumber?.trim()) fillMissing.idNumber = data.idNumber.trim();
 
     const user = await prisma.user.update({
       where: { id: userId },
@@ -35,6 +54,7 @@ export async function PATCH(req: Request) {
         deliveryAddress: deliveryAddress.trim(),
         homePhone: data.homePhone?.trim() || "",
         mobilePhone: data.mobilePhone.trim(),
+        ...fillMissing,
       },
       select: {
         name: true,
@@ -42,6 +62,9 @@ export async function PATCH(req: Request) {
         deliveryAddress: true,
         homePhone: true,
         mobilePhone: true,
+        dateOfBirth: true,
+        idType: true,
+        idNumber: true,
       },
     });
 

@@ -186,6 +186,11 @@ export function SiteFooter() {
                 Terms &amp; conditions
               </Link>
             </li>
+            <li>
+              <Link href="/legal/privacy" className={footerLink}>
+                Privacy Policy
+              </Link>
+            </li>
           </ul>
         </div>
         <div className="text-sm md:col-span-3">

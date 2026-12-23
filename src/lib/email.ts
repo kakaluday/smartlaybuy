@@ -1,7 +1,13 @@
+export type EmailAttachment = {
+  filename: string;
+  content: Buffer | string;
+};
+
 type SendEmailInput = {
   to: string;
   subject: string;
   html: string;
+  attachments?: EmailAttachment[];
 };
 
 export type SendEmailResult =
@@ -18,6 +24,14 @@ export function resolveEmailFrom() {
 
 export function merchantNotificationEmail() {
   return process.env.ORDER_NOTIFICATION_EMAIL?.trim() || "contact@newgenweb.tech";
+}
+
+function encodeAttachment(attachment: EmailAttachment) {
+  const content =
+    typeof attachment.content === "string"
+      ? attachment.content
+      : attachment.content.toString("base64");
+  return { filename: attachment.filename, content };
 }
 
 /**
@@ -38,18 +52,23 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
   }
 
   try {
+    const payload: Record<string, unknown> = {
+      from,
+      to: [input.to],
+      subject: input.subject,
+      html: input.html,
+    };
+    if (input.attachments?.length) {
+      payload.attachments = input.attachments.map(encodeAttachment);
+    }
+
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        from,
-        to: [input.to],
-        subject: input.subject,
-        html: input.html,
-      }),
+      body: JSON.stringify(payload),
     });
 
     const raw = await res.text();

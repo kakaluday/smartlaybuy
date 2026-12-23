@@ -36,6 +36,8 @@ Required production keys:
 | `RESEND_API_KEY` | Resend API key for agreement, order, and merchant emails |
 | `EMAIL_FROM` | Verified Resend from-address, e.g. `Smart Laybuy <noreply@your-domain>` (`RESEND_FROM` is accepted as a fallback) |
 | `ORDER_NOTIFICATION_EMAIL` | **`contact@newgenweb.tech`** unless you intentionally override it |
+| `SUPPLIER_STREET_ADDRESS` | Optional override for the supplier street address. Defaults to `1 Hobson Street, Auckland CBD, 1010`. |
+| `ADMIN_EMAILS` | Optional comma-separated admin allowlist for `/admin/applications`. Defaults to `contact@newgenweb.tech`. |
 
 ## 4. Build & start
 
@@ -47,13 +49,13 @@ npm run build
 npm run start -- -p $PORT
 ```
 
-Database schema is already on your MySQL from local `prisma db push`. If tables are missing on the server:
+This release adds `LaybuyApplication` plus nullable `CustomerAgreement.termsVersion` / `ipAddress` / `userAgent`. After Eben approves the migration, run on the Hostinger app (do not run against production until that approval):
 
 ```bash
 npx prisma db push
 ```
 
-This follow-up does **not** require a schema change or `prisma db push`.
+Repeatable SQL is also in `prisma/sql/laybuy-application.sql` if you prefer to apply the table by hand.
 
 ## 5. After the site is live
 

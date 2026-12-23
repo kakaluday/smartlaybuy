@@ -6,6 +6,7 @@ import { LogoutButton } from "@/components/LogoutButton";
 import { getCurrentUser } from "@/lib/session";
 import { isBuyNowContract } from "@/lib/buy-now";
 import { money, weeksFor } from "@/lib/money";
+import { prisma } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Your account",
@@ -38,6 +39,23 @@ function statusLabel(status: string, buyNow = false) {
 export default async function AccountPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+
+  const orderApplications = await prisma.laybuyApplication.findMany({
+    where: {
+      OR: [
+        { email: user.email },
+        { contract: { userId: user.id } },
+        { contract: { customerEmail: user.email } },
+      ],
+    },
+    orderBy: { createdAt: "desc" },
+    select: {
+      applicationNumber: true,
+      createdAt: true,
+      customerEmailStatus: true,
+      contract: { select: { orderNumber: true } },
+    },
+  });
 
   const totalPayments = user.payments.length;
   const totalPaidCents = user.payments.reduce((sum, p) => sum + p.amountCents, 0);
@@ -175,9 +193,26 @@ export default async function AccountPage() {
 
       <section className="mt-10">
         <h2 className="text-xl font-extrabold tracking-tight">Your agreements</h2>
-        {user.agreements.length === 0 ? (
+        {orderApplications.length > 0 ? (
+          <ul className="mt-4 space-y-3">
+            {orderApplications.map((a) => (
+              <li key={a.applicationNumber}>
+                <Link
+                  href={`/account/agreement/order/${a.contract.orderNumber}`}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-elevated)] px-4 py-3 transition hover:border-[var(--primary)]"
+                >
+                  <span className="font-semibold">
+                    {a.applicationNumber} · {a.contract.orderNumber}
+                  </span>
+                  <span className="text-sm text-[var(--muted)]">{a.customerEmailStatus}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {user.agreements.length === 0 && orderApplications.length === 0 ? (
           <p className="mt-3 text-sm text-[var(--muted)]">No agreements yet.</p>
-        ) : (
+        ) : user.agreements.length === 0 ? null : (
           <ul className="mt-4 space-y-3">
             {user.agreements.map((a) => (
               <li key={a.agreementNumber}>

@@ -7,7 +7,7 @@ import { dobError, maskDobInput, normalizeDob } from "@/lib/dob";
 
 type FieldErrors = Record<string, string>;
 
-export function SignupForm() {
+export function SignupForm({ nextPath }: { nextPath?: string }) {
   const router = useRouter();
   const [sameAsDelivery, setSameAsDelivery] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -87,7 +87,7 @@ export function SignupForm() {
       }
       setSuccess({ number: data.agreementNumber, message: data.message });
       setTimeout(() => {
-        router.push(`/account/agreement/${data.agreementNumber}`);
+        router.push(nextPath || `/account/agreement/${data.agreementNumber}`);
       }, 1200);
     } catch {
       setError("Network error — please try again.");
@@ -210,6 +210,10 @@ export function SignupForm() {
             I have read and agree to the{" "}
             <Link href="/legal/terms" className="font-semibold text-[var(--accent)] underline">
               Terms and Conditions of Sale
+            </Link>
+            {" "}and{" "}
+            <Link href="/legal/privacy" className="font-semibold text-[var(--accent)] underline">
+              Privacy Policy
             </Link>
             , and consent to electronic notices. <RequiredMark />
           </span>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 
-export function LoginForm() {
+export function LoginForm({ nextPath = "/account" }: { nextPath?: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -33,7 +33,7 @@ export function LoginForm() {
         setError(data.error || "Sign in failed");
         return;
       }
-      window.location.assign("/account");
+      window.location.assign(nextPath);
     } catch {
       setError("Network error — please try again.");
     } finally {
@@ -76,7 +76,10 @@ export function LoginForm() {
 
       <p className="text-center text-sm text-[var(--muted)]">
         New here?{" "}
-        <Link href="/signup" className="font-semibold text-[var(--accent)]">
+        <Link
+          href={nextPath && nextPath !== "/account" ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup"}
+          className="font-semibold text-[var(--accent)]"
+        >
           Create an account
         </Link>
       </p>

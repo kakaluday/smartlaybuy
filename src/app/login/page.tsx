@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/LoginForm";
+import { safeNextPath } from "@/lib/safe-next";
 import { getSessionUserId } from "@/lib/session";
 
 export const metadata = {
@@ -7,9 +8,15 @@ export const metadata = {
   description: "Sign in to your Smart Laybuy account.",
 };
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const params = await searchParams;
+  const nextPath = safeNextPath(params.next, "/account");
   const userId = await getSessionUserId();
-  if (userId) redirect("/account");
+  if (userId) redirect(nextPath);
 
   return (
     <div className="auth-shell">
@@ -27,7 +34,7 @@ export default async function LoginPage() {
         <h2 className="text-2xl font-semibold tracking-tight">Sign in</h2>
         <p className="mt-2 text-sm text-[var(--muted)]">Use the email and password from when you created your account.</p>
         <div className="mt-6">
-          <LoginForm />
+          <LoginForm nextPath={nextPath} />
         </div>
       </div>
     </div>

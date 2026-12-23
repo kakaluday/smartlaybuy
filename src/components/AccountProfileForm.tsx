@@ -28,6 +28,9 @@ export function AccountProfileForm({ profile }: { profile: Profile }) {
     deliveryAddress: profile.deliveryAddress || profile.address || "",
     homePhone: profile.homePhone || "",
     mobilePhone: profile.mobilePhone || "",
+    dateOfBirth: profile.dateOfBirth || "",
+    idType: profile.idType || "",
+    idNumber: profile.idNumber || "",
   });
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -54,6 +57,9 @@ export function AccountProfileForm({ profile }: { profile: Profile }) {
         deliveryAddress: data.user.deliveryAddress,
         homePhone: data.user.homePhone,
         mobilePhone: data.user.mobilePhone,
+        dateOfBirth: data.user.dateOfBirth || values.dateOfBirth,
+        idType: data.user.idType || values.idType,
+        idNumber: data.user.idNumber || values.idNumber,
       });
       setSaved("Contact details updated.");
       setEditing(false);
@@ -156,6 +162,30 @@ export function AccountProfileForm({ profile }: { profile: Profile }) {
             onChange={(v) => setValues((s) => ({ ...s, mobilePhone: v }))}
           />
         </div>
+        {!profile.dateOfBirth ? (
+          <Field
+            label="Date of birth (dd/mm/yyyy)"
+            name="dateOfBirth"
+            value={values.dateOfBirth}
+            onChange={(v) => setValues((s) => ({ ...s, dateOfBirth: v }))}
+          />
+        ) : null}
+        {!profile.idType || !profile.idNumber ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label="ID type"
+              name="idType"
+              value={values.idType}
+              onChange={(v) => setValues((s) => ({ ...s, idType: v }))}
+            />
+            <Field
+              label="ID number"
+              name="idNumber"
+              value={values.idNumber}
+              onChange={(v) => setValues((s) => ({ ...s, idNumber: v }))}
+            />
+          </div>
+        ) : null}
       </div>
 
       {error ? <p className="note-error mt-4">{error}</p> : null}
