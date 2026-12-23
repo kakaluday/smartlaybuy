@@ -1,6 +1,7 @@
 import { appPath } from "@/lib/app-url";
 import { prisma } from "@/lib/db";
 import { merchantNotificationEmail, sendEmail } from "@/lib/email";
+import { isBuyNowContract } from "@/lib/buy-now";
 import { money, weeksFor } from "@/lib/money";
 
 function escapeHtml(value: string) {
@@ -11,9 +12,10 @@ function escapeHtml(value: string) {
     .replaceAll('"', "&quot;");
 }
 
-export type PaymentEmailKind = "initial" | "weekly";
+export type PaymentEmailKind = "initial" | "weekly" | "buy_now";
 
-export function paymentEmailKind(paidCentsBefore: number): PaymentEmailKind {
+export function paymentEmailKind(paidCentsBefore: number, buyNow = false): PaymentEmailKind {
+  if (buyNow) return "buy_now";
   return paidCentsBefore <= 0 ? "initial" : "weekly";
 }
 
@@ -44,9 +46,15 @@ export function buildMerchantPaymentEmail(opts: {
   paidAt: Date;
 }) {
   const title =
-    opts.kind === "initial"
-      ? `New Smart Laybuy order ${opts.orderNumber}`
-      : `Weekly payment received for ${opts.orderNumber}`;
+    opts.kind === "buy_now"
+      ? `New Smart Laybuy Buy Now order ${opts.orderNumber}`
+      : opts.kind === "initial"
+        ? `New Smart Laybuy order ${opts.orderNumber}`
+        : `Weekly payment received for ${opts.orderNumber}`;
+  const scheduleLine =
+    opts.kind === "buy_now"
+      ? `<li>Payment: Full one-time payment of ${escapeHtml(money(opts.paidAmountCents))}</li>`
+      : `<li>Weekly amount: ${escapeHtml(money(opts.weeklyCents))} × ${opts.totalWeeks} weeks</li>`;
   const html = `
     <p>${escapeHtml(title)}</p>
     <ul>
@@ -55,7 +63,7 @@ export function buildMerchantPaymentEmail(opts: {
       <li>Product(s): ${escapeHtml(opts.productName)}</li>
       <li>Paid amount: ${escapeHtml(money(opts.paidAmountCents))}</li>
       <li>Total order price: ${escapeHtml(money(opts.totalCents))}</li>
-      <li>Weekly amount: ${escapeHtml(money(opts.weeklyCents))} × ${opts.totalWeeks} weeks</li>
+      ${scheduleLine}
       <li>Airwallex PaymentIntent: ${escapeHtml(opts.intentId)}</li>
       <li>Timestamp: ${escapeHtml(opts.paidAt.toISOString())}</li>
     </ul>
@@ -76,13 +84,21 @@ export function buildCustomerPaymentEmail(opts: {
   agreementUrl: string;
 }) {
   const title =
-    opts.kind === "initial"
-      ? `Your Smart Laybuy order ${opts.orderNumber} is confirmed`
-      : `Weekly payment received for order ${opts.orderNumber}`;
+    opts.kind === "buy_now"
+      ? `Your Smart Laybuy Buy Now order ${opts.orderNumber} is confirmed`
+      : opts.kind === "initial"
+        ? `Your Smart Laybuy order ${opts.orderNumber} is confirmed`
+        : `Weekly payment received for order ${opts.orderNumber}`;
   const intro =
-    opts.kind === "initial"
-      ? "Thanks — your first weekly payment is confirmed."
-      : "Thanks — your weekly Smart Laybuy payment was received.";
+    opts.kind === "buy_now"
+      ? "Thanks — your full one-time payment is confirmed. This Buy Now order is paid in full."
+      : opts.kind === "initial"
+        ? "Thanks — your first weekly payment is confirmed."
+        : "Thanks — your weekly Smart Laybuy payment was received.";
+  const scheduleLine =
+    opts.kind === "buy_now"
+      ? `<li>Payment: Full one-time payment. Paid in full.</li>`
+      : `<li>Weekly schedule: ${escapeHtml(money(opts.weeklyCents))} per week for ${opts.totalWeeks} weeks</li>`;
   const html = `
     <p>Kia ora ${escapeHtml(opts.customerName || "there")},</p>
     <p>${intro}</p>
@@ -91,7 +107,7 @@ export function buildCustomerPaymentEmail(opts: {
       <li>Items: ${escapeHtml(opts.productName)}</li>
       <li>Paid amount: ${escapeHtml(money(opts.paidAmountCents))}</li>
       <li>Paid to date: ${escapeHtml(money(opts.paidCents))} of ${escapeHtml(money(opts.totalCents))}</li>
-      <li>Weekly schedule: ${escapeHtml(money(opts.weeklyCents))} per week for ${opts.totalWeeks} weeks</li>
+      ${scheduleLine}
     </ul>
     <p><a href="${escapeHtml(opts.agreementUrl)}">View your agreement</a></p>
   `;
@@ -134,7 +150,7 @@ export async function sendPaymentConfirmationEmails(opts: {
       return;
     }
 
-    const kind = paymentEmailKind(opts.paidCentsBefore);
+    const kind = paymentEmailKind(opts.paidCentsBefore, isBuyNowContract(contract));
     const totalWeeks = weeksFor(contract.totalCents, contract.weeklyCents);
     const paidAt = new Date();
     const merchant = buildMerchantPaymentEmail({

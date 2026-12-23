@@ -21,20 +21,23 @@ async function fetchListedPrices(slugs: string[]) {
 }
 
 type Props = {
-  /** Kept for backward compat; recurring checkout no longer uses one-off payment links */
-  payLinks?: Partial<Record<20 | 50 | 80 | 100, string>>;
   buyNow?: boolean;
 };
+
+type CheckoutKind = "buy-now" | "laybuy";
 
 export function CheckoutClient({ buyNow = false }: Props) {
   const { items, ready, removeItem, totalCents, count, clear, updatePrices } = useCart();
   const [weeklyCents, setWeeklyCents] = useState(2000);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<CheckoutKind | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [errorKind, setErrorKind] = useState<CheckoutKind | null>(null);
   const [pricesUpdated, setPricesUpdated] = useState(false);
   const priceSyncStarted = useRef(false);
+  const buyNowPanelRef = useRef<HTMLDivElement>(null);
+  const buyNowNameRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!ready || items.length === 0 || priceSyncStarted.current) return;
@@ -57,6 +60,12 @@ export function CheckoutClient({ buyNow = false }: Props) {
     };
   }, [ready, items, updatePrices]);
 
+  useEffect(() => {
+    if (!buyNow || !ready || items.length === 0) return;
+    buyNowPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    buyNowNameRef.current?.focus();
+  }, [buyNow, ready, items.length]);
+
   const options = useMemo(() => {
     if (totalCents <= 0) return [];
     return WEEKLY_AMOUNT_CENTS.filter((w) => w < totalCents).map((w) => ({
@@ -69,19 +78,123 @@ export function CheckoutClient({ buyNow = false }: Props) {
     options.find((o) => o.weeklyCents === weeklyCents)?.weeklyCents ?? options[0]?.weeklyCents ?? 2000;
   const weeks = weeksFor(totalCents, activeWeekly);
 
-  async function startRecurringCheckout() {
+  async function refreshCartPrices() {
+    const listed = await fetchListedPrices(items.map((item) => item.slug));
+    if (listed && pricesDiffer(items, listed)) {
+      updatePrices(listed);
+      setPricesUpdated(true);
+      return false;
+    }
+    return true;
+  }
+
+  async function redirectToAirwallex(opts: {
+    env?: "demo" | "prod";
+    intentId: string;
+    clientSecret: string;
+    currency?: string;
+    countryCode?: string;
+    successUrl?: string;
+    paymentConsent?: Record<string, unknown>;
+  }) {
+    const { init } = await import("@airwallex/components-sdk");
+    const airwallex = await init({
+      env: opts.env === "prod" ? "prod" : "demo",
+      enabledElements: ["payments"],
+    });
+    if (!airwallex.payments) {
+      throw new Error("Airwallex payments module failed to load. Refresh and try again.");
+    }
+
+    // Clears local cart after handing off to Airwallex
+    clear();
+
+    if (opts.paymentConsent) {
+      await airwallex.payments.redirectToCheckout({
+        intent_id: opts.intentId,
+        client_secret: opts.clientSecret,
+        currency: opts.currency || "NZD",
+        country_code: opts.countryCode || "NZ",
+        successUrl: opts.successUrl,
+        payment_consent: opts.paymentConsent as unknown as import("@airwallex/components-sdk").Payment.PaymentConsentOptions,
+      });
+      return;
+    }
+
+    await airwallex.payments.redirectToCheckout({
+      mode: "payment",
+      intent_id: opts.intentId,
+      client_secret: opts.clientSecret,
+      currency: opts.currency || "NZD",
+      country_code: opts.countryCode || "NZ",
+      successUrl: opts.successUrl,
+    });
+  }
+
+  async function startBuyNowCheckout() {
     setError(null);
+    setErrorKind("buy-now");
     if (!name.trim() || !email.trim()) {
       setError("Enter your name and email to continue.");
       return;
     }
-    setBusy(true);
+    setBusy("buy-now");
     try {
-      const listed = await fetchListedPrices(items.map((item) => item.slug));
-      if (listed && pricesDiffer(items, listed)) {
-        updatePrices(listed);
-        setPricesUpdated(true);
-        setBusy(false);
+      if (!(await refreshCartPrices())) {
+        setBusy(null);
+        return;
+      }
+
+      const res = await fetch("/api/checkout/buy-now", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          items: items.map((i) => ({
+            slug: i.slug,
+            qty: i.qty,
+          })),
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: unknown;
+        intentId?: string;
+        clientSecret?: string;
+        currency?: string;
+        countryCode?: string;
+        env?: "demo" | "prod";
+        successUrl?: string;
+      };
+      if (!res.ok || !data.intentId || !data.clientSecret) {
+        throw new Error(typeof data.error === "string" ? data.error : "Could not start Buy Now checkout. Try again.");
+      }
+
+      await redirectToAirwallex({
+        env: data.env,
+        intentId: data.intentId,
+        clientSecret: data.clientSecret,
+        currency: data.currency,
+        countryCode: data.countryCode,
+        successUrl: data.successUrl,
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Checkout failed");
+      setBusy(null);
+    }
+  }
+
+  async function startRecurringCheckout() {
+    setError(null);
+    setErrorKind("laybuy");
+    if (!name.trim() || !email.trim()) {
+      setError("Enter your name and email to continue.");
+      return;
+    }
+    setBusy("laybuy");
+    try {
+      if (!(await refreshCartPrices())) {
+        setBusy(null);
         return;
       }
 
@@ -116,29 +229,18 @@ export function CheckoutClient({ buyNow = false }: Props) {
         );
       }
 
-      const { init } = await import("@airwallex/components-sdk");
-      const airwallex = await init({
-        env: data.env === "prod" ? "prod" : "demo",
-        enabledElements: ["payments"],
-      });
-      if (!airwallex.payments) {
-        throw new Error("Airwallex payments module failed to load. Refresh and try again.");
-      }
-
-      // Clears local cart after handing off to Airwallex
-      clear();
-
-      await airwallex.payments.redirectToCheckout({
-        intent_id: data.intentId,
-        client_secret: data.clientSecret,
-        currency: data.currency || "NZD",
-        country_code: data.countryCode || "NZ",
+      await redirectToAirwallex({
+        env: data.env,
+        intentId: data.intentId,
+        clientSecret: data.clientSecret,
+        currency: data.currency,
+        countryCode: data.countryCode,
         successUrl: data.successUrl,
-        payment_consent: data.paymentConsent as import("@airwallex/components-sdk").Payment.PaymentConsentOptions | undefined,
+        paymentConsent: data.paymentConsent,
       });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Checkout failed");
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -164,7 +266,7 @@ export function CheckoutClient({ buyNow = false }: Props) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+    <div className="grid items-start gap-6 lg:grid-cols-[1.2fr_0.8fr]">
       <section className="overflow-hidden rounded-[var(--radius)] border border-[var(--line)] glass-panel">
         <div className="border-b border-[var(--line)] px-4 py-3 sm:px-5">
           <h2 className="text-lg font-extrabold">
@@ -204,31 +306,77 @@ export function CheckoutClient({ buyNow = false }: Props) {
 
       <aside className="h-fit space-y-4">
         <div
+          ref={buyNowPanelRef}
           className={`rounded-[var(--radius)] border glass-panel p-4 sm:p-5 ${
-            buyNow ? "border-[var(--primary)]" : "border-[var(--line)]"
+            buyNow
+              ? "border-[var(--primary)] bg-[var(--primary-soft)] ring-2 ring-[var(--primary)]"
+              : "border-[var(--line)]"
           }`}
         >
+          {buyNow ? (
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[var(--accent)]">
+              Selected · pay the full price
+            </p>
+          ) : null}
           <h2 className="text-lg font-extrabold">Buy now</h2>
           <p className="mt-1 text-xs text-[var(--muted)]">
             Pay the full listed price today. NZ-wide shipping. This does not start a weekly laybuy.
           </p>
           <p className="mt-3 text-2xl font-extrabold">{money(totalCents)}</p>
-          <a
-            href={`mailto:info@smartlaybuy.com?subject=${encodeURIComponent("Buy now at the full listed price")}&body=${encodeURIComponent(
-              `Kia ora,\n\nI would like to buy now at the full listed price:\n${items
-                .map((item) => `- ${item.name} × ${item.qty} — ${money(item.priceCents * item.qty)}`)
-                .join("\n")}\n\nTotal: ${money(totalCents)}\n`,
-            )}`}
-            className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full border border-[var(--ink)] px-6 text-sm font-bold uppercase tracking-wide text-[var(--ink)] transition hover:border-[var(--primary)] hover:text-[var(--accent)]"
+
+          <div className="mt-4 space-y-3">
+            <label className="block text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+              Full name
+              <input
+                ref={buyNowNameRef}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="mt-1 h-10 w-full rounded-full border-0 bg-[var(--surface)] px-3.5 text-sm font-semibold text-[var(--ink)] outline-none"
+                placeholder="Jane Smith"
+                autoComplete="name"
+              />
+            </label>
+            <label className="block text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+              Email
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="mt-1 h-10 w-full rounded-full border-0 bg-[var(--surface)] px-3.5 text-sm font-semibold text-[var(--ink)] outline-none"
+                placeholder="you@email.com"
+                autoComplete="email"
+              />
+            </label>
+          </div>
+
+          {error && errorKind === "buy-now" ? <p className="note-error mt-3">{error}</p> : null}
+
+          <button
+            type="button"
+            disabled={busy !== null}
+            onClick={() => void startBuyNowCheckout()}
+            className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-[var(--primary)] px-6 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-[var(--primary-hover)] disabled:opacity-60"
           >
-            Email to buy now
-          </a>
+            {busy === "buy-now" ? "Redirecting…" : `Buy now — Pay ${money(totalCents)}`}
+          </button>
+          <p className="mt-2 text-center text-[11px] text-[var(--muted)]">
+            Opens Airwallex secure checkout for a one-time full payment.
+          </p>
           <p className="mt-2 text-center text-[11px] text-[var(--muted)]">
             Or call <a href="tel:098898537" className="font-semibold text-[var(--ink)]">09 889 8537</a>
           </p>
         </div>
 
-        <div className="rounded-[var(--radius)] border border-[var(--line)] glass-panel p-4 sm:p-5">
+        <div
+          className={`rounded-[var(--radius)] border glass-panel p-4 sm:p-5 ${
+            buyNow ? "border-[var(--line)]" : "border-[var(--primary)] bg-[var(--primary-soft)] ring-2 ring-[var(--primary)]"
+          }`}
+        >
+        {!buyNow ? (
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[var(--accent)]">
+            Selected · weekly laybuy
+          </p>
+        ) : null}
         <h2 className="text-lg font-extrabold">Laybuy weekly plan</h2>
         <p className="mt-1 text-xs text-[var(--muted)]">
           First payment today, then automatic weekly instalments. Card is
@@ -308,15 +456,15 @@ export function CheckoutClient({ buyNow = false }: Props) {
           </div>
         </div>
 
-        {error ? <p className="note-error mt-3">{error}</p> : null}
+        {error && errorKind === "laybuy" ? <p className="note-error mt-3">{error}</p> : null}
 
         <button
           type="button"
-          disabled={busy}
+          disabled={busy !== null}
           onClick={() => void startRecurringCheckout()}
           className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-[var(--primary)] px-6 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-[var(--primary-hover)] disabled:opacity-60"
         >
-          {busy ? "Redirecting…" : `Start recurring · ${money(activeWeekly)}/wk`}
+          {busy === "laybuy" ? "Redirecting…" : `Start recurring · ${money(activeWeekly)}/wk`}
         </button>
         <p className="mt-2 text-center text-[11px] text-[var(--muted)]">
           Opens Airwallex secure checkout. You authorise Smart Laybuy Limited to charge {money(activeWeekly)} weekly

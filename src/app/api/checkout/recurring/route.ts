@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import {
   airwallexEnv,
   createAirwallexCustomer,
@@ -8,43 +7,14 @@ import {
   weeklyInstallmentConsent,
 } from "@/lib/airwallex";
 import { appUrl } from "@/lib/app-url";
-import { checkoutFigures, MAX_LINE_QTY, MAX_LINES, MAX_SLUG_LENGTH, quoteLines } from "@/lib/cart-pricing";
+import { checkoutFigures, quoteLines } from "@/lib/cart-pricing";
+import { RecurringCheckoutBody, recurringCheckoutValidationError } from "@/lib/checkout-recurring-input";
 import { prisma } from "@/lib/db";
 import { findProductsByClientSlugs } from "@/lib/products";
 import { getSessionUserId } from "@/lib/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const Body = z.object({
-  email: z.string().email(),
-  name: z.string().min(2).max(120),
-  weeklyCents: z.union([z.literal(2000), z.literal(5000), z.literal(8000), z.literal(10000)]),
-  items: z
-    .array(
-      z.object({
-        slug: z.string().trim().min(1).max(MAX_SLUG_LENGTH),
-        qty: z.number().int().positive().max(MAX_LINE_QTY),
-      }),
-    )
-    .min(1)
-    .max(MAX_LINES),
-});
-
-function validationError(error: z.ZodError) {
-  const issue = error.issues[0];
-  const path = issue?.path ?? [];
-  if (path.includes("qty")) return `Quantity must be a whole number from 1 to ${MAX_LINE_QTY}.`;
-  if (path.includes("slug")) return "Each cart item needs a product slug.";
-  if (path.includes("email")) return "Enter a valid email address.";
-  if (path.includes("name")) return "Enter your name.";
-  if (path.includes("weeklyCents")) return "Choose a weekly amount of $20, $50, $80, or $100.";
-  if (path.includes("items") && issue?.code === "too_big") {
-    return `You can check out at most ${MAX_LINES} products at once.`;
-  }
-  if (path.includes("items")) return "Your cart is empty.";
-  return issue?.message || "Check your details and try again.";
-}
 
 function splitName(full: string) {
   const parts = full.trim().split(/\s+/);
@@ -61,9 +31,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const parsed = Body.safeParse(json);
+  const parsed = RecurringCheckoutBody.safeParse(json);
   if (!parsed.success) {
-    return NextResponse.json({ error: validationError(parsed.error) }, { status: 400 });
+    return NextResponse.json({ error: recurringCheckoutValidationError(parsed.error) }, { status: 400 });
   }
 
   const { email, name, weeklyCents, items } = parsed.data;

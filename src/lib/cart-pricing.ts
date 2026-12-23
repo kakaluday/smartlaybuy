@@ -125,6 +125,16 @@ export function checkoutFigures(totalCents: number, weeklyCents: number) {
   };
 }
 
+/** One-off Buy Now figures. The intent charges the full merchandise total. Shipping is not added. */
+export function buyNowFigures(totalCents: number) {
+  return {
+    totalCents,
+    weeklyCents: totalCents,
+    weeks: 1,
+    intentAmountDollars: totalCents / 100,
+  };
+}
+
 export function pricesDiffer(
   cart: { slug: string; priceCents: number }[],
   listed: { slug: string; priceCents: number }[],

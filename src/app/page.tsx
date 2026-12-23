@@ -67,7 +67,7 @@ export default async function HomePage() {
               <TrustItem
                 icon="weeks"
                 title="From $20/week"
-                copy="Choose $20, $50, $80 or $100 a week at checkout."
+                copy="Choose $20, $40, $50, $60, $80, or $100 a week at checkout."
               />
               <TrustItem
                 icon="kiwi"

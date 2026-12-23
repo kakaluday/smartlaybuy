@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AccountProfileForm } from "@/components/AccountProfileForm";
 import { LogoutButton } from "@/components/LogoutButton";
 import { getCurrentUser } from "@/lib/session";
+import { isBuyNowContract } from "@/lib/buy-now";
 import { money, weeksFor } from "@/lib/money";
 
 export const metadata: Metadata = {
@@ -11,7 +12,17 @@ export const metadata: Metadata = {
   description: "View your Smart Laybuy agreements, payments, and profile.",
 };
 
-function statusLabel(status: string) {
+function statusLabel(status: string, buyNow = false) {
+  if (buyNow) {
+    switch (status) {
+      case "paid_off":
+        return "Buy now (paid in full)";
+      case "pending_payment":
+        return "Awaiting payment";
+      default:
+        return "Buy now";
+    }
+  }
   switch (status) {
     case "active":
       return "Active";
@@ -78,6 +89,7 @@ export default async function AccountPage() {
         ) : (
           <ul className="mt-4 space-y-4">
             {user.contracts.map((c) => {
+              const buyNow = isBuyNowContract(c);
               const paymentsMade = c.payments.length;
               const totalWeeks = weeksFor(c.totalCents, c.weeklyCents);
               const progress = c.totalCents > 0 ? Math.round((c.paidCents / c.totalCents) * 100) : 0;
@@ -92,11 +104,15 @@ export default async function AccountPage() {
                     <div>
                       <p className="font-semibold text-[var(--ink)]">{c.productName}</p>
                       <p className="mt-1 text-sm text-[var(--muted)]">
-                        {c.orderNumber} · {statusLabel(c.status)}
+                        {c.orderNumber} · {statusLabel(c.status, buyNow)}
                       </p>
                     </div>
                     <span className="rounded-full bg-[var(--surface)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
-                      {paymentsMade} of {totalWeeks} payments
+                      {buyNow
+                        ? c.status === "paid_off"
+                          ? "Buy now (paid in full)"
+                          : "Buy now"
+                        : `${paymentsMade} of ${totalWeeks} payments`}
                     </span>
                   </div>
 
@@ -114,8 +130,12 @@ export default async function AccountPage() {
                       />
                     </div>
                     <p className="mt-2 text-sm text-[var(--muted)]">
-                      {money(c.weeklyCents)}/week · {remainingCents > 0 ? `${money(remainingCents)} remaining` : "Fully paid"}
-                      {c.nextChargeAt && c.status === "active"
+                      {buyNow
+                        ? remainingCents > 0
+                          ? `Buy now · ${money(remainingCents)} remaining`
+                          : "Buy now (paid in full)"
+                        : `${money(c.weeklyCents)}/week · ${remainingCents > 0 ? `${money(remainingCents)} remaining` : "Fully paid"}`}
+                      {!buyNow && c.nextChargeAt && c.status === "active"
                         ? ` · Next charge ${c.nextChargeAt.toLocaleDateString("en-NZ")}`
                         : null}
                     </p>
@@ -136,7 +156,7 @@ export default async function AccountPage() {
                     </details>
                   ) : null}
 
-                  {c.status !== "paid_off" ? (
+                  {c.status !== "paid_off" && !buyNow ? (
                     <div className="mt-4">
                       <Link
                         href="/shop"

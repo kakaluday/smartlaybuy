@@ -20,6 +20,7 @@ import {
   weeklyChargeRequestId,
   weekIndexFor,
 } from "@/lib/billing-schedule";
+import { isBuyNowContract } from "@/lib/buy-now";
 import { prisma } from "@/lib/db";
 import { sendChargePausedAlert, sendPaymentConfirmationEmails } from "@/lib/order-emails";
 
@@ -128,6 +129,7 @@ export async function applySucceededPaymentIntent(intent: Record<string, unknown
 
     const paidCentsBefore = contract.paidCents;
     const newPaid = Math.min(contract.totalCents, contract.paidCents + credit);
+    const buyNow = isBuyNowContract(contract);
     const paidOff = newPaid >= contract.totalCents;
 
     await tx.laybuyContract.update({
@@ -135,9 +137,11 @@ export async function applySucceededPaymentIntent(intent: Record<string, unknown
       data: {
         paidCents: newPaid,
         status: paidOff ? "paid_off" : "active",
-        airwallexPaymentConsentId: consentId || contract.airwallexPaymentConsentId,
+        airwallexPaymentConsentId: buyNow
+          ? contract.airwallexPaymentConsentId
+          : consentId || contract.airwallexPaymentConsentId,
         airwallexPaymentMethodId: resolved.methodId || contract.airwallexPaymentMethodId,
-        nextChargeAt: paidOff ? null : addOneWeek(),
+        nextChargeAt: paidOff || buyNow ? null : addOneWeek(),
         lastChargeError: null,
       },
     });
@@ -287,6 +291,16 @@ async function findReusableWeeklyIntent(opts: {
 export async function chargeContractWeekly(contractId: string) {
   const contract = await prisma.laybuyContract.findUnique({ where: { id: contractId } });
   if (!contract) throw new Error("Contract not found");
+  if (isBuyNowContract(contract)) {
+    await prisma.laybuyContract.update({
+      where: { id: contract.id },
+      data: {
+        nextChargeAt: null,
+        ...(contract.paidCents >= contract.totalCents ? { status: "paid_off" } : {}),
+      },
+    });
+    return { skipped: true as const, reason: "buy_now" };
+  }
   if (contract.paidCents >= contract.totalCents) {
     await prisma.laybuyContract.update({
       where: { id: contract.id },
@@ -440,7 +454,12 @@ export async function chargeDueContracts(limit = 25) {
       orderBy: { nextChargeAt: "asc" },
     })
   )
-    .filter((c) => c.paidCents < c.totalCents && !isPausedChargeError(c.lastChargeError))
+    .filter(
+      (c) =>
+        c.paidCents < c.totalCents &&
+        !isPausedChargeError(c.lastChargeError) &&
+        !isBuyNowContract(c),
+    )
     .slice(0, limit);
 
   const results: Array<{ contractId: string; orderNumber: string; ok: boolean; error?: string }> = [];
