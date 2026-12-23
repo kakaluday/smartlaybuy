@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { resolveCustomerAgreementHtml } from "@/lib/customer-agreement-html";
 import { prisma } from "@/lib/db";
 import { getSessionUserId } from "@/lib/session";
 
@@ -19,7 +20,8 @@ export async function GET(_req: Request, { params }: { params: Params }) {
   }
 
   const filename = agreement.agreementNumber.replace(/[^A-Za-z0-9._-]/g, "");
-  return new NextResponse(agreement.contractHtml, {
+  const resolved = resolveCustomerAgreementHtml(agreement);
+  return new NextResponse(resolved.html, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Content-Disposition": `inline; filename="${filename || "agreement"}.html"`,

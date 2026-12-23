@@ -13,8 +13,8 @@ model User {
   name             String
   passwordHash     String
   dateOfBirth      String?
-  address          String?
-  deliveryAddress  String?
+  address          String?  @db.Text
+  deliveryAddress  String?  @db.Text
   homePhone        String?
   mobilePhone      String?
   idType           String?
@@ -36,17 +36,17 @@ model CustomerAgreement {
   customerName    String
   customerEmail   String
   dateOfBirth     String
-  address         String
-  deliveryAddress String
+  address         String   @db.Text
+  deliveryAddress String   @db.Text
   homePhone       String   @default("")
   mobilePhone     String   @default("")
   idType          String   @default("")
   idNumber        String   @default("")
   /// Snapshot of filled contract HTML emailed to the customer
-  contractHtml    String
+  contractHtml    String   @db.LongText
   emailedAt       DateTime?
   emailStatus     String   @default("pending") // pending | sent | failed | skipped
-  emailError      String?
+  emailError      String?  @db.Text
   termsVersion    String?
   ipAddress       String?
   userAgent       String?  @db.Text
