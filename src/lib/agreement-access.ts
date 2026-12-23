@@ -3,6 +3,25 @@ import { verifyAgreementToken } from "@/lib/agreement-token";
 import { prisma } from "@/lib/db";
 import { getCurrentUser, getSessionUserId } from "@/lib/session";
 
+export async function authorizeSignupAgreement(agreementNumber: string) {
+  const userId = await getSessionUserId();
+  if (!userId) return { ok: false as const, status: 401 as const, agreement: null };
+
+  const user = await getCurrentUser();
+  if (!user) return { ok: false as const, status: 401 as const, agreement: null };
+
+  const agreement = await prisma.customerAgreement.findUnique({
+    where: { agreementNumber },
+  });
+  if (!agreement) return { ok: false as const, status: 404 as const, agreement: null };
+
+  if (agreement.userId === user.id || isAdminEmail(user.email)) {
+    return { ok: true as const, agreement, via: agreement.userId === user.id ? ("owner" as const) : ("admin" as const) };
+  }
+
+  return { ok: false as const, status: 403 as const, agreement };
+}
+
 export async function loadOrderApplication(orderNumber: string) {
   return prisma.laybuyApplication.findFirst({
     where: { contract: { orderNumber } },

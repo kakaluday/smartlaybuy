@@ -1,9 +1,10 @@
 import { hash } from "bcryptjs";
 import { NextResponse } from "next/server";
-import { appPath } from "@/lib/app-url";
+import { generateSignupAgreementPdf } from "@/lib/agreement-pdf";
 import { buildContractHtml } from "@/lib/contract-template";
 import { prisma } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
+import { buildSignupWelcomeEmail } from "@/lib/signup-agreement";
 import { normalizeDob } from "@/lib/dob";
 import {
   AUTH_EMAIL_LIMIT,
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
       },
     });
 
-    const contractHtml = buildContractHtml({
+    const party = {
       agreementNumber: number,
       signedAt: now,
       customerName: user.name,
@@ -91,19 +92,25 @@ export async function POST(req: Request) {
       mobilePhone: data.mobilePhone.trim(),
       idType: data.idType,
       idNumber: data.idNumber.trim(),
+    };
+    const contractHtml = buildContractHtml(party);
+    const welcome = buildSignupWelcomeEmail({
+      customerName: user.name,
+      agreementNumber: number,
     });
+
+    let pdf: Buffer | null = null;
+    try {
+      pdf = await generateSignupAgreementPdf(party);
+    } catch (err) {
+      console.error("[signup] agreement PDF generation failed", err);
+    }
 
     const emailResult = await sendEmail({
       to: user.email,
-      subject: `Your Smartlaybuy Agreement ${number} — Smart Laybuy`,
-      html: `
-        <p>Kia ora ${user.name},</p>
-        <p>Welcome to Smart Laybuy. Your Smartlaybuy customer agreement is attached below (and available in your account).</p>
-        <p>Please keep this for your records. It includes your right-to-cancel notice under the Fair Trading Act and our Terms of Trade.</p>
-        <p><a href="${appPath(`/account/agreement/${number}`)}">View your agreement online</a></p>
-        <hr/>
-        ${contractHtml}
-      `,
+      subject: welcome.subject,
+      html: welcome.html,
+      attachments: pdf ? [{ filename: welcome.filename, content: pdf }] : undefined,
     });
 
     const agreement = await prisma.customerAgreement.create({

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { AgreementPrintBar } from "@/components/AgreementPrintBar";
 import { resolveCustomerAgreementHtml } from "@/lib/customer-agreement-html";
 import { prisma } from "@/lib/db";
 import { scopeEmbeddedLegalHtml } from "@/lib/legal-html";
@@ -47,19 +48,14 @@ export default async function AgreementPage({ params }: { params: Params }) {
             </p>
           ) : null}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/shop"
             className="inline-flex h-10 items-center rounded-full border border-[var(--ink)] px-4 text-sm font-semibold"
           >
             Start shopping
           </Link>
-          <a
-            href={`/api/agreement/${agreement.agreementNumber}`}
-            className="inline-flex h-10 items-center rounded-full bg-[var(--primary)] px-4 text-sm font-semibold text-white"
-          >
-            Download / print
-          </a>
+          <AgreementPrintBar pdfHref={`/api/agreement/${agreement.agreementNumber}/pdf`} />
         </div>
       </div>
       <div
