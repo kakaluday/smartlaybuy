@@ -1,7 +1,10 @@
 import { appPath } from "@/lib/app-url";
+import { generateAgreementPdf } from "@/lib/agreement-pdf";
+import { printableAgreementPath, signAgreementToken } from "@/lib/agreement-token";
 import { prisma } from "@/lib/db";
-import { merchantNotificationEmail, sendEmail } from "@/lib/email";
+import { merchantNotificationEmail, sendEmail, type EmailAttachment } from "@/lib/email";
 import { isBuyNowContract } from "@/lib/buy-now";
+import { parseApplicationSnapshot } from "@/lib/laybuy-application";
 import { money, weeksFor } from "@/lib/money";
 
 function escapeHtml(value: string) {
@@ -20,6 +23,13 @@ export function paymentEmailKind(paidCentsBefore: number, buyNow = false): Payme
 }
 
 export async function agreementUrlForCustomer(email: string | null | undefined, orderNumber: string) {
+  const application = await prisma.laybuyApplication.findFirst({
+    where: { contract: { orderNumber } },
+    select: { applicationNumber: true },
+  });
+  if (application) {
+    return appPath(`/account/agreement/order/${encodeURIComponent(orderNumber)}`);
+  }
   if (email) {
     const agreement = await prisma.customerAgreement.findFirst({
       where: { customerEmail: email.toLowerCase() },
@@ -33,6 +43,15 @@ export async function agreementUrlForCustomer(email: string | null | undefined, 
   return appPath(`/account?order=${encodeURIComponent(orderNumber)}`);
 }
 
+export function printableAgreementUrl(orderNumber: string) {
+  const token = signAgreementToken(orderNumber);
+  return appPath(printableAgreementPath(orderNumber, token));
+}
+
+export function agreementPdfFilename(orderNumber: string) {
+  return `SmartLaybuy-Agreement-${orderNumber}.pdf`;
+}
+
 export function buildMerchantPaymentEmail(opts: {
   kind: PaymentEmailKind;
   orderNumber: string;
@@ -44,6 +63,9 @@ export function buildMerchantPaymentEmail(opts: {
   totalWeeks: number;
   intentId: string;
   paidAt: Date;
+  applicationNumber?: string;
+  agreementUrl?: string;
+  contentHash?: string;
 }) {
   const title =
     opts.kind === "buy_now"
@@ -55,6 +77,12 @@ export function buildMerchantPaymentEmail(opts: {
     opts.kind === "buy_now"
       ? `<li>Payment: Full one-time payment of ${escapeHtml(money(opts.paidAmountCents))}</li>`
       : `<li>Weekly amount: ${escapeHtml(money(opts.weeklyCents))} × ${opts.totalWeeks} weeks</li>`;
+  const applicationLines =
+    opts.kind === "initial" && opts.applicationNumber
+      ? `<li>Application: ${escapeHtml(opts.applicationNumber)}</li>
+      ${opts.contentHash ? `<li>SHA-256: ${escapeHtml(opts.contentHash)}</li>` : ""}
+      ${opts.agreementUrl ? `<li><a href="${escapeHtml(opts.agreementUrl)}">Open admin / printable agreement</a></li>` : ""}`
+      : "";
   const html = `
     <p>${escapeHtml(title)}</p>
     <ul>
@@ -64,6 +92,7 @@ export function buildMerchantPaymentEmail(opts: {
       <li>Paid amount: ${escapeHtml(money(opts.paidAmountCents))}</li>
       <li>Total order price: ${escapeHtml(money(opts.totalCents))}</li>
       ${scheduleLine}
+      ${applicationLines}
       <li>Airwallex PaymentIntent: ${escapeHtml(opts.intentId)}</li>
       <li>Timestamp: ${escapeHtml(opts.paidAt.toISOString())}</li>
     </ul>
@@ -82,6 +111,9 @@ export function buildCustomerPaymentEmail(opts: {
   totalWeeks: number;
   paidCents: number;
   agreementUrl: string;
+  applicationNumber?: string;
+  printableUrl?: string;
+  idNumberMasked?: string;
 }) {
   const title =
     opts.kind === "buy_now"
@@ -93,12 +125,20 @@ export function buildCustomerPaymentEmail(opts: {
     opts.kind === "buy_now"
       ? "Thanks — your full one-time payment is confirmed. This Buy Now order is paid in full."
       : opts.kind === "initial"
-        ? "Thanks — your first weekly payment is confirmed."
+        ? "Thanks — your first weekly payment is confirmed. Your laybuy application and sale agreement are attached as a PDF."
         : "Thanks — your weekly Smart Laybuy payment was received.";
   const scheduleLine =
     opts.kind === "buy_now"
       ? `<li>Payment: Full one-time payment. Paid in full.</li>`
       : `<li>Weekly schedule: ${escapeHtml(money(opts.weeklyCents))} per week for ${opts.totalWeeks} weeks</li>`;
+  const applicationLines =
+    opts.kind === "initial" && opts.applicationNumber
+      ? `<li>Application: ${escapeHtml(opts.applicationNumber)}</li>
+      ${opts.idNumberMasked ? `<li>ID number: ${escapeHtml(opts.idNumberMasked)}</li>` : ""}`
+      : "";
+  const printable = opts.printableUrl
+    ? `<p><a href="${escapeHtml(opts.printableUrl)}">Print or save your agreement</a></p>`
+    : "";
   const html = `
     <p>Kia ora ${escapeHtml(opts.customerName || "there")},</p>
     <p>${intro}</p>
@@ -108,10 +148,76 @@ export function buildCustomerPaymentEmail(opts: {
       <li>Paid amount: ${escapeHtml(money(opts.paidAmountCents))}</li>
       <li>Paid to date: ${escapeHtml(money(opts.paidCents))} of ${escapeHtml(money(opts.totalCents))}</li>
       ${scheduleLine}
+      ${applicationLines}
     </ul>
     <p><a href="${escapeHtml(opts.agreementUrl)}">View your agreement</a></p>
+    ${printable}
   `;
   return { subject: title, html };
+}
+
+export async function buildLaybuyAgreementEmailPayloads(opts: {
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  productName: string;
+  paidAmountCents: number;
+  totalCents: number;
+  weeklyCents: number;
+  totalWeeks: number;
+  paidCents: number;
+  intentId: string;
+  paidAt: Date;
+  snapshotJson: string;
+  contentHash: string;
+  applicationNumber: string;
+}) {
+  const snapshot = parseApplicationSnapshot(opts.snapshotJson);
+  const pdf = await generateAgreementPdf(snapshot, opts.contentHash);
+  const attachments: EmailAttachment[] = [
+    { filename: agreementPdfFilename(opts.orderNumber), content: pdf },
+  ];
+  const printableUrl = printableAgreementUrl(opts.orderNumber);
+  const accountUrl = appPath(`/account/agreement/order/${encodeURIComponent(opts.orderNumber)}`);
+  const adminUrl = appPath(`/admin/applications/${encodeURIComponent(opts.orderNumber)}`);
+
+  const customer = buildCustomerPaymentEmail({
+    kind: "initial",
+    orderNumber: opts.orderNumber,
+    customerName: opts.customerName,
+    productName: opts.productName,
+    paidAmountCents: opts.paidAmountCents,
+    totalCents: opts.totalCents,
+    weeklyCents: opts.weeklyCents,
+    totalWeeks: opts.totalWeeks,
+    paidCents: opts.paidCents,
+    agreementUrl: accountUrl,
+    applicationNumber: opts.applicationNumber,
+    printableUrl,
+    idNumberMasked: snapshot.customer.idNumberMasked,
+  });
+
+  const merchant = buildMerchantPaymentEmail({
+    kind: "initial",
+    orderNumber: opts.orderNumber,
+    customerEmail: opts.customerEmail,
+    productName: opts.productName,
+    paidAmountCents: opts.paidAmountCents,
+    totalCents: opts.totalCents,
+    weeklyCents: opts.weeklyCents,
+    totalWeeks: opts.totalWeeks,
+    intentId: opts.intentId,
+    paidAt: opts.paidAt,
+    applicationNumber: opts.applicationNumber,
+    agreementUrl: adminUrl,
+    contentHash: opts.contentHash,
+  });
+
+  return {
+    customer: { ...customer, attachments, to: opts.customerEmail },
+    merchant: { ...merchant, attachments, to: merchantNotificationEmail() },
+    pdf,
+  };
 }
 
 export function buildChargeAlertEmail(opts: {
@@ -135,6 +241,12 @@ export function buildChargeAlertEmail(opts: {
   return { subject, html };
 }
 
+function emailStatusFromResult(result: { ok: boolean; skipped?: boolean; error?: string }) {
+  if (!result.ok) return { status: "failed", emailedAt: null as Date | null, error: result.error || "send failed", id: null as string | null };
+  if (result.skipped) return { status: "skipped", emailedAt: null as Date | null, error: null as string | null, id: null as string | null };
+  return { status: "sent", emailedAt: new Date(), error: null as string | null, id: "id" in result ? (result as { id?: string }).id ?? null : null };
+}
+
 /** Never throws — payment success must not depend on email delivery. */
 export async function sendPaymentConfirmationEmails(opts: {
   contractId: string;
@@ -144,7 +256,10 @@ export async function sendPaymentConfirmationEmails(opts: {
   paidCentsAfter: number;
 }) {
   try {
-    const contract = await prisma.laybuyContract.findUnique({ where: { id: opts.contractId } });
+    const contract = await prisma.laybuyContract.findUnique({
+      where: { id: opts.contractId },
+      include: { application: true },
+    });
     if (!contract) {
       console.error("[email] payment confirmation skipped — contract missing", opts.contractId);
       return;
@@ -153,6 +268,31 @@ export async function sendPaymentConfirmationEmails(opts: {
     const kind = paymentEmailKind(opts.paidCentsBefore, isBuyNowContract(contract));
     const totalWeeks = weeksFor(contract.totalCents, contract.weeklyCents);
     const paidAt = new Date();
+    const application = contract.application;
+
+    if (kind === "initial" && application) {
+      await sendLaybuyApplicationEmails({
+        applicationId: application.id,
+        orderNumber: contract.orderNumber,
+        customerName: contract.customerName || application.fullName,
+        customerEmail: contract.customerEmail || application.email,
+        productName: contract.productName,
+        paidAmountCents: opts.paidAmountCents,
+        totalCents: contract.totalCents,
+        weeklyCents: contract.weeklyCents,
+        totalWeeks,
+        paidCents: opts.paidCentsAfter,
+        intentId: opts.intentId,
+        paidAt,
+        snapshotJson: application.snapshotJson,
+        contentHash: application.contentHash,
+        applicationNumber: application.applicationNumber,
+        customerAlreadySent: application.customerEmailStatus === "sent",
+        merchantAlreadySent: application.merchantEmailStatus === "sent",
+      });
+      return;
+    }
+
     const merchant = buildMerchantPaymentEmail({
       kind,
       orderNumber: contract.orderNumber,
@@ -201,6 +341,77 @@ export async function sendPaymentConfirmationEmails(opts: {
     }
   } catch (err) {
     console.error("[email] payment confirmation crashed", err);
+  }
+}
+
+async function sendLaybuyApplicationEmails(opts: {
+  applicationId: string;
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  productName: string;
+  paidAmountCents: number;
+  totalCents: number;
+  weeklyCents: number;
+  totalWeeks: number;
+  paidCents: number;
+  intentId: string;
+  paidAt: Date;
+  snapshotJson: string;
+  contentHash: string;
+  applicationNumber: string;
+  customerAlreadySent: boolean;
+  merchantAlreadySent: boolean;
+}) {
+  const payloads = await buildLaybuyAgreementEmailPayloads(opts);
+
+  if (!opts.merchantAlreadySent) {
+    const merchantResult = await sendEmail({
+      to: payloads.merchant.to,
+      subject: payloads.merchant.subject,
+      html: payloads.merchant.html,
+      attachments: payloads.merchant.attachments,
+    });
+    const tracked = emailStatusFromResult(merchantResult);
+    await prisma.laybuyApplication.update({
+      where: { id: opts.applicationId },
+      data: {
+        merchantEmailStatus: tracked.status,
+        merchantEmailError: tracked.error,
+        merchantEmailedAt: tracked.emailedAt,
+        merchantResendId: merchantResult.ok ? merchantResult.id ?? null : null,
+      },
+    });
+    if (!merchantResult.ok) {
+      console.error("[email] merchant laybuy agreement email failed", merchantResult.error);
+    }
+  }
+
+  if (!opts.customerEmail) {
+    console.warn("[email] customer laybuy agreement email skipped — no customer email", opts.orderNumber);
+    return;
+  }
+
+  if (!opts.customerAlreadySent) {
+    const customerResult = await sendEmail({
+      to: opts.customerEmail,
+      subject: payloads.customer.subject,
+      html: payloads.customer.html,
+      attachments: payloads.customer.attachments,
+    });
+    const tracked = emailStatusFromResult(customerResult);
+    await prisma.laybuyApplication.update({
+      where: { id: opts.applicationId },
+      data: {
+        customerEmailStatus: tracked.status,
+        customerEmailError: tracked.error,
+        customerEmailedAt: tracked.emailedAt,
+        customerResendId: customerResult.ok ? customerResult.id ?? null : null,
+      },
+    });
+    if (!customerResult.ok) {
+      console.error("[email] customer laybuy agreement email failed", customerResult.error);
+    }
   }
 }
 

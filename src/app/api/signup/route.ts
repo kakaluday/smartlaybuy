@@ -15,6 +15,7 @@ import {
 } from "@/lib/rate-limit";
 import { applySessionCookie } from "@/lib/session";
 import { signupSchema } from "@/lib/signup-schema";
+import { TERMS_VERSION } from "@/lib/terms";
 
 function agreementNumber() {
   const n = Date.now().toString().slice(-8);
@@ -122,6 +123,9 @@ export async function POST(req: Request) {
         emailedAt: emailResult.ok && !emailResult.skipped ? now : null,
         emailStatus: !emailResult.ok ? "failed" : emailResult.skipped ? "skipped" : "sent",
         emailError: emailResult.ok ? null : emailResult.error,
+        termsVersion: TERMS_VERSION,
+        ipAddress: clientIp(req),
+        userAgent: req.headers.get("user-agent")?.slice(0, 1000) || null,
       },
     });
 

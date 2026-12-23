@@ -28,7 +28,7 @@ assert.deepEqual([...WEEKLY_AMOUNT_CENTS], [2000, 4000, 5000, 6000, 8000, 10000]
 assert.equal(WEEKLY_AMOUNT_COPY, "$20, $40, $50, $60, $80, or $100");
 
 const baseItems = [{ slug: "watch", qty: 1 }];
-const checkoutBase = { name: "Jane Smith", email: "jane@example.com", items: baseItems };
+const checkoutBase = { name: "Jane Smith", email: "jane@example.com", items: baseItems, termsAccepted: true as const };
 
 for (const weeklyCents of WEEKLY_AMOUNT_CENTS) {
   const parsed = RecurringCheckoutBody.safeParse({ ...checkoutBase, weeklyCents });
@@ -48,6 +48,14 @@ for (const weeklyCents of [1500, 3000, 7000, 9000]) {
 
 const fifty = RecurringCheckoutBody.safeParse({ ...checkoutBase, weeklyCents: 5000 });
 assert.equal(fifty.success, true, "$50 must stay available");
+
+const missingTerms = RecurringCheckoutBody.safeParse({
+  name: "Jane Smith",
+  email: "jane@example.com",
+  items: baseItems,
+  weeklyCents: 2000,
+});
+assert.equal(missingTerms.success, false, "laybuy must reject a missing Terms checkbox");
 
 section("buy now input + figures");
 assert.equal(BuyNowCheckoutBody.safeParse(checkoutBase).success, true);

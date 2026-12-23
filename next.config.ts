@@ -25,6 +25,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["pdf-lib"],
   images: {
     localPatterns: [
       { pathname: "/products/**", search: "" },

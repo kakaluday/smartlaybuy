@@ -7,6 +7,9 @@ export const profileUpdateSchema = z.object({
   homePhone: z.string().optional().default(""),
   mobilePhone: z.string().min(7, "Mobile phone is required"),
   sameAsDelivery: z.boolean().optional().default(false),
+  dateOfBirth: z.string().optional(),
+  idType: z.string().optional(),
+  idNumber: z.string().optional(),
 });
 
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;
