@@ -103,7 +103,7 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
                       </li>
                       <li className="flex items-center gap-1.5">
                         <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--primary)]" aria-hidden />
-                        10 prompt payments, then delivery
+                        No credit check
                       </li>
                       <li className="flex items-center gap-1.5">
                         <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--primary)]" aria-hidden />

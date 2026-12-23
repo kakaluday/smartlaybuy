@@ -32,7 +32,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
       "what is",
     ],
     answer:
-      "Pick a product and create your Smart Laybuy Limited account. Laybuy is weekly payments from $20 with Airwallex — we deliver after 10 prompt weekly payments. You can also buy now at the full listed price. We ship NZ-wide.\n\nNo interest is added to the listed price. Delivery, cancellation, storage, and redelivery charges can apply under our Terms. We do not run a credit check to get started; our Terms allow a creditworthiness check where the law permits.",
+      "Pick a product and create your Smart Laybuy Limited account. Laybuy is weekly payments from $20 with Airwallex. You can also buy now at the full listed price. We ship NZ-wide.\n\nNo interest is added to the listed price. Delivery, cancellation, storage, and redelivery charges can apply under our Terms. We do not run a credit check to get started; our Terms allow a creditworthiness check where the law permits.",
   },
   {
     id: "credit-check",
@@ -46,7 +46,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     title: "Delivery",
     keywords: ["deliver", "delivery", "ship", "shipping", "tracking", "when do i get", "arrive", "postage"],
     answer:
-      "On laybuy we deliver after 10 prompt weekly payments. You can also buy now at the full listed price. NZ-wide shipping is available. You’ll get confirmation and tracking so you can follow the order. Delivery, redelivery, and storage charges can apply as set out in the Terms.",
+      "On laybuy, you do not receive the item first. You can also buy now at the full listed price. NZ-wide shipping is available. You’ll get confirmation and tracking so you can follow the order. Delivery, redelivery, and storage charges can apply as set out in the Terms.",
   },
   {
     id: "order",
@@ -60,7 +60,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     title: "Pay faster or slower",
     keywords: ["faster", "sooner", "asap", "increase", "decrease", "weekly", "change payment", "pay off"],
     answer:
-      "You can ask us to increase or decrease your weekly amount (the minimum is $20). On laybuy we deliver after 10 prompt weekly payments. You can also buy now at the full listed price.\n\nEmail info@smartlaybuy.com or call 09 889 8537. No interest is added to the listed price.",
+      "You can ask us to increase or decrease your weekly amount (the minimum is $20). You can also buy now at the full listed price.\n\nEmail info@smartlaybuy.com or call 09 889 8537. No interest is added to the listed price.",
   },
   {
     id: "payments",
@@ -109,7 +109,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     title: "Minimum weekly amount",
     keywords: ["minimum", "$20", "20", "from", "cheap", "afford"],
     answer:
-      "Weekly Smartlaybuy starts from $20. You can also buy now at the full listed price. On laybuy, we deliver after 10 prompt weekly payments.",
+      "Weekly Smartlaybuy starts from $20. You can also buy now at the full listed price.",
   },
   {
     id: "interest",

@@ -29,7 +29,7 @@ export default function AboutPage() {
           <p className="page-kicker">Laybuy</p>
           <h2 className="mt-3 text-xl font-semibold tracking-tight">No credit check</h2>
           <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-            This is genuine layby, not buy-now-pay-later. We deliver after 10 prompt weekly payments, from $20 a week.
+            This is genuine layby, not buy-now-pay-later. Pay from $20 a week.
           </p>
         </article>
         <article className="account-card">

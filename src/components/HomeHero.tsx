@@ -45,7 +45,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     id: "phones",
     label: "Phones",
     title: "Latest phones, from $20 a week.",
-    sub: "No credit check. We deliver after 10 prompt weekly payments, or buy now at the full price.",
+    sub: "No credit check. Pay from $20 a week, or buy now at the full price.",
     cta: "Shop phones",
     href: "/shop?category=phones",
     images: [
@@ -69,7 +69,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     id: "computers",
     label: "Tablets and laptops",
     title: "iPad and MacBook, paid weekly.",
-    sub: "From $20 a week. Delivered after 10 prompt payments, or buy now at the full listed price.",
+    sub: "From $20 a week, or buy now at the full listed price.",
     cta: "Shop laptops",
     href: "/shop?category=laptops",
     images: [
@@ -93,7 +93,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     id: "screen",
     label: "TVs and audio",
     title: "Screens and sound, on laybuy.",
-    sub: "From $20 a week, no credit check. Delivered after 10 prompt payments, or buy now at the full price.",
+    sub: "From $20 a week, no credit check. Or buy now at the full price.",
     cta: "Shop TVs",
     href: "/shop?category=tvs",
     images: [
@@ -197,7 +197,7 @@ export function HomeHero() {
                 </div>
                 <ul className="home-hero-points">
                   <li>No credit check</li>
-                  <li>10 weekly payments</li>
+                  <li>From $20/week</li>
                   <li>Kiwi-owned 11 years</li>
                   <li>$15 NZ shipping</li>
                 </ul>

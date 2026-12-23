@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: product.name,
     description: clipMeta(
-      `${detail} Laybuy from $20/week, delivered after 10 prompt weekly payments, or buy now at the full listed price.`,
+      `${detail} Laybuy from $20/week, or buy now at the full listed price.`,
     ),
     alternates: { canonical: `/product/${canonical}` },
     openGraph: {
@@ -67,7 +67,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               {money(weekly.weeklyCents)}
               <span className="ml-1 text-base font-medium tracking-normal text-[var(--muted)]">/ week</span>
             </strong>
-            <em>Delivered after 10 prompt weekly payments.</em>
+            <em>No credit check. Genuine layby.</em>
           </div>
           <div className="price-option">
             <span>Buy now</span>

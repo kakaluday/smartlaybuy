@@ -41,7 +41,7 @@ export default async function HomePage() {
             <p className="home-eyebrow">Laybuy or buy now</p>
             <h2>From $20 a week, or the full price today.</h2>
             <p>
-              Genuine layby, not buy-now-pay-later. We deliver after 10 prompt weekly payments. Or buy now at the listed
+              Genuine layby, not buy-now-pay-later. Pay from $20 a week, or buy now at the listed
               price.
             </p>
             <div className="home-price-pair">
@@ -66,8 +66,8 @@ export default async function HomePage() {
               />
               <TrustItem
                 icon="weeks"
-                title="10 weekly payments"
-                copy="We deliver after 10 prompt weekly payments."
+                title="From $20/week"
+                copy="Choose $20, $50, $80 or $100 a week at checkout."
               />
               <TrustItem
                 icon="kiwi"
@@ -101,8 +101,8 @@ export default async function HomePage() {
             </li>
             <li>
               <span>03</span>
-              <h3>We deliver after 10 prompt payments</h3>
-              <p>The item is sent after those payments, not before. Shipping is $15 anywhere in New Zealand.</p>
+              <h3>We deliver the item</h3>
+              <p>You do not receive the item first. Shipping is $15 anywhere in New Zealand.</p>
             </li>
           </ol>
           <p className="home-fine">
@@ -223,7 +223,7 @@ export default async function HomePage() {
             />
             <Faq
               q="When is the item delivered?"
-              a="On laybuy, we deliver after 10 prompt weekly payments. You do not receive the item before those payments. NZ-wide shipping is available. You can also buy now at the full listed price."
+              a="On laybuy, you do not receive the item first. NZ-wide shipping is available. You can also buy now at the full listed price."
             />
             <Faq
               q="Can I buy it outright?"

@@ -4,7 +4,7 @@ import { SignupForm } from "@/components/SignupForm";
 export const metadata = {
   title: "Sign up",
   description:
-    "Create your Smart Laybuy account. Laybuy delivers after 10 prompt weekly payments, or buy now at the full listed price. Your agreement is emailed to you.",
+    "Create your Smart Laybuy account. Laybuy from $20/week, or buy now at the full listed price. Your agreement is emailed to you.",
 };
 
 export default function SignupPage() {
@@ -14,7 +14,7 @@ export default function SignupPage() {
         <p className="page-kicker">Smartlaybuy</p>
         <h1>Create your account.</h1>
         <p>
-          Laybuy delivers your item after 10 prompt weekly payments. You can also buy now at the full listed price.
+          Laybuy from $20 a week. You can also buy now at the full listed price.
           Shipping is $15 anywhere in New Zealand. We&apos;ll capture the same customer details as our layby contract
           and email you a signed electronic copy of the Smartlaybuy Agreement (including your Fair Trading Act
           cancellation notice).
