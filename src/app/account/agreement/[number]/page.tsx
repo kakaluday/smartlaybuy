@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { scopeEmbeddedLegalHtml } from "@/lib/legal-html";
+import { getSessionUserId } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
@@ -18,10 +19,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function AgreementPage({ params }: { params: Params }) {
   const { number } = await params;
+  const userId = await getSessionUserId();
+  if (!userId) redirect("/login");
+
   const agreement = await prisma.customerAgreement.findUnique({
     where: { agreementNumber: number },
   });
-  if (!agreement) notFound();
+  if (!agreement || agreement.userId !== userId) notFound();
 
   return (
     <div className="page-wrap">

@@ -46,16 +46,19 @@ export async function POST(req: Request) {
   const secret = process.env.AIRWALLEX_WEBHOOK_SECRET?.trim();
   const rawBody = await req.text();
 
-  if (secret) {
-    const ok = verifyAirwallexSignature({
-      rawBody,
-      timestamp: req.headers.get("x-timestamp"),
-      signature: req.headers.get("x-signature"),
-      secret,
-    });
-    if (!ok) {
-      return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
-    }
+  if (!secret) {
+    console.error("[airwallex webhook] AIRWALLEX_WEBHOOK_SECRET is not set");
+    return NextResponse.json({ error: "Webhook is not configured" }, { status: 500 });
+  }
+
+  const ok = verifyAirwallexSignature({
+    rawBody,
+    timestamp: req.headers.get("x-timestamp"),
+    signature: req.headers.get("x-signature"),
+    secret,
+  });
+  if (!ok) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
   let event: WebhookEnvelope;
@@ -98,10 +101,7 @@ export async function POST(req: Request) {
     }
   } catch (err) {
     console.error("[airwallex webhook]", name, err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Webhook handler failed" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Webhook handler failed" }, { status: 500 });
   }
 
   return NextResponse.json({ received: true });
