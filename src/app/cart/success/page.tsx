@@ -68,7 +68,6 @@ export default async function CheckoutSuccessPage({ searchParams }: { searchPara
               Next charge: {contract.nextChargeAt.toLocaleDateString("en-NZ", { dateStyle: "medium" })}
             </p>
           ) : null}
-          <p className="mt-2 text-[var(--muted)]">{contract.customerEmail}</p>
         </div>
       ) : null}
 

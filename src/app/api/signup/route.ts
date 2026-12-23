@@ -4,6 +4,7 @@ import { buildContractHtml } from "@/lib/contract-template";
 import { prisma } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { normalizeDob } from "@/lib/dob";
+import { applySessionCookie } from "@/lib/session";
 import { signupSchema } from "@/lib/signup-schema";
 
 function agreementNumber() {
@@ -109,7 +110,7 @@ export async function POST(req: Request) {
       },
     });
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       ok: true,
       agreementNumber: agreement.agreementNumber,
       agreementId: agreement.id,
@@ -121,6 +122,8 @@ export async function POST(req: Request) {
             ? "Account created. Agreement saved — email is not configured yet (add RESEND_API_KEY). You can view/download it now."
             : "Account created, but the agreement email failed to send. You can still view it online.",
     });
+    applySessionCookie(response, user.id);
+    return response;
   } catch (err) {
     console.error("[signup]", err);
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
