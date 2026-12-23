@@ -6,7 +6,8 @@ import { dirname, join } from "path";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 config({ path: join(root, ".env") });
 
-const WEBHOOK_URL = "https://smartlaybuy.com/api/airwallex/webhook";
+const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://www.smartlaybuy.com").replace(/\/+$/, "");
+const WEBHOOK_URL = `${APP_URL}/api/airwallex/webhook`;
 const EVENTS = [
   "payment_intent.succeeded",
   "payment_consent.verified",

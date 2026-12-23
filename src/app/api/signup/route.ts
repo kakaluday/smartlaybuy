@@ -1,9 +1,18 @@
 import { hash } from "bcryptjs";
 import { NextResponse } from "next/server";
+import { appPath } from "@/lib/app-url";
 import { buildContractHtml } from "@/lib/contract-template";
 import { prisma } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { normalizeDob } from "@/lib/dob";
+import {
+  AUTH_EMAIL_LIMIT,
+  AUTH_IP_LIMIT,
+  AUTH_WINDOW_MS,
+  clientIp,
+  rateLimitResponse,
+  takeRateLimit,
+} from "@/lib/rate-limit";
 import { applySessionCookie } from "@/lib/session";
 import { signupSchema } from "@/lib/signup-schema";
 
@@ -14,6 +23,9 @@ function agreementNumber() {
 
 export async function POST(req: Request) {
   try {
+    const ipLimit = takeRateLimit(`signup:ip:${clientIp(req)}`, AUTH_IP_LIMIT, AUTH_WINDOW_MS);
+    if (!ipLimit.ok) return rateLimitResponse(ipLimit.retryAfterSec);
+
     const body = await req.json();
     const parsed = signupSchema.safeParse({
       ...body,
@@ -31,6 +43,9 @@ export async function POST(req: Request) {
     }
 
     const data = parsed.data;
+    const emailLimit = takeRateLimit(`signup:email:${data.email.toLowerCase()}`, AUTH_EMAIL_LIMIT, AUTH_WINDOW_MS);
+    if (!emailLimit.ok) return rateLimitResponse(emailLimit.retryAfterSec);
+
     const dateOfBirth = normalizeDob(data.dateOfBirth);
     if (!dateOfBirth) {
       return NextResponse.json({ error: "Enter a valid date of birth (dd/mm/yyyy)" }, { status: 400 });
@@ -84,7 +99,7 @@ export async function POST(req: Request) {
         <p>Kia ora ${user.name},</p>
         <p>Welcome to Smart Laybuy. Your Smartlaybuy customer agreement is attached below (and available in your account).</p>
         <p>Please keep this for your records. It includes your right-to-cancel notice under the Fair Trading Act and our Terms of Trade.</p>
-        <p><a href="${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3001"}/account/agreement/${number}">View your agreement online</a></p>
+        <p><a href="${appPath(`/account/agreement/${number}`)}">View your agreement online</a></p>
         <hr/>
         ${contractHtml}
       `,

@@ -35,10 +35,13 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "static.wixstatic.com",
+        pathname: "/media/**",
+        search: "",
       },
       {
         protocol: "https",
         hostname: "img.chrisco.co.nz",
+        pathname: "/chrisco-nz/**",
       },
     ],
   },

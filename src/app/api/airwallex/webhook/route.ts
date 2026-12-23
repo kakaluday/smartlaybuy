@@ -73,7 +73,12 @@ export async function POST(req: Request) {
 
   try {
     if (name === "payment_intent.succeeded" && object) {
-      await applySucceededPaymentIntent(object);
+      try {
+        await applySucceededPaymentIntent(object);
+      } catch (err) {
+        console.error("[airwallex webhook] payment_intent.succeeded handler", err);
+        return NextResponse.json({ error: "Webhook handler failed" }, { status: 500 });
+      }
     }
 
     if (
