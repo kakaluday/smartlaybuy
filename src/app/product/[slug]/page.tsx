@@ -80,7 +80,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
         <div className="glass-panel mt-8 rounded-[var(--radius)] p-5">
           <p className="text-sm text-[var(--muted)]">
-            Laybuy weekly amounts are $20, $50, $80 or $100, chosen at checkout. Buying now is the full listed price.
+            Laybuy weekly amounts are $20, $40, $50, $60, $80, or $100, chosen at checkout. Buying now is the full listed price.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <AddNowButton

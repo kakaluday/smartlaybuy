@@ -98,7 +98,7 @@ No credit check · Ships when paid.
 ### Reply C — price / laybuy questions
 
 ```
-Laybuy from $20, $50, $80 or $100 per week depending on the item — no credit check.
+Laybuy from $20, $40, $50, $60, $80, or $100 per week depending on the item — no credit check.
 
 See this item and 1300+ gadgets at:
 https://smartlaybuy.com/shop

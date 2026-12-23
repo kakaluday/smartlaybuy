@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { syncPaymentIntentById } from "@/lib/billing";
+import { isBuyNowContract } from "@/lib/buy-now";
 import { prisma } from "@/lib/db";
 import { money } from "@/lib/money";
 
@@ -38,18 +39,29 @@ export default async function CheckoutSuccessPage({ searchParams }: { searchPara
     ? await prisma.laybuyContract.findUnique({ where: { orderNumber: order } })
     : null;
 
-  const active = contract?.status === "active" || contract?.status === "paid_off";
+  const paid = contract?.status === "active" || contract?.status === "paid_off";
+  const buyNow = contract ? isBuyNowContract(contract) : false;
 
   return (
     <div className="page-wrap max-w-xl">
       <p className="page-kicker">Payment</p>
       <h1>
-        {active ? "You’re on Smart Laybuy" : "Thanks — you’re set up"}
+        {buyNow
+          ? paid
+            ? "Order confirmed"
+            : "Thanks — payment processing"
+          : paid
+            ? "You’re on Smart Laybuy"
+            : "Thanks — you’re set up"}
       </h1>
       <p className="mt-3 text-sm text-[var(--muted)]">
-        {active
-          ? "Your first weekly payment is confirmed. We’ll automatically charge the same amount each week until the plan is paid."
-          : "If your Airwallex payment succeeded, your first weekly instalment is processing and your card is authorised for recurring weekly charges until the plan is paid."}
+        {buyNow
+          ? paid
+            ? "Your full one-time payment is confirmed. This Buy Now order is paid in full."
+            : "If your Airwallex payment succeeded, your full Buy Now payment is processing. This is a one-time purchase, not a weekly laybuy."
+          : paid
+            ? "Your first weekly payment is confirmed. We’ll automatically charge the same amount each week until the plan is paid."
+            : "If your Airwallex payment succeeded, your first weekly instalment is processing and your card is authorised for recurring weekly charges until the plan is paid."}
       </p>
 
       {contract ? (
@@ -60,10 +72,14 @@ export default async function CheckoutSuccessPage({ searchParams }: { searchPara
           </p>
           <p className="mt-2">{contract.productName}</p>
           <p className="mt-2">
-            {money(contract.weeklyCents)}/wk · Paid {money(contract.paidCents)} of {money(contract.totalCents)}
+            {buyNow
+              ? `Buy now · Paid ${money(contract.paidCents)} of ${money(contract.totalCents)}`
+              : `${money(contract.weeklyCents)}/wk · Paid ${money(contract.paidCents)} of ${money(contract.totalCents)}`}
           </p>
-          <p className="mt-2 capitalize text-[var(--muted)]">Status: {contract.status.replaceAll("_", " ")}</p>
-          {contract.nextChargeAt ? (
+          <p className="mt-2 capitalize text-[var(--muted)]">
+            Status: {buyNow && contract.status === "paid_off" ? "paid in full" : contract.status.replaceAll("_", " ")}
+          </p>
+          {!buyNow && contract.nextChargeAt ? (
             <p className="mt-1 text-[var(--muted)]">
               Next charge: {contract.nextChargeAt.toLocaleDateString("en-NZ", { dateStyle: "medium" })}
             </p>

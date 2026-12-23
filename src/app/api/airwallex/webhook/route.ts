@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { applySucceededPaymentIntent } from "@/lib/billing";
+import { isBuyNowContract } from "@/lib/buy-now";
 import { prisma } from "@/lib/db";
 
 export const runtime = "nodejs";
@@ -92,16 +93,23 @@ export async function POST(req: Request) {
       const methodId = typeof pm === "string" ? pm : pm?.id || null;
 
       if (customerId) {
-        await prisma.laybuyContract.updateMany({
+        const matches = await prisma.laybuyContract.findMany({
           where: {
             airwallexCustomerId: customerId,
             OR: [{ airwallexPaymentConsentId: null }, { airwallexPaymentConsentId: consentId }],
           },
-          data: {
-            airwallexPaymentConsentId: consentId,
-            ...(methodId ? { airwallexPaymentMethodId: methodId } : {}),
-          },
+          select: { id: true, weeklyCents: true, totalCents: true },
         });
+        const laybuyIds = matches.filter((row) => !isBuyNowContract(row)).map((row) => row.id);
+        if (laybuyIds.length > 0) {
+          await prisma.laybuyContract.updateMany({
+            where: { id: { in: laybuyIds } },
+            data: {
+              airwallexPaymentConsentId: consentId,
+              ...(methodId ? { airwallexPaymentMethodId: methodId } : {}),
+            },
+          });
+        }
       }
     }
   } catch (err) {
