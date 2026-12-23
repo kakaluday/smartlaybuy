@@ -63,7 +63,9 @@ export function SignupForm({ nextPath }: { nextPath?: string }) {
       password: String(form.get("password") || ""),
       dateOfBirth,
       address: String(form.get("address") || ""),
-      deliveryAddress: String(form.get("deliveryAddress") || ""),
+      deliveryAddress: sameAsDelivery
+        ? String(form.get("address") || "")
+        : String(form.get("deliveryAddress") || ""),
       homePhone: String(form.get("homePhone") || ""),
       mobilePhone: String(form.get("mobilePhone") || ""),
       idType: String(form.get("idType") || ""),

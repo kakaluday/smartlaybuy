@@ -4,9 +4,15 @@
  * The legal wording is left as stored.
  */
 export function scopeEmbeddedLegalHtml(html: string) {
-  const styleMatch = html.match(/<style[\s\S]*?<\/style>/i);
+  const source = html ?? "";
+  const styleMatch = source.match(/<style[\s\S]*?<\/style>/i);
   const style = styleMatch ? styleMatch[0].replace(/body\s*\{/g, ".legal-doc {") : "";
-  const bodyMatch = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
-  const body = bodyMatch ? bodyMatch[1] : html.replace(styleMatch?.[0] ?? "\u0000", "");
-  return `${style}${body}`;
+  const bodyMatch = source.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+  if (bodyMatch) return `${style}${bodyMatch[1]}`;
+
+  // Truncated snapshots can stop mid-<style>. Drop the unclosed tag so the page is not blank.
+  const withoutBrokenStyle = source
+    .replace(/<style[\s\S]*$/i, "")
+    .replace(styleMatch?.[0] ?? "\u0000", "");
+  return `${style}${withoutBrokenStyle}`;
 }
