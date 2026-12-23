@@ -22,3 +22,8 @@ export function nzDateTime(date: Date) {
     timeZoneName: "short",
   });
 }
+
+/** Agreement-page timestamps, e.g. 24/12/2026, 2:31:52 am in Pacific/Auckland. */
+export function nzSentAt(date: Date) {
+  return date.toLocaleString("en-NZ", { timeZone: NZ_TZ });
+}

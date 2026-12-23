@@ -14,7 +14,7 @@ import {
   takeRateLimit,
 } from "@/lib/rate-limit";
 import { applySessionCookie } from "@/lib/session";
-import { signupSchema } from "@/lib/signup-schema";
+import { resolvedSignupDeliveryAddress, signupSchema } from "@/lib/signup-schema";
 import { TERMS_VERSION } from "@/lib/terms";
 
 function agreementNumber() {
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
     if (!dateOfBirth) {
       return NextResponse.json({ error: "Enter a valid date of birth (dd/mm/yyyy)" }, { status: 400 });
     }
-    const deliveryAddress = data.sameAsDelivery ? data.address : data.deliveryAddress;
+    const deliveryAddress = resolvedSignupDeliveryAddress(data);
 
     const existing = await prisma.user.findUnique({ where: { email: data.email.toLowerCase() } });
     if (existing) {
