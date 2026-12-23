@@ -61,6 +61,7 @@ export function buildTermsHtml(): string {
   <p><strong>1. DEFINITIONS</strong><br/>
   In these Terms: “Agreement” means any agreement for the provision of goods by the Supplier to the Customer; “CGA” means the Consumer Guarantees Act 1993 as amended; “Consumer” is a person who acquires the goods, other than a person who acquires the goods for the purpose of resupplying them in trade or using them in the course of a process of production or manufacture; “Customer” means the person named on the first page of this Agreement; “Delivery Address” means the delivery address specified on the front page of the Agreement; “FTA” means the Fair Trading Act 1986, as amended; “Goods” means the goods supplied, or to be supplied, by the Supplier to the Customer; “GST” means tax imposed on the supply of goods and services under the Goods and Services Tax Act 1985, as amended; “layby sale agreement” is defined in the FTA; “PPSA” means the Personal Property Securities Act 1999, as amended; “Privacy Act” means the Privacy Act 2020, as amended; “Supplier” means ${esc(supplier().legalName)}; “Terms” means these Terms and Conditions of Sale; and “Unsolicited Direct Sale” means a sale for the supply of goods between a supplier and a consumer made as a result of negotiations at a place other than the Supplier’s place of business (including at a consumer’s home or workplace or by telephone) where the price paid or payable is more than $100 or cannot be ascertained at the time of supply.</p>
   <p class="muted">Terms version ${esc(TERMS_VERSION)}.</p>
+  <p class="muted">${esc(supplier().tradingAs)} (${esc(supplier().legalName)}) · ${esc(supplier().streetAddress)} · GST: ${esc(supplier().gst)}</p>
 
   <p><strong>2. TERMS</strong><br/>
   2.1 The Terms apply exclusively to each Agreement and cannot be varied or replaced by any other terms except in writing signed by the Supplier.<br/>
@@ -196,7 +197,7 @@ export function buildContractHtml(party: ContractParty): string {
       <td colspan="3">
         <strong>${esc(supplier().tradingAs)}</strong> (${esc(supplier().legalName)})<br/>
         ${esc(supplier().streetAddress)}<br/>
-        Phone: ${esc(supplier().phone)} · Email: ${esc(supplier().email)} · Web: ${esc(supplier().web)}
+        Phone: ${esc(supplier().phone)} · Email: ${esc(supplier().email)} · Web: ${esc(supplier().web)} · GST: ${esc(supplier().gst)}
       </td>
     </tr>
   </table>

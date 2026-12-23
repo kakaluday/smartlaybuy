@@ -31,7 +31,6 @@ export default function LegalAgreementPage() {
       </h1>
       <p className="mt-3 text-sm text-[var(--muted)]">
         Preview of the agreement emailed at signup, including the full Terms and Conditions of Sale (sections 1–16).
-        Have a NZ lawyer review before production use.
       </p>
       <p className="mt-2 text-sm">
         <Link href="/legal/terms" className="font-bold text-[var(--accent)] hover:underline">

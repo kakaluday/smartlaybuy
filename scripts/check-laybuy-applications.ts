@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isAdminEmail } from "../src/lib/admin-auth";
@@ -17,6 +17,7 @@ import {
   RecurringCheckoutBody,
   recurringCheckoutValidationError,
 } from "../src/lib/checkout-recurring-input";
+import { buildContractHtml, buildTermsHtml } from "../src/lib/contract-template";
 import { maskIdNumber } from "../src/lib/id-mask";
 import {
   buildApplicationSnapshot,
@@ -58,6 +59,33 @@ if (!missingTerms.success) {
 }
 assert.equal(RecurringCheckoutBody.safeParse({ weeklyCents: 2000, items, termsAccepted: false }).success, false);
 assert.equal(RecurringCheckoutBody.safeParse({ weeklyCents: 2000, items, termsAccepted: true }).success, true);
+
+section("signup agreement and terms HTML show GST and street address, not NZBN");
+const signupHtml = buildContractHtml({
+  agreementNumber: "SAMPLE",
+  signedAt: new Date("2026-12-24T01:00:00.000Z"),
+  customerName: "Jane Smith",
+  customerEmail: "jane@example.com",
+  dateOfBirth: "01/01/1990",
+  address: "1 Queen Street Auckland",
+  deliveryAddress: "1 Queen Street Auckland",
+  homePhone: "",
+  mobilePhone: "0210000000",
+  idType: "Passport",
+  idNumber: "AB123456",
+});
+const termsHtml = buildTermsHtml();
+assert.match(signupHtml, /110-642-156/);
+assert.match(signupHtml, /1 Hobson Street, Auckland CBD, 1010/);
+assert.doesNotMatch(signupHtml, /9429042413165/);
+assert.match(termsHtml, /110-642-156/);
+assert.match(termsHtml, /1 Hobson Street, Auckland CBD, 1010/);
+assert.doesNotMatch(termsHtml, /9429042413165/);
+const agreementPageSource = readFileSync(
+  join(process.cwd(), "src/app/legal/smartlaybuy-agreement/page.tsx"),
+  "utf8",
+);
+assert.doesNotMatch(agreementPageSource, /Have a NZ lawyer review/);
 
 section("immutable snapshot hash determinism");
 const acceptedAt = new Date("2026-12-24T01:00:00.000Z");
