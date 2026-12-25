@@ -22,7 +22,15 @@ export default function AboutPage() {
           <p className="page-kicker">11 years</p>
           <h2 className="mt-3 text-xl font-semibold tracking-tight">Kiwi-owned</h2>
           <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-            A New Zealand company with a local team. Call 09 889 8537 or email info@smartlaybuy.com.
+            A New Zealand company with a local team. Call 09 889 8537. For new orders and onboarding, email{" "}
+            <a href="mailto:sales@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
+              sales@smartlaybuy.com
+            </a>
+            . For post-sales enquiries, email{" "}
+            <a href="mailto:contact@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
+              contact@smartlaybuy.com
+            </a>
+            .
           </p>
         </article>
         <article className="account-card">

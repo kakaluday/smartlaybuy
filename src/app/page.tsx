@@ -257,8 +257,8 @@ export default async function HomePage() {
             <a href="tel:098898537" className="home-btn home-btn-ghost">
               09 889 8537
             </a>
-            <a href="mailto:info@smartlaybuy.com" className="home-btn home-btn-ghost">
-              info@smartlaybuy.com
+            <a href="mailto:sales@smartlaybuy.com" className="home-btn home-btn-ghost">
+              sales@smartlaybuy.com
             </a>
           </div>
         </div>

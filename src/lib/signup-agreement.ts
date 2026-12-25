@@ -62,7 +62,7 @@ export function buildSignupWelcomeEmail(opts: {
       <p style="margin-top:28px;color:#5c6573;font-size:13px;line-height:1.45;">
         ${escapeHtml(supplier.tradingAs)} (${escapeHtml(supplier.legalName)})<br/>
         ${escapeHtml(supplier.streetAddress)}<br/>
-        Phone: ${escapeHtml(supplier.phone)} · Email: ${escapeHtml(supplier.email)} · Web: ${escapeHtml(supplier.web)}<br/>
+        Phone: ${escapeHtml(supplier.phone)} · New orders: ${escapeHtml(supplier.salesEmail)} · Post-sales: ${escapeHtml(supplier.email)} · Web: ${escapeHtml(supplier.web)}<br/>
         <span style="white-space:nowrap;">GST: ${escapeHtml(supplier.gst)}</span>
       </p>
     </div>

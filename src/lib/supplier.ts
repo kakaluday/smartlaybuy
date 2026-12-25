@@ -4,6 +4,7 @@ export type SupplierDetails = {
   streetAddress: string;
   phone: string;
   email: string;
+  salesEmail: string;
   web: string;
   gst: string;
 };
@@ -19,7 +20,8 @@ export function getSupplierDetails(): SupplierDetails {
     legalName: "Smart Layby Limited",
     streetAddress: street,
     phone: "09 889 8537",
-    email: "info@smartlaybuy.com",
+    email: "contact@smartlaybuy.com",
+    salesEmail: "sales@smartlaybuy.com",
     web: "www.smartlaybuy.com",
     gst: SUPPLIER_GST,
   };
