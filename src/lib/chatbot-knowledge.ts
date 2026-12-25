@@ -60,7 +60,7 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     title: "Pay faster or slower",
     keywords: ["faster", "sooner", "asap", "increase", "decrease", "weekly", "change payment", "pay off"],
     answer:
-      "You can ask us to increase or decrease your weekly amount (the minimum is $20). You can also buy now at the full listed price.\n\nEmail info@smartlaybuy.com or call 09 889 8537. No interest is added to the listed price.",
+      "You can ask us to increase or decrease your weekly amount (the minimum is $20). You can also buy now at the full listed price.\n\nEmail post-sales at contact@smartlaybuy.com or call 09 889 8537. No interest is added to the listed price.",
   },
   {
     id: "payments",
@@ -81,28 +81,28 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     title: "Update contract details",
     keywords: ["update", "change", "address", "details", "contract", "agreement", "phone number", "email"],
     answer:
-      "Email info@smartlaybuy.com with your name, agreement number (if you have it), and the details to update. Our team at Smart Laybuy Limited will assist you.",
+      "Email post-sales at contact@smartlaybuy.com with your name, agreement number (if you have it), and the details to update. Our team at Smart Laybuy Limited will assist you.",
   },
   {
     id: "broken",
     title: "Product issues",
     keywords: ["break", "broken", "faulty", "warranty", "damage", "defect", "guarantee"],
     answer:
-      "Contact us ASAP at info@smartlaybuy.com. Your rights under the Consumer Guarantees Act still apply, and manufacturer warranties are passed on where available. See also our Terms and Conditions of Sale.",
+      "Contact post-sales ASAP at contact@smartlaybuy.com. Your rights under the Consumer Guarantees Act still apply, and manufacturer warranties are passed on where available. See also our Terms and Conditions of Sale.",
   },
   {
     id: "complaint",
     title: "Complaints",
     keywords: ["complaint", "complain", "unhappy", "dispute", "issue"],
     answer:
-      "Email info@smartlaybuy.com or call 09 889 8537. Include your name, contact details, agreement or order reference, and a clear description of the issue. We’ll respond as soon as we can.",
+      "Email post-sales at contact@smartlaybuy.com or call 09 889 8537. Include your name, contact details, agreement or order reference, and a clear description of the issue. We’ll respond as soon as we can.",
   },
   {
     id: "contact",
     title: "Contact",
     keywords: ["contact", "phone", "email", "call", "help", "support", "speak", "human", "team"],
     answer:
-      "Happy to connect you with the team:\n• Email: info@smartlaybuy.com\n• Phone: 09 889 8537\n• Contact form: /contact\n• Full FAQ: /help",
+      "Happy to connect you with the team:\n• New orders & onboarding: sales@smartlaybuy.com\n• Post-sales enquiries: contact@smartlaybuy.com\n• Phone: 09 889 8537\n• Contact form: /contact\n• Full FAQ: /help",
   },
   {
     id: "minimum",
@@ -123,9 +123,9 @@ export const KNOWLEDGE: KnowledgeEntry[] = [
     title: "Cancellation",
     keywords: ["cancel", "cancellation", "refund", "stop"],
     answer:
-      "You can cancel at any time before delivery of the product. A cancellation fee may apply under our Terms where allowed. Email info@smartlaybuy.com and we’ll guide you through it.",
+      "You can cancel at any time before delivery of the product. A cancellation fee may apply under our Terms where allowed. Email post-sales at contact@smartlaybuy.com and we’ll guide you through it.",
   },
 ];
 
 export const FALLBACK_ANSWER =
-  "I’m not 100% sure on that one. Try our FAQ at /help, or contact Smart Laybuy Limited:\n• info@smartlaybuy.com\n• 09 889 8537\n• /contact";
+  "I’m not 100% sure on that one. Try our FAQ at /help, or contact Smart Laybuy Limited:\n• New orders & onboarding: sales@smartlaybuy.com\n• Post-sales enquiries: contact@smartlaybuy.com\n• 09 889 8537\n• /contact";

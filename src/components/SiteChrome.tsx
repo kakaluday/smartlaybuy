@@ -197,8 +197,13 @@ export function SiteFooter() {
           <p className="font-semibold">Smart Laybuy Limited</p>
           <ul className="mt-3 space-y-2 text-white/72">
             <li>
-              <a href="mailto:info@smartlaybuy.com" className={footerLink}>
-                info@smartlaybuy.com
+              <a href="mailto:sales@smartlaybuy.com" className={footerLink}>
+                New orders: sales@smartlaybuy.com
+              </a>
+            </li>
+            <li>
+              <a href="mailto:contact@smartlaybuy.com" className={footerLink}>
+                Post-sales: contact@smartlaybuy.com
               </a>
             </li>
             <li>

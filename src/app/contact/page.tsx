@@ -4,7 +4,8 @@ import { ContactForm } from "@/components/ContactForm";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: "Contact Smart Laybuy Limited — email info@smartlaybuy.com or call 09 889 8537.",
+  description:
+    "Contact Smart Laybuy Limited — new orders and onboarding at sales@smartlaybuy.com, post-sales enquiries at contact@smartlaybuy.com, or call 09 889 8537.",
 };
 
 export default function ContactPage() {
@@ -13,9 +14,14 @@ export default function ContactPage() {
       <p className="page-kicker">Smart Laybuy Limited</p>
       <h1>Contact Us</h1>
       <p className="page-lead">
-        Send us a message and we&apos;ll get back to you as soon as we can. Submitting opens an email to{" "}
-        <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
-          info@smartlaybuy.com
+        Send us a message and we&apos;ll get back to you as soon as we can. Choose the enquiry type on the form:
+        new orders and onboarding go to{" "}
+        <a href="mailto:sales@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
+          sales@smartlaybuy.com
+        </a>
+        , and post-sales enquiries go to{" "}
+        <a href="mailto:contact@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
+          contact@smartlaybuy.com
         </a>
         .
       </p>
@@ -28,11 +34,21 @@ export default function ContactPage() {
         <aside className="space-y-4">
           <div className="rounded-[var(--radius)] bg-[var(--surface)] p-5">
             <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Email</p>
+            <p className="mt-3 text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+              New orders &amp; onboarding
+            </p>
             <a
-              href="mailto:info@smartlaybuy.com"
+              href="mailto:sales@smartlaybuy.com"
               className="mt-1 block text-lg font-semibold text-[var(--accent)] hover:underline"
             >
-              info@smartlaybuy.com
+              sales@smartlaybuy.com
+            </a>
+            <p className="mt-4 text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Post-sales enquiries</p>
+            <a
+              href="mailto:contact@smartlaybuy.com"
+              className="mt-1 block text-lg font-semibold text-[var(--accent)] hover:underline"
+            >
+              contact@smartlaybuy.com
             </a>
           </div>
           <div className="rounded-[var(--radius)] bg-[var(--surface)] p-5">

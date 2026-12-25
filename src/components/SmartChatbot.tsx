@@ -70,7 +70,7 @@ export function SmartChatbot() {
         {
           id: uid(),
           role: "bot",
-          text: data.reply ?? "Sorry — something went wrong. Try again, or email info@smartlaybuy.com.",
+          text: data.reply ?? "Sorry — something went wrong. Try again, or email sales@smartlaybuy.com (new orders) or contact@smartlaybuy.com (post-sales).",
           products: data.products,
           suggestions: data.suggestions,
         },
@@ -81,7 +81,7 @@ export function SmartChatbot() {
         {
           id: uid(),
           role: "bot",
-          text: "I couldn’t reach the server. Check your connection, or contact us at info@smartlaybuy.com / 09 889 8537.",
+          text: "I couldn’t reach the server. Check your connection, or contact us at sales@smartlaybuy.com (new orders), contact@smartlaybuy.com (post-sales), or 09 889 8537.",
         },
       ]);
     } finally {

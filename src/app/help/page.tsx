@@ -71,9 +71,9 @@ const FAQS: { q: string; a: ReactNode }[] = [
       <>
         <p>
           If you want to increase or decrease your weekly payments, contact{" "}
-          <strong className="text-[var(--ink)]">Smart Laybuy Limited</strong> at{" "}
-          <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
-            info@smartlaybuy.com
+          <strong className="text-[var(--ink)]">Smart Laybuy Limited</strong> post-sales at{" "}
+          <a href="mailto:contact@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
+            contact@smartlaybuy.com
           </a>{" "}
           or call{" "}
           <a href="tel:098898537" className="font-semibold text-[var(--accent)] hover:underline">
@@ -119,9 +119,9 @@ const FAQS: { q: string; a: ReactNode }[] = [
     q: "How do I update my contract details?",
     a: (
       <p>
-        Email{" "}
-        <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
-          info@smartlaybuy.com
+        Email post-sales{" "}
+        <a href="mailto:contact@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
+          contact@smartlaybuy.com
         </a>{" "}
         with your name, agreement number (if you have it), and the details to update. Our team at{" "}
         <strong className="text-[var(--ink)]">Smart Laybuy Limited</strong> will assist you.
@@ -132,9 +132,9 @@ const FAQS: { q: string; a: ReactNode }[] = [
     q: "What happens if my product breaks?",
     a: (
       <p>
-        Contact us as soon as possible at{" "}
-        <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
-          info@smartlaybuy.com
+        Contact post-sales as soon as possible at{" "}
+        <a href="mailto:contact@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
+          contact@smartlaybuy.com
         </a>
         . Your rights under the Consumer Guarantees Act still apply, and manufacturer warranties are passed on where
         available. See also our{" "}
@@ -149,9 +149,9 @@ const FAQS: { q: string; a: ReactNode }[] = [
     q: "How do I make a complaint?",
     a: (
       <p>
-        You can make a complaint anytime by emailing{" "}
-        <a href="mailto:info@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
-          info@smartlaybuy.com
+        You can make a complaint anytime by emailing post-sales{" "}
+        <a href="mailto:contact@smartlaybuy.com" className="font-semibold text-[var(--accent)] hover:underline">
+          contact@smartlaybuy.com
         </a>{" "}
         or calling{" "}
         <a href="tel:098898537" className="font-semibold text-[var(--accent)] hover:underline">
@@ -193,10 +193,16 @@ export default function HelpPage() {
         </p>
         <div className="mt-5 flex flex-wrap gap-3 text-sm font-semibold">
           <a
-            href="mailto:info@smartlaybuy.com"
+            href="mailto:sales@smartlaybuy.com"
             className="inline-flex h-10 items-center rounded-full bg-[var(--primary)] px-5 hover:bg-[var(--primary-hover)]"
           >
-            info@smartlaybuy.com
+            New orders: sales@smartlaybuy.com
+          </a>
+          <a
+            href="mailto:contact@smartlaybuy.com"
+            className="inline-flex h-10 items-center rounded-full border border-white/30 px-5 hover:bg-white/10"
+          >
+            Post-sales: contact@smartlaybuy.com
           </a>
           <Link
             href="/contact"
