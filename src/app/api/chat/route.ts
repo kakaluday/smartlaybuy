@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { sanitizePublicProductText } from "@/lib/sanitize-chrisco-wording";
 import { canonicalStoredSlug } from "@/lib/slug";
 import { money, weeklyOptionsFor } from "@/lib/money";
 import {
@@ -88,8 +89,9 @@ export async function POST(req: Request) {
       products = rows.map((p) => {
         const weekly = weeklyOptionsFor(p.priceCents)[0];
         const slug = canonicalStoredSlug(p.brand, p.slug);
+        const sanitized = sanitizePublicProductText(p);
         return {
-          name: p.name,
+          name: sanitized.name,
           slug,
           weeklyFrom: weekly ? money(weekly.weeklyCents) : money(2000),
           href: `/product/${slug}`,

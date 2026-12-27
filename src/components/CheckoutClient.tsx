@@ -7,6 +7,7 @@ import { useCart } from "@/components/CartProvider";
 import { pricesDiffer } from "@/lib/cart-pricing";
 import { LAYBUY_CONSENT_TEXT } from "@/lib/terms";
 import { money, weeksFor, WEEKLY_AMOUNT_CENTS } from "@/lib/money";
+import { sanitizeCustomerFacingBrand } from "@/lib/sanitize-chrisco-wording";
 import { canonicalStoredSlug } from "@/lib/slug";
 
 async function fetchListedPrices(slugs: string[]) {
@@ -298,7 +299,7 @@ export function CheckoutClient({ buyNow = false, laybuySession = { signedIn: fal
                 <CatalogImage src={item.imageUrl} alt={item.name} eager className="h-full w-full p-2" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">{item.brand}</p>
+                <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">{sanitizeCustomerFacingBrand(item.brand)}</p>
                 <Link
                   href={`/product/${canonicalStoredSlug(item.brand, item.slug)}`}
                   className="mt-0.5 block text-sm font-bold leading-snug hover:text-[var(--accent)]"

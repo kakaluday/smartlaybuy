@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import fs from "fs";
 import path from "path";
+import { sanitizeCustomerFacingBrand, sanitizeSpecsJson, stripCustomerFacingChriscoWording } from "../src/lib/sanitize-chrisco-wording";
 import { productSlug, slugify } from "../src/lib/slug";
 
 const prisma = new PrismaClient();
@@ -55,6 +56,10 @@ async function main() {
   let upserted = 0;
 
   for (const p of products) {
+    const name = stripCustomerFacingChriscoWording(p.name) || p.name;
+    const brand = sanitizeCustomerFacingBrand(p.brand);
+    const description = stripCustomerFacingChriscoWording(p.desc || "") || p.desc || "";
+    const specsJson = sanitizeSpecsJson(JSON.stringify(p.specs ?? []));
     let slug = productSlug(p.brand, p.name) || slugify(p.id).slice(0, 80);
     if (usedSlugs.has(slug)) slug = `${slug}-${upserted}`;
     usedSlugs.add(slug);
@@ -62,34 +67,34 @@ async function main() {
     await prisma.product.upsert({
       where: { externalId: p.id },
       update: {
-        name: p.name,
-        brand: p.brand,
+        name,
+        brand,
         slug,
-        description: p.desc || "",
+        description,
         priceCents: Math.round(p.price * 100),
         oldPriceCents: p.oldPrice != null ? Math.round(p.oldPrice * 100) : null,
         rating: p.rating ?? 0,
         reviews: p.reviews ?? 0,
         imageUrl: p.img,
         galleryJson: JSON.stringify(p.gallery ?? []),
-        specsJson: JSON.stringify(p.specs ?? []),
+        specsJson,
         bestSeller: Boolean(p.bestSeller),
         onSale: Boolean(p.saleTag),
         categoryId: categoryMap.get(p.category)!,
       },
       create: {
         externalId: p.id,
-        name: p.name,
-        brand: p.brand,
+        name,
+        brand,
         slug,
-        description: p.desc || "",
+        description,
         priceCents: Math.round(p.price * 100),
         oldPriceCents: p.oldPrice != null ? Math.round(p.oldPrice * 100) : null,
         rating: p.rating ?? 0,
         reviews: p.reviews ?? 0,
         imageUrl: p.img,
         galleryJson: JSON.stringify(p.gallery ?? []),
-        specsJson: JSON.stringify(p.specs ?? []),
+        specsJson,
         bestSeller: Boolean(p.bestSeller),
         onSale: Boolean(p.saleTag),
         categoryId: categoryMap.get(p.category)!,

@@ -2,6 +2,7 @@ import { listedPricesForClientSlugs } from "@/lib/cart-pricing";
 import { prisma } from "@/lib/db";
 import { localizeGallery, resolveProductImage } from "@/lib/product-image";
 import { findProductBySlug } from "@/lib/products";
+import { sanitizePublicProductText } from "@/lib/sanitize-chrisco-wording";
 import { canonicalStoredSlug, slugify as brandSlug, unfoldDoubledPrefix } from "@/lib/slug";
 import previewCatalog from "../../data/catalog.json";
 
@@ -17,10 +18,11 @@ export function listedPreviewPrices(slugs: string[]) {
   return listedPricesForClientSlugs(slugs, previewProducts);
 }
 
-function withLocalImages<T extends { imageUrl: string; galleryJson: string; slug: string; externalId?: string; id?: string }>(product: T): T {
+function withLocalImages<T extends { imageUrl: string; galleryJson: string; slug: string; externalId?: string; id?: string; name?: string | null; brand?: string | null; description?: string | null; specsJson?: string | null }>(product: T): T {
   const ids = { slug: product.slug, externalId: product.externalId, id: product.id };
+  const sanitized = sanitizePublicProductText(product);
   return {
-    ...product,
+    ...sanitized,
     imageUrl: resolveProductImage(product.imageUrl, ids),
     galleryJson: localizeGallery(product.galleryJson, ids),
   };
