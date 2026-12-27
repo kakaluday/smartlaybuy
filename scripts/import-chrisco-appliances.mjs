@@ -108,6 +108,14 @@ function toCatalogProduct(raw) {
   };
 }
 
+function isChriscoHamper(product) {
+  const href = String(product.href || "");
+  if (/chrisco\.co\.nz\/hamper\//i.test(href) && !/\/hamper\/mix-match\//i.test(href)) return true;
+  if (/\bhamper\b/i.test(String(product.name || ""))) return true;
+  if (/^hampers?$/i.test(String(product.category || ""))) return true;
+  return product.id === "chrisco-3562";
+}
+
 async function main() {
   const rawPath = process.argv[2] ? path.resolve(process.argv[2]) : DEFAULT_RAW;
   if (!fs.existsSync(rawPath)) {
@@ -118,7 +126,8 @@ async function main() {
   const rawItems = loadRaw(rawPath);
   const products = rawItems
     .filter((p) => p?.code && Number(p.total) > 0 && p.name)
-    .map(toCatalogProduct);
+    .map(toCatalogProduct)
+    .filter((p) => !isChriscoHamper(p));
 
   // Dedupe by code
   const byId = new Map();
