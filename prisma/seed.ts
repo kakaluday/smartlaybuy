@@ -2,7 +2,7 @@ import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import fs from "fs";
 import path from "path";
-import { isChriscoProduct } from "../src/lib/chrisco-products";
+import { isChriscoHamper } from "../src/lib/chrisco-hampers";
 import { productSlug, slugify } from "../src/lib/slug";
 
 const prisma = new PrismaClient();
@@ -39,7 +39,7 @@ async function main() {
   }
 
   const products = (JSON.parse(fs.readFileSync(catalogPath, "utf8")) as RawProduct[]).filter(
-    (product) => !isChriscoProduct(product),
+    (product) => !isChriscoHamper(product),
   );
   console.log(`Seeding ${products.length} products…`);
 

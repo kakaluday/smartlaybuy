@@ -10,7 +10,7 @@ import "./home.css";
 
 export const dynamic = "force-dynamic";
 
-const CATEGORY_ORDER = ["phones", "tvs", "laptops", "audio", "gaming", "furniture", "smart-watches"];
+const CATEGORY_ORDER = ["phones", "tvs", "laptops", "audio", "gaming", "appliances", "furniture", "smart-watches"];
 
 export default async function HomePage() {
   const [featured, popular, categories, categorySamples] = await Promise.all([

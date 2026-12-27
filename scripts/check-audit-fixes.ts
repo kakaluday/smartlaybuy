@@ -272,8 +272,7 @@ function testCanonicalUrlAndImages() {
       assert.match(url, /^https:\/\/img\.chrisco\.co\.nz\/chrisco-nz\//);
     }
   }
-  assert.ok(wix > 0);
-  assert.equal(chrisco, 0);
+  assert.ok(wix > 0 && chrisco > 0);
 }
 
 async function main() {

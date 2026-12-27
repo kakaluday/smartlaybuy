@@ -52,7 +52,7 @@ export default function AboutPage() {
       <section className="glass-panel mt-8 rounded-[28px] p-6 sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight">What we sell</h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
-          Phones, tablets, laptops, TVs, audio, gaming, furniture and everyday homewares. Start a laybuy, or
+          Phones, tablets, laptops, TVs, audio, gaming, appliances, furniture and everyday homewares. Start a laybuy, or
           pay the full price today. The catalogue price does not have interest added for a weekly laybuy.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">

@@ -1,13 +1,13 @@
-import { isChriscoProduct } from "@/lib/chrisco-products";
+import { isChriscoHamper } from "@/lib/chrisco-hampers";
 import { prisma } from "@/lib/db";
 import { canonicalStoredSlug, doubledStoredSlugCandidates, matchProductByClientSlug, slugify, unfoldDoubledPrefix } from "@/lib/slug";
 
 const include = { category: true } as const;
 
-function listedResolved<T extends { name: string; slug: string; brand?: string | null; externalId?: string | null; description?: string | null; imageUrl?: string | null; galleryJson?: string | null; specsJson?: string | null }>(
+function listedResolved<T extends { name: string; slug: string; externalId?: string | null; description?: string | null; category?: { slug: string } | null }>(
   resolved: { product: T; canonical: string } | null,
 ) {
-  if (!resolved || isChriscoProduct(resolved.product)) return null;
+  if (!resolved || isChriscoHamper(resolved.product)) return null;
   return resolved;
 }
 
@@ -68,9 +68,6 @@ const checkoutSelect = {
   slug: true,
   name: true,
   brand: true,
-  imageUrl: true,
-  galleryJson: true,
-  specsJson: true,
   priceCents: true,
   active: true,
 } as const;
@@ -91,7 +88,7 @@ export async function findProductsByClientSlugs(slugs: string[]) {
   if (candidates.size === 0) return new Map<string, Awaited<ReturnType<typeof loadCandidates>>[number]>();
 
   const rows = (await loadCandidates([...candidates])).map((product) =>
-    isChriscoProduct(product) ? { ...product, active: false } : product,
+    isChriscoHamper(product) ? { ...product, active: false } : product,
   );
   const resolved = new Map<string, (typeof rows)[number]>();
   for (const slug of requested) {
