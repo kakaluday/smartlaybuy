@@ -70,7 +70,7 @@ function guessBrand(name) {
     if (lower.startsWith(b.toLowerCase())) return b;
   }
   const first = name.split(/\s+/)[0];
-  return first && /^[A-Za-z]/.test(first) ? first : "Chrisco";
+  return first && /^[A-Za-z]/.test(first) ? first : "Smart Laybuy";
 }
 
 function loadRaw(filePath) {
@@ -110,7 +110,7 @@ function toProduct(raw) {
     specs: [
       ["Source code", code],
       ["Import", source],
-      ...(weekly != null ? [["Chrisco weekly (13 wks)", `$${weekly.toFixed(2)}`]] : []),
+      ...(weekly != null ? [["Weekly (13 wks)", `$${weekly.toFixed(2)}`]] : []),
       ["Min weekly", "$20.00"],
     ],
     href: raw.href || "",

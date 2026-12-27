@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { sanitizeCustomerFacingBrand, stripCustomerFacingChriscoWording } from "@/lib/sanitize-chrisco-wording";
 
 export type CartItem = {
   slug: string;
@@ -39,7 +40,12 @@ function loadCart(): CartItem[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as CartItem[];
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((item) => ({
+      ...item,
+      name: stripCustomerFacingChriscoWording(item.name) || item.name,
+      brand: sanitizeCustomerFacingBrand(item.brand),
+    }));
   } catch {
     return [];
   }
@@ -65,11 +71,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback((item: Omit<CartItem, "qty">, qty = 1) => {
     setItems((prev) => {
-      const existing = prev.find((p) => p.slug === item.slug);
+      const sanitized = {
+        ...item,
+        name: stripCustomerFacingChriscoWording(item.name) || item.name,
+        brand: sanitizeCustomerFacingBrand(item.brand),
+      };
+      const existing = prev.find((p) => p.slug === sanitized.slug);
       if (existing) {
-        return prev.map((p) => (p.slug === item.slug ? { ...p, qty: p.qty + qty } : p));
+        return prev.map((p) => (p.slug === sanitized.slug ? { ...p, qty: p.qty + qty } : p));
       }
-      return [...prev, { ...item, qty }];
+      return [...prev, { ...sanitized, qty }];
     });
   }, []);
 

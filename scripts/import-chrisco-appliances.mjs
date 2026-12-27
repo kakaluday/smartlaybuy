@@ -61,7 +61,7 @@ function guessBrand(name) {
     if (lower.startsWith(b.toLowerCase())) return b;
   }
   const first = name.split(/\s+/)[0];
-  return first && /^[A-Za-z]/.test(first) ? first : "Chrisco";
+  return first && /^[A-Za-z]/.test(first) ? first : "Smart Laybuy";
 }
 
 function loadRaw(filePath) {
@@ -99,7 +99,7 @@ function toCatalogProduct(raw) {
     desc: `${name}. Available on Smart Laybuy from $20/week. Total price ${total.toLocaleString("en-NZ", { style: "currency", currency: "NZD" })}.`,
     specs: [
       ["Source code", code],
-      ...(weekly != null ? [["Chrisco weekly (13 wks)", `$${weekly.toFixed(2)}`]] : []),
+      ...(weekly != null ? [["Weekly (13 wks)", `$${weekly.toFixed(2)}`]] : []),
       ["Min weekly", "$20.00"],
     ],
     href: raw.href || "",

@@ -1,4 +1,5 @@
 import { weeksFor } from "@/lib/money";
+import { stripCustomerFacingChriscoWording } from "@/lib/sanitize-chrisco-wording";
 import { matchProductByClientSlug } from "@/lib/slug";
 
 /** Per-line quantity cap. The cart UI adds one at a time; this stops a tampered payload. */
@@ -99,7 +100,7 @@ export function quoteLines(requested: QuoteRequestLine[], products: CatalogProdu
 
     lines.push({
       slug: item.slug,
-      name: product.name,
+      name: stripCustomerFacingChriscoWording(product.name) || product.name,
       priceCents: product.priceCents,
       qty: item.qty,
       productId: product.id,
