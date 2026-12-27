@@ -132,6 +132,39 @@
     "saleTag": false
   },
   {
+    "id": "chrisco-3562",
+    "code": "3562",
+    "name": "The BIG Household Bundle",
+    "brand": "The",
+    "category": "appliances",
+    "price": 3598.4,
+    "oldPrice": null,
+    "rating": 0,
+    "reviews": 0,
+    "img": "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/home-living-2026/3562_square.jpg?v=0",
+    "gallery": [
+      "https://img.chrisco.co.nz/chrisco-nz/tr:w-800,h-800,q-80,v-0/2026/home-living-2026/3562_square.jpg?v=0"
+    ],
+    "desc": "The BIG Household Bundle. Available on Smart Laybuy from $20/week. Total price $3,598.40.",
+    "specs": [
+      [
+        "Source code",
+        "3562"
+      ],
+      [
+        "Chrisco weekly (13 wks)",
+        "$276.80"
+      ],
+      [
+        "Min weekly",
+        "$20.00"
+      ]
+    ],
+    "href": "https://chrisco.co.nz/hamper/festive-foods/3562-the-big-household-bundle.html",
+    "bestSeller": false,
+    "saleTag": false
+  },
+  {
     "id": "chrisco-3593",
     "code": "3593",
     "name": "Samsung 9kg Bespoke Smart Heat Pump Dryer - Blk",

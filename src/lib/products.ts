@@ -1,15 +1,7 @@
-import { isChriscoHamper } from "@/lib/chrisco-hampers";
 import { prisma } from "@/lib/db";
 import { canonicalStoredSlug, doubledStoredSlugCandidates, matchProductByClientSlug, slugify, unfoldDoubledPrefix } from "@/lib/slug";
 
 const include = { category: true } as const;
-
-function listedResolved<T extends { name: string; slug: string; externalId?: string | null; description?: string | null; category?: { slug: string } | null }>(
-  resolved: { product: T; canonical: string } | null,
-) {
-  if (!resolved || isChriscoHamper(resolved.product)) return null;
-  return resolved;
-}
 
 export async function findProductBySlug(slug: string) {
   const direct = await prisma.product.findUnique({ where: { slug }, include });
@@ -21,10 +13,10 @@ export async function findProductBySlug(slug: string) {
         select: { id: true },
       });
       if (!owner || owner.id === direct.id) {
-        return listedResolved({ product: direct, canonical });
+        return { product: direct, canonical };
       }
     }
-    return listedResolved({ product: direct, canonical: direct.slug });
+    return { product: direct, canonical: direct.slug };
   }
 
   const folded = unfoldDoubledPrefix(slug);
@@ -34,10 +26,10 @@ export async function findProductBySlug(slug: string) {
       include,
     });
     if (renamed && slugify(renamed.brand) === folded.prefix) {
-      return listedResolved({
+      return {
         product: renamed,
         canonical: canonicalStoredSlug(renamed.brand, renamed.slug),
-      });
+      };
     }
 
     const prefixHits = await prisma.product.findMany({
@@ -47,7 +39,7 @@ export async function findProductBySlug(slug: string) {
     });
     const hit = prefixHits.find((product) => slugify(product.brand) === folded.prefix);
     if (hit) {
-      return listedResolved({ product: hit, canonical: canonicalStoredSlug(hit.brand, hit.slug) });
+      return { product: hit, canonical: canonicalStoredSlug(hit.brand, hit.slug) };
     }
   }
 
@@ -57,14 +49,13 @@ export async function findProductBySlug(slug: string) {
     take: 40,
   });
   const match = candidates.find((product) => canonicalStoredSlug(product.brand, product.slug) === slug);
-  if (match) return listedResolved({ product: match, canonical: slug });
+  if (match) return { product: match, canonical: slug };
 
   return null;
 }
 
 const checkoutSelect = {
   id: true,
-  externalId: true,
   slug: true,
   name: true,
   brand: true,
@@ -87,9 +78,7 @@ export async function findProductsByClientSlugs(slugs: string[]) {
 
   if (candidates.size === 0) return new Map<string, Awaited<ReturnType<typeof loadCandidates>>[number]>();
 
-  const rows = (await loadCandidates([...candidates])).map((product) =>
-    isChriscoHamper(product) ? { ...product, active: false } : product,
-  );
+  const rows = await loadCandidates([...candidates]);
   const resolved = new Map<string, (typeof rows)[number]>();
   for (const slug of requested) {
     const product = matchProductByClientSlug(slug, rows);

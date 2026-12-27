@@ -2,7 +2,6 @@ import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import fs from "fs";
 import path from "path";
-import { isChriscoHamper } from "../src/lib/chrisco-hampers";
 import { productSlug, slugify } from "../src/lib/slug";
 
 const prisma = new PrismaClient();
@@ -20,7 +19,6 @@ type RawProduct = {
   gallery: string[];
   desc: string;
   specs: [string, string][];
-  href?: string;
   bestSeller?: boolean;
   saleTag?: boolean;
 };
@@ -38,9 +36,7 @@ async function main() {
     throw new Error("Missing data/catalog.json — run: npm run export:catalog");
   }
 
-  const products = (JSON.parse(fs.readFileSync(catalogPath, "utf8")) as RawProduct[]).filter(
-    (product) => !isChriscoHamper(product),
-  );
+  const products = JSON.parse(fs.readFileSync(catalogPath, "utf8")) as RawProduct[];
   console.log(`Seeding ${products.length} products…`);
 
   const categorySlugs = [...new Set(products.map((p) => p.category))];
