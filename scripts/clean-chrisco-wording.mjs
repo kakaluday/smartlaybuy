@@ -1,13 +1,31 @@
 /**
- * Strip customer-facing "Chrisco" / "Chrisco hamper" wording from Product rows.
+ * Strip customer-facing "Chrisco" / "Chrisco hamper" wording from Product rows,
+ * then restore Chrisco-sourced products that a Hostinger preview build hid.
  *
- * Does not change active, slug, externalId, imageUrl, or galleryJson.
+ * Wording cleanup does not change slug, externalId, imageUrl, or galleryJson.
+ * Reactivation only sets active = true on Chrisco-sourced rows:
+ *   externalId LIKE 'chrisco-%'
+ *   OR slug LIKE 'chrisco-%'
+ *   OR imageUrl LIKE '%chrisco%'
+ *   OR galleryJson LIKE '%chrisco%'
+ * Non-Chrisco discontinued products are left inactive.
+ *
  * Idempotent. Safe to run from `npm run build`: a missing DATABASE_URL or a
  * database error is logged and the process still exits 0.
  */
 import { PrismaClient } from "@prisma/client";
 
 const CUSTOMER_WORDING = /chrisco|hamper/i;
+
+/** Matches every Chrisco-sourced catalogue row without using customer-facing name/brand text. */
+const CHRISCO_SOURCED_PRODUCT = {
+  OR: [
+    { externalId: { startsWith: "chrisco-" } },
+    { slug: { startsWith: "chrisco-" } },
+    { imageUrl: { contains: "chrisco" } },
+    { galleryJson: { contains: "chrisco" } },
+  ],
+};
 
 function tidyRemovedWording(value) {
   return String(value ?? "")
@@ -59,6 +77,48 @@ function needsCleaning(product) {
   return CUSTOMER_WORDING.test(`${product.name}\n${product.brand}\n${product.description}\n${product.specsJson}`);
 }
 
+async function cleanCustomerFacingWording(prisma) {
+  const products = await prisma.product.findMany({
+    select: { id: true, name: true, brand: true, description: true, specsJson: true },
+  });
+  let updated = 0;
+  for (const product of products) {
+    if (!needsCleaning(product)) continue;
+    const name = stripCustomerFacingChriscoWording(product.name) || product.name;
+    const brand = sanitizeBrand(product.brand);
+    const description = stripCustomerFacingChriscoWording(product.description) || product.description;
+    const specsJson = sanitizeSpecsJson(product.specsJson);
+    if (
+      name === product.name &&
+      brand === product.brand &&
+      description === product.description &&
+      specsJson === product.specsJson
+    ) {
+      continue;
+    }
+    await prisma.product.update({
+      where: { id: product.id },
+      data: { name, brand, description, specsJson },
+    });
+    updated += 1;
+  }
+  console.log(`clean-chrisco-wording: updated=${updated}`);
+}
+
+async function reactivateChriscoSourcedProducts(prisma) {
+  const matched = await prisma.product.count({ where: CHRISCO_SOURCED_PRODUCT });
+  const inactive = await prisma.product.count({
+    where: { AND: [CHRISCO_SOURCED_PRODUCT, { active: false }] },
+  });
+  const result = await prisma.product.updateMany({
+    where: { AND: [CHRISCO_SOURCED_PRODUCT, { active: false }] },
+    data: { active: true },
+  });
+  console.log(
+    `clean-chrisco-wording: chrisco-sourced matched=${matched} inactive=${inactive} reactivated=${result.count}`,
+  );
+}
+
 async function main() {
   if (!process.env.DATABASE_URL?.trim()) {
     console.log("clean-chrisco-wording: DATABASE_URL is not set; skipping.");
@@ -67,31 +127,8 @@ async function main() {
 
   const prisma = new PrismaClient();
   try {
-    const products = await prisma.product.findMany({
-      select: { id: true, name: true, brand: true, description: true, specsJson: true },
-    });
-    let updated = 0;
-    for (const product of products) {
-      if (!needsCleaning(product)) continue;
-      const name = stripCustomerFacingChriscoWording(product.name) || product.name;
-      const brand = sanitizeBrand(product.brand);
-      const description = stripCustomerFacingChriscoWording(product.description) || product.description;
-      const specsJson = sanitizeSpecsJson(product.specsJson);
-      if (
-        name === product.name &&
-        brand === product.brand &&
-        description === product.description &&
-        specsJson === product.specsJson
-      ) {
-        continue;
-      }
-      await prisma.product.update({
-        where: { id: product.id },
-        data: { name, brand, description, specsJson },
-      });
-      updated += 1;
-    }
-    console.log(`clean-chrisco-wording: updated=${updated}`);
+    await cleanCustomerFacingWording(prisma);
+    await reactivateChriscoSourcedProducts(prisma);
   } finally {
     await prisma.$disconnect().catch((err) => {
       const message = err instanceof Error ? err.message : String(err);
