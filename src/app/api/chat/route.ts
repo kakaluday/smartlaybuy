@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { chriscoHamperWhere } from "@/lib/chrisco-hampers";
+import { chriscoProductWhere } from "@/lib/chrisco-products";
 import { prisma } from "@/lib/db";
 import { canonicalStoredSlug } from "@/lib/slug";
 import { money, weeklyOptionsFor } from "@/lib/money";
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     const rows = await prisma.product.findMany({
       where: {
         active: true,
-        NOT: chriscoHamperWhere,
+        NOT: chriscoProductWhere,
         ...(categorySlug
           ? { category: { slug: categorySlug } }
           : tokens.length

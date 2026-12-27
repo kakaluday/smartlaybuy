@@ -1,5 +1,5 @@
 import { listedPricesForClientSlugs } from "@/lib/cart-pricing";
-import { chriscoHamperWhere, isChriscoHamper } from "@/lib/chrisco-hampers";
+import { chriscoProductWhere, isChriscoProduct } from "@/lib/chrisco-products";
 import { prisma } from "@/lib/db";
 import { localizeGallery, resolveProductImage } from "@/lib/product-image";
 import { findProductBySlug } from "@/lib/products";
@@ -10,8 +10,8 @@ type PreviewItem=(typeof previewCatalog)[number];
 const usePreview=!process.env.DATABASE_URL;
 const slugify=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const previewProduct=(item:PreviewItem)=>({id:item.id,externalId:item.id,name:item.name,brand:item.brand,slug:`${slugify(item.name)}-${item.id.slice(-6)}`,description:item.desc??"",priceCents:Math.round(item.price*100),oldPriceCents:item.oldPrice?Math.round(item.oldPrice*100):null,rating:item.rating??0,reviews:item.reviews??0,imageUrl:item.img??"",galleryJson:JSON.stringify(item.gallery??[]),specsJson:JSON.stringify(item.specs??[]),bestSeller:Boolean(item.bestSeller),onSale:Boolean(item.saleTag),active:true,categoryId:item.category,createdAt:new Date(0),updatedAt:new Date(0),category:{id:item.category,slug:item.category,name:item.category.replace(/-/g," ").replace(/\b\w/g,(letter:string)=>letter.toUpperCase())}});
-const previewProducts=previewCatalog.filter((item)=>!isChriscoHamper(item)).map(previewProduct).map(withLocalImages);
-const listedProductWhere = { active: true, NOT: chriscoHamperWhere };
+const previewProducts=previewCatalog.filter((item)=>!isChriscoProduct(item)).map(previewProduct).map(withLocalImages);
+const listedProductWhere = { active: true, NOT: chriscoProductWhere };
 
 /** Same rows the shop shows when DATABASE_URL is unset. Null when the database is configured. */
 export function listedPreviewPrices(slugs: string[]) {
@@ -166,6 +166,6 @@ function resolvePreviewProduct(slug: string) {
 
 export async function getProductBySlug(slug: string) {
   const resolved = usePreview ? resolvePreviewProduct(slug) : await findProductBySlug(slug);
-  if (!resolved || isChriscoHamper(resolved.product)) return null;
+  if (!resolved || isChriscoProduct(resolved.product)) return null;
   return { ...resolved, product: withLocalImages(resolved.product) };
 }

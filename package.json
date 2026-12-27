@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && node scripts/apply-price-match.mjs && node scripts/hide-chrisco-hampers.mjs && next build --webpack",
+    "build": "prisma generate && node scripts/apply-price-match.mjs && node scripts/hide-chrisco-products.mjs && next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "db:push": "prisma db push",
@@ -13,8 +13,6 @@
     "prices:apply": "node scripts/apply-price-match.mjs",
     "export:catalog": "node scripts/export-catalog.mjs",
     "images:sync": "node scripts/sync-product-images.mjs",
-    "import:chrisco-appliances": "node scripts/import-chrisco-appliances.mjs",
-    "import:chrisco-batch": "node scripts/import-chrisco-batch.mjs",
     "airwallex:payment-links": "node scripts/create-airwallex-payment-links.mjs",
     "postinstall": "prisma generate"
   },

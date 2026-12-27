@@ -1,6 +1,6 @@
 /**
  * Keep in sync with src/lib/slug.ts (productSlug / slugify / canonicalStoredSlug).
- * Used by the Chrisco import scripts and apply-price-match, which run as plain Node modules.
+ * Used by apply-price-match and other plain Node scripts.
  */
 
 export function slugify(input) {
