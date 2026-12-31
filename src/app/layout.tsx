@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { CartProvider } from "@/components/CartProvider";
+import { MotionProvider } from "@/components/MotionProvider";
 import { appUrl } from "@/lib/app-url";
 import { AnnouncementBar, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { SmartChatbot } from "@/components/SmartChatbot";
@@ -36,15 +37,17 @@ export default function RootLayout({
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <CartProvider>
-          <AnnouncementBar />
-          <SiteHeader />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
-          <SmartChatbot />
-        </CartProvider>
+        <MotionProvider>
+          <CartProvider>
+            <AnnouncementBar />
+            <SiteHeader />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+            <SmartChatbot />
+          </CartProvider>
+        </MotionProvider>
       </body>
     </html>
   );

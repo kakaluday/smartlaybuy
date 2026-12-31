@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatedInteger, AnimatedMoney } from "@/components/AnimatedNumber";
 import { CatalogImage } from "@/components/CatalogImage";
 import { useCart } from "@/components/CartProvider";
+import { PressableButton } from "@/components/Pressable";
 import { pricesDiffer } from "@/lib/cart-pricing";
 import { LAYBUY_CONSENT_TEXT } from "@/lib/terms";
 import { money, weeksFor, WEEKLY_AMOUNT_CENTS } from "@/lib/money";
@@ -289,7 +291,7 @@ export function CheckoutClient({ buyNow = false, laybuySession = { signedIn: fal
       <section className="overflow-hidden rounded-[var(--radius)] border border-[var(--line)] glass-panel">
         <div className="border-b border-[var(--line)] px-4 py-3 sm:px-5">
           <h2 className="text-lg font-extrabold">
-            Your items <span className="font-semibold text-[var(--muted)]">({count})</span>
+            Your items <span className="font-semibold text-[var(--muted)]">(<AnimatedInteger value={count} />)</span>
           </h2>
         </div>
         <ul className="divide-y divide-[var(--line)]">
@@ -342,7 +344,9 @@ export function CheckoutClient({ buyNow = false, laybuySession = { signedIn: fal
             Pay the full listed price today. NZ-wide shipping. This does not start a weekly laybuy. Guest checkout —
             no account needed.
           </p>
-          <p className="mt-3 text-2xl font-extrabold">{money(totalCents)}</p>
+          <p className="mt-3 text-2xl font-extrabold">
+            <AnimatedMoney cents={totalCents} className="animated-number" />
+          </p>
 
           <div className="mt-4 space-y-3">
             <label className="block text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
@@ -371,14 +375,14 @@ export function CheckoutClient({ buyNow = false, laybuySession = { signedIn: fal
 
           {error && errorKind === "buy-now" ? <p className="note-error mt-3">{error}</p> : null}
 
-          <button
+          <PressableButton
             type="button"
             disabled={busy !== null}
             onClick={() => void startBuyNowCheckout()}
             className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-[var(--primary)] px-6 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-[var(--primary-hover)] disabled:opacity-60"
           >
             {busy === "buy-now" ? "Redirecting…" : `Buy now — Pay ${money(totalCents)}`}
-          </button>
+          </PressableButton>
           <p className="mt-2 text-center text-[11px] text-[var(--muted)]">
             Opens Airwallex secure checkout for a one-time full payment.
           </p>
@@ -453,7 +457,7 @@ export function CheckoutClient({ buyNow = false, laybuySession = { signedIn: fal
                 {options.map((o) => {
                   const active = o.weeklyCents === activeWeekly;
                   return (
-                    <button
+                    <PressableButton
                       key={o.weeklyCents}
                       type="button"
                       onClick={() => setWeeklyCents(o.weeklyCents)}
@@ -465,7 +469,7 @@ export function CheckoutClient({ buyNow = false, laybuySession = { signedIn: fal
                       }`}
                     >
                       {money(o.weeklyCents)}/wk
-                    </button>
+                    </PressableButton>
                   );
                 })}
               </div>
@@ -474,11 +478,15 @@ export function CheckoutClient({ buyNow = false, laybuySession = { signedIn: fal
             <div className="mt-5 space-y-2 border-t border-[var(--line)] pt-4 text-sm">
               <div className="flex justify-between gap-3">
                 <span className="text-[var(--muted)]">Per week</span>
-                <span className="text-xl font-extrabold text-[var(--accent)]">{money(activeWeekly)}</span>
+                <span className="text-xl font-extrabold text-[var(--accent)]">
+                  <AnimatedMoney cents={activeWeekly} className="animated-number" />
+                </span>
               </div>
               <div className="flex justify-between gap-3">
                 <span className="text-[var(--muted)]">Plan length</span>
-                <span className="font-bold">~{weeks} weeks</span>
+                <span className="font-bold">
+                  ~<AnimatedInteger value={weeks} /> weeks
+                </span>
               </div>
               <div className="flex justify-between gap-3">
                 <span className="text-[var(--muted)]">Billing</span>
@@ -486,7 +494,9 @@ export function CheckoutClient({ buyNow = false, laybuySession = { signedIn: fal
               </div>
               <div className="flex justify-between gap-3 border-t border-[var(--line)] pt-3">
                 <span className="font-bold">Total</span>
-                <span className="font-extrabold">{money(totalCents)}</span>
+                <span className="font-extrabold">
+                  <AnimatedMoney cents={totalCents} className="animated-number" />
+                </span>
               </div>
             </div>
 
@@ -511,14 +521,14 @@ export function CheckoutClient({ buyNow = false, laybuySession = { signedIn: fal
 
             {error && errorKind === "laybuy" ? <p className="note-error mt-3">{error}</p> : null}
 
-            <button
+            <PressableButton
               type="button"
               disabled={busy !== null}
               onClick={() => void startRecurringCheckout()}
               className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-[var(--primary)] px-6 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-[var(--primary-hover)] disabled:opacity-60"
             >
               {busy === "laybuy" ? "Redirecting…" : `Start recurring · ${money(activeWeekly)}/wk`}
-            </button>
+            </PressableButton>
             <p className="mt-2 text-center text-[11px] text-[var(--muted)]">
               Opens Airwallex secure checkout. You authorise Smart Laybuy Limited to charge {money(activeWeekly)} weekly
               for ~{weeks} weeks (installment consent).

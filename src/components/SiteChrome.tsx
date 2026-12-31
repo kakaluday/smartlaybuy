@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { AuthNav } from "@/components/AuthNav";
 import { CartNavLink } from "@/components/CartNavLink";
+import {
+  HeaderSearchDesktop,
+  HeaderSearchPanel,
+  HeaderSearchProvider,
+  HeaderSearchToggle,
+} from "@/components/HeaderSearch";
 
 const NAV = [
   { href: "/shop", label: "Shop all" },
@@ -43,6 +49,7 @@ function Mark() {
 export function SiteHeader() {
   return (
     <header className="site-header">
+      <HeaderSearchProvider>
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5 sm:gap-4 sm:px-6 sm:py-3">
         <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center sm:h-11 sm:w-11">
@@ -58,27 +65,10 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <form action="/shop" className="relative mx-auto hidden min-w-0 max-w-xl flex-1 md:block">
-          <input
-            type="search"
-            name="q"
-            placeholder="Search phones, TVs, laptops"
-            aria-label="Search products"
-            className="h-10 w-full rounded-full border border-[var(--line)] bg-[var(--surface)] py-2 pl-4 pr-12 text-sm text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
-          />
-          <button
-            type="submit"
-            aria-label="Search"
-            className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--primary)] text-white transition hover:bg-[var(--primary-hover)]"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
-            </svg>
-          </button>
-        </form>
+        <HeaderSearchDesktop />
 
         <div className="ml-auto flex shrink-0 items-center gap-2.5 text-[var(--ink)] sm:gap-3">
+          <HeaderSearchToggle />
           <a href="tel:098898537" className="hidden text-xs font-semibold lg:inline hover:text-[var(--accent)]">
             09 889 8537
           </a>
@@ -86,9 +76,11 @@ export function SiteHeader() {
           <CartNavLink />
         </div>
       </div>
+      <HeaderSearchPanel />
+      </HeaderSearchProvider>
 
       <nav className="min-w-0 border-t border-[var(--line)]" aria-label="Shop">
-        <div className="mx-auto flex w-full min-w-0 max-w-7xl gap-0.5 overflow-x-auto px-3 py-1.5 text-sm font-medium text-[var(--muted)] sm:px-6">
+        <div className="site-nav-scroll mx-auto flex w-full min-w-0 max-w-7xl gap-0.5 overflow-x-auto px-3 py-1.5 text-sm font-medium text-[var(--muted)] sm:px-6">
           {NAV.map((item) => (
             <Link
               key={item.href + item.label}

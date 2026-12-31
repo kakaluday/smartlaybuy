@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { PressableButton } from "@/components/Pressable";
 import { useCart } from "@/components/CartProvider";
 
 type Props = {
@@ -21,7 +22,7 @@ export function AddNowButton({ product, className, label = "Laybuy", buyNow = fa
   const { addItem } = useCart();
 
   return (
-    <button
+    <PressableButton
       type="button"
       onClick={() => {
         addItem({
@@ -39,6 +40,6 @@ export function AddNowButton({ product, className, label = "Laybuy", buyNow = fa
       }
     >
       {label}
-    </button>
+    </PressableButton>
   );
 }

@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { springSoft } from "@/lib/motion";
 import { CHAT_SUGGESTIONS } from "@/lib/chatbot-knowledge";
 
 type ProductHit = {
@@ -96,8 +98,16 @@ export function SmartChatbot() {
 
   return (
     <div className="chat-root">
+      <AnimatePresence>
       {open && (
-        <section className="chat-panel" aria-label="Smart Laybuy chat">
+        <motion.section
+          className="chat-panel"
+          aria-label="Smart Laybuy chat"
+          initial={{ opacity: 0, y: 16, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 12, scale: 0.96 }}
+          transition={springSoft}
+        >
           <header className="flex items-center gap-3 border-b border-[var(--line)] bg-[var(--navy)] px-4 py-3 text-white">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--primary)] text-sm font-extrabold">
               SL
@@ -202,8 +212,9 @@ export function SmartChatbot() {
               </svg>
             </button>
           </form>
-        </section>
+        </motion.section>
       )}
+      </AnimatePresence>
 
       <button
         type="button"

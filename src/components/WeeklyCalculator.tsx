@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { AnimatedInteger, AnimatedMoney } from "@/components/AnimatedNumber";
+import { PressableButton } from "@/components/Pressable";
 import { money, weeklyOptionsFor, weeksFor } from "@/lib/money";
 
 type Props = {
@@ -45,7 +47,7 @@ export function WeeklyCalculator({
             compact ? "text-2xl" : "text-4xl"
           }`}
         >
-          {money(weeklyCents)}
+          <AnimatedMoney cents={weeklyCents} className="animated-number" />
         </p>
         <p
           className={`mt-1 font-bold uppercase tracking-wide text-[var(--muted)] ${
@@ -55,7 +57,7 @@ export function WeeklyCalculator({
           per week
         </p>
         <p className={`mt-1 text-[var(--muted)] ${compact ? "text-xs" : "text-sm"}`}>
-          ~{weeks} weeks · Total {money(priceCents)}
+          ~<AnimatedInteger value={weeks} /> weeks · Total <AnimatedMoney cents={priceCents} />
           {!compact ? " incl. GST" : ""}
         </p>
       </div>
@@ -66,7 +68,7 @@ export function WeeklyCalculator({
           {options.map((o) => {
             const active = o.weeklyCents === weeklyCents;
             return (
-              <button
+              <PressableButton
                 key={o.weeklyCents}
                 type="button"
                 onClick={() => setWeeklyCents(o.weeklyCents)}
@@ -77,14 +79,15 @@ export function WeeklyCalculator({
                     : "border border-dashed border-[var(--line)] bg-transparent text-[var(--ink)] hover:border-[var(--primary)] hover:text-[var(--accent)]"
                 } ${compact ? "text-xs px-2.5 py-1" : ""}`}
               >
-                {money(o.weeklyCents)}/wk
-              </button>
+                <AnimatedMoney cents={o.weeklyCents} />
+                /wk
+              </PressableButton>
             );
           })}
         </div>
         {!compact && (
           <p className="mt-2 text-xs text-[var(--muted)]">
-            Choosing a higher weekly amount shortens your plan. Total stays {money(priceCents)}.
+            Choosing a higher weekly amount shortens your plan. Total stays <AnimatedMoney cents={priceCents} />.
           </p>
         )}
       </div>
@@ -94,7 +97,8 @@ export function WeeklyCalculator({
           href={checkoutHref}
           className="inline-flex h-12 w-full items-center justify-center rounded-full bg-[var(--primary)] px-6 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-[var(--primary-hover)]"
         >
-          Continue to checkout · {money(weeklyCents)}/wk
+          Continue to checkout · <AnimatedMoney cents={weeklyCents} />
+          /wk
         </Link>
       )}
 
