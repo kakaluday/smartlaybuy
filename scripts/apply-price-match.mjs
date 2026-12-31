@@ -1,5 +1,6 @@
 /**
- * Apply data/price-match-2026-12-15.json to Product.priceCents.
+ * Apply every data/price-match-*.json file to Product.priceCents, in sorted
+ * filename order.
  *
  * Idempotent. For each slug, write newPriceCents only when the row exists and
  * its current priceCents is still the expected old price. A price that is
@@ -12,29 +13,40 @@
  * process exits 0. Hostinger runs this from `npm run build`; a failure here
  * must not stop `next build`.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { doubledStoredSlugCandidates, matchProductByClientSlug } from "./product-slug.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const listPath = path.join(__dirname, "..", "data", "price-match-2026-12-15.json");
+const dataDir = path.join(__dirname, "..", "data");
+const LIST_FILE_RE = /^price-match-.*\.json$/;
 
-function loadEntries() {
+function listPriceMatchFiles() {
+  const names = readdirSync(dataDir)
+    .filter((name) => LIST_FILE_RE.test(name))
+    .sort();
+  if (names.length === 0) {
+    throw new Error("no data/price-match-*.json files found");
+  }
+  return names.map((name) => ({ name, path: path.join(dataDir, name) }));
+}
+
+function loadEntries(listPath, fileName) {
   const raw = JSON.parse(readFileSync(listPath, "utf8"));
   if (!Array.isArray(raw) || raw.length === 0) {
-    throw new Error("price list is empty or not an array");
+    throw new Error(`${fileName}: price list is empty or not an array`);
   }
 
   const bySlug = new Map();
   for (const [index, entry] of raw.entries()) {
     const slug = typeof entry?.slug === "string" ? entry.slug.trim() : "";
-    if (!slug) throw new Error(`entry ${index} is missing a slug`);
+    if (!slug) throw new Error(`${fileName}: entry ${index} is missing a slug`);
     if (!Number.isInteger(entry.oldPriceCents) || entry.oldPriceCents <= 0) {
-      throw new Error(`entry ${slug} has an invalid oldPriceCents`);
+      throw new Error(`${fileName}: entry ${slug} has an invalid oldPriceCents`);
     }
     if (!Number.isInteger(entry.newPriceCents) || entry.newPriceCents <= 0) {
-      throw new Error(`entry ${slug} has an invalid newPriceCents`);
+      throw new Error(`${fileName}: entry ${slug} has an invalid newPriceCents`);
     }
 
     const next = {
@@ -47,7 +59,7 @@ function loadEntries() {
       prev &&
       (prev.oldPriceCents !== next.oldPriceCents || prev.newPriceCents !== next.newPriceCents)
     ) {
-      throw new Error(`conflicting prices for ${slug}`);
+      throw new Error(`${fileName}: conflicting prices for ${slug}`);
     }
     bySlug.set(slug, next);
   }
@@ -55,7 +67,7 @@ function loadEntries() {
   return [...bySlug.values()];
 }
 
-async function applyPrices(prisma, entries) {
+async function applyPrices(prisma, entries, fileName) {
   const counts = {
     updated: 0,
     "already-applied": 0,
@@ -81,7 +93,7 @@ async function applyPrices(prisma, entries) {
     const priceCents = storedSlug === undefined ? undefined : priceBySlug.get(storedSlug);
     if (priceCents === undefined) {
       counts["not-found"] += 1;
-      console.log(`apply-price-match: not-found slug=${entry.slug}`);
+      console.log(`apply-price-match: file=${fileName} not-found slug=${entry.slug}`);
       continue;
     }
     if (priceCents === entry.newPriceCents) {
@@ -91,7 +103,7 @@ async function applyPrices(prisma, entries) {
     if (priceCents !== entry.oldPriceCents) {
       counts["skipped-mismatch"] += 1;
       console.log(
-        `apply-price-match: skipped-mismatch slug=${entry.slug} current=${priceCents} expected=${entry.oldPriceCents}`,
+        `apply-price-match: file=${fileName} skipped-mismatch slug=${entry.slug} current=${priceCents} expected=${entry.oldPriceCents}`,
       );
       continue;
     }
@@ -112,7 +124,7 @@ async function applyPrices(prisma, entries) {
     });
     if (!again) {
       counts["not-found"] += 1;
-      console.log(`apply-price-match: not-found slug=${entry.slug}`);
+      console.log(`apply-price-match: file=${fileName} not-found slug=${entry.slug}`);
       continue;
     }
     if (again.priceCents === entry.newPriceCents) {
@@ -122,16 +134,16 @@ async function applyPrices(prisma, entries) {
     }
     counts["skipped-mismatch"] += 1;
     console.log(
-      `apply-price-match: skipped-mismatch slug=${entry.slug} current=${again.priceCents} expected=${entry.oldPriceCents}`,
+      `apply-price-match: file=${fileName} skipped-mismatch slug=${entry.slug} current=${again.priceCents} expected=${entry.oldPriceCents}`,
     );
   }
 
   return counts;
 }
 
-function logSummary(counts) {
+function logSummary(fileName, counts) {
   console.log(
-    `apply-price-match: updated=${counts.updated} already-applied=${counts["already-applied"]} skipped-mismatch=${counts["skipped-mismatch"]} not-found=${counts["not-found"]}`,
+    `apply-price-match: file=${fileName} updated=${counts.updated} already-applied=${counts["already-applied"]} skipped-mismatch=${counts["skipped-mismatch"]} not-found=${counts["not-found"]}`,
   );
 }
 
@@ -141,12 +153,24 @@ async function main() {
     return;
   }
 
-  const entries = loadEntries();
+  const files = listPriceMatchFiles();
+  const lists = files.map((file) => ({
+    ...file,
+    entries: loadEntries(file.path, file.name),
+  }));
+
   const { PrismaClient } = await import("@prisma/client");
   const prisma = new PrismaClient();
   try {
-    const counts = await prisma.$transaction((tx) => applyPrices(tx, entries), { timeout: 120_000 });
-    logSummary(counts);
+    await prisma.$transaction(
+      async (tx) => {
+        for (const list of lists) {
+          const counts = await applyPrices(tx, list.entries, list.name);
+          logSummary(list.name, counts);
+        }
+      },
+      { timeout: 120_000 },
+    );
   } finally {
     await prisma.$disconnect().catch((err) => {
       const message = err instanceof Error ? err.message : String(err);
