@@ -50,7 +50,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   return (
     <div className="page-wrap product-layout">
       <div className="product-stage media-well">
-        <CatalogImage src={src} alt={product.name} eager className="h-full w-full p-8" />
+        <CatalogImage key={src} src={src} alt={product.name} eager className="h-full w-full p-8" />
       </div>
       <div>
         <p className="page-kicker">

@@ -130,6 +130,7 @@ export default async function HomePage() {
                 <Link href={`/shop?category=${category.slug}`} key={category.id} className="home-cat">
                   <span className="home-cat-media">
                     <CatalogImage
+                      key={category.imageUrl}
                       src={category.imageUrl}
                       alt=""
                       eager={index < 4}
