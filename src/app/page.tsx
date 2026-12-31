@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { CatalogImage } from "@/components/CatalogImage";
+import { FaqAccordion } from "@/components/FaqAccordion";
 import { HomeHero } from "@/components/HomeHero";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductRail } from "@/components/ProductRail";
@@ -216,24 +216,28 @@ export default async function HomePage() {
             href="/help"
             link="Read all questions"
           />
-          <div className="home-faq">
-            <Faq
-              q="Do you run a credit check?"
-              a="Smart Laybuy is genuine layby, not buy-now-pay-later credit. We do not run a credit check to get you started. Our Terms allow a creditworthiness assessment where the law permits."
-            />
-            <Faq
-              q="When is the item delivered?"
-              a="On laybuy, you do not receive the item first. NZ-wide shipping is available. You can also buy now at the full listed price."
-            />
-            <Faq
-              q="Can I buy it outright?"
-              a="Yes. Every item can be bought now at the full listed price."
-            />
-            <Faq
-              q="What if I miss a payment?"
-              a="Your layby term is extended to cover that missed instalment. The total amount payable does not increase because of a missed payment, and we do not charge default fees for a missed instalment."
-            />
-          </div>
+          <FaqAccordion
+            variant="plain"
+            defaultOpen={null}
+            items={[
+              {
+                q: "Do you run a credit check?",
+                a: "Smart Laybuy is genuine layby, not buy-now-pay-later credit. We do not run a credit check to get you started. Our Terms allow a creditworthiness assessment where the law permits.",
+              },
+              {
+                q: "When is the item delivered?",
+                a: "On laybuy, you do not receive the item first. NZ-wide shipping is available. You can also buy now at the full listed price.",
+              },
+              {
+                q: "Can I buy it outright?",
+                a: "Yes. Every item can be bought now at the full listed price.",
+              },
+              {
+                q: "What if I miss a payment?",
+                a: "Your layby term is extended to cover that missed instalment. The total amount payable does not increase because of a missed payment, and we do not charge default fees for a missed instalment.",
+              },
+            ]}
+          />
         </div>
       </section>
 
@@ -358,11 +362,3 @@ function TrustIcon({ name }: { name: "check" | "weeks" | "kiwi" | "ship" }) {
   );
 }
 
-function Faq({ q, a }: { q: string; a: ReactNode }) {
-  return (
-    <details>
-      <summary>{q}</summary>
-      <p>{a}</p>
-    </details>
-  );
-}

@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
+import { tweenHero } from "@/lib/motion";
 
 const AUTO_MS = 7000;
 
@@ -148,7 +150,14 @@ export function HomeHero() {
 
   return (
     <section className={`home-hero ${paused || reduce ? "is-paused" : ""}`} aria-labelledby="home-heading">
-      <div className={`home-hero-glow tone-${slide.id}`} aria-hidden />
+      <motion.div
+        key={slide.id}
+        className={`home-hero-glow tone-${slide.id}`}
+        aria-hidden
+        initial={reduce ? false : { opacity: 0.35 }}
+        animate={{ opacity: 1 }}
+        transition={tweenHero}
+      />
       <div
         className="home-hero-deck"
         aria-roledescription="carousel"
@@ -174,11 +183,18 @@ export function HomeHero() {
         {slides.map((item, slideIndex) => {
           const active = slideIndex === index;
           return (
-            <div
+            <motion.div
               key={item.id}
               className={`home-hero-frame ${active ? "is-active" : ""}`}
               aria-hidden={!active}
               inert={!active}
+              initial={false}
+              animate={
+                reduce
+                  ? { opacity: active ? 1 : 0, y: 0 }
+                  : { opacity: active ? 1 : 0, y: active ? 0 : 12 }
+              }
+              transition={tweenHero}
             >
               <div className="home-hero-copy">
                 <p className="home-kicker">
@@ -228,7 +244,7 @@ export function HomeHero() {
                   </span>
                 ))}
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>

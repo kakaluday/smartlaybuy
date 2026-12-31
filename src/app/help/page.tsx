@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { FaqAccordion } from "@/components/FaqAccordion";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -173,18 +174,7 @@ export default function HelpPage() {
         Common questions about how Smartlaybuy works — payments, delivery, and your agreement with Smart Laybuy Limited.
       </p>
 
-      <div className="mt-8 space-y-3">
-        {FAQS.map((item, i) => (
-          <details
-            key={item.q}
-            open={i === 0}
-            className="faq-item"
-          >
-            <summary className="cursor-pointer text-base font-bold text-[var(--ink)]">{item.q}</summary>
-            <div className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{item.a}</div>
-          </details>
-        ))}
-      </div>
+      <FaqAccordion items={FAQS} defaultOpen={0} />
 
       <section className="mt-12 rounded-[var(--radius)] bg-[var(--navy)] px-6 py-8 text-white">
         <h2 className="text-xl font-extrabold">Still have questions?</h2>

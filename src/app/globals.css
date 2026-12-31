@@ -22,6 +22,13 @@
   --ok: #9dffc8;
   --shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
   --header-offset: 118px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.55, 1);
+  --duration-press: 120ms;
+  --duration-fast: 180ms;
+  --duration-base: 280ms;
+  --duration-slow: 450ms;
+  --duration-hero: 550ms;
 }
 
 @theme inline {
@@ -151,6 +158,21 @@ a {
   backdrop-filter: blur(16px);
 }
 
+.page-enter {
+  animation: page-enter var(--duration-base) var(--ease-out) both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .page-wrap {
   width: min(1120px, calc(100% - 32px));
   margin-inline: auto;
@@ -202,11 +224,19 @@ a {
   font-size: 0.95rem;
   font-weight: 650;
   line-height: 1;
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .btn:hover {
   transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: scale(0.97);
 }
 
 .btn-primary {
@@ -270,12 +300,19 @@ a {
   color: var(--ink);
   font-size: 0.875rem;
   font-weight: 600;
-  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 }
 
 .chip:hover {
   border-color: rgba(106, 231, 255, 0.5);
   transform: translateY(-1px);
+}
+
+.chip:active {
+  transform: scale(0.97);
 }
 
 .chip.is-active {
@@ -428,14 +465,47 @@ a {
   padding: 16px 18px;
 }
 
-.faq-item summary {
+.faq-item summary,
+.faq-trigger {
   cursor: pointer;
   font-weight: 650;
   letter-spacing: -0.02em;
 }
 
-.faq-item summary:hover {
+.faq-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.faq-item summary:hover,
+.faq-trigger:hover {
   color: var(--accent);
+}
+
+.faq-trigger-icon {
+  flex: none;
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.faq-panel {
+  overflow: hidden;
+}
+
+.animated-number {
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .legal-doc {
@@ -482,7 +552,7 @@ a {
   height: 100%;
   object-fit: contain;
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity var(--duration-base) var(--ease-out);
 }
 
 .catalog-image-shell.is-loaded > img {
@@ -558,10 +628,17 @@ a {
   font-weight: 700;
   box-shadow: 0 12px 32px rgba(42, 86, 246, 0.4);
   cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
 }
 
 .chat-launcher:hover {
   background: var(--primary-hover);
+}
+
+.chat-launcher:active {
+  transform: scale(0.97);
 }
 
 .chat-panel {
@@ -676,6 +753,37 @@ a {
   }
 }
 
+.site-nav-scroll {
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.site-nav-scroll a {
+  scroll-snap-align: start;
+}
+
+.header-search-mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .header-search-toggle {
+    display: inline-flex;
+  }
+
+  .header-search-mobile.is-open {
+    display: block;
+    padding: 0 16px 10px;
+  }
+}
+
+@media (min-width: 768px) {
+  .header-search-toggle,
+  .header-search-mobile {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -691,11 +799,18 @@ a {
   }
 
   .btn:hover,
-  .chip:hover {
+  .btn:active,
+  .chip:hover,
+  .chip:active,
+  .chat-launcher:active {
     transform: none;
   }
 
   .catalog-image-loader {
+    animation: none;
+  }
+
+  .page-enter {
     animation: none;
   }
 }

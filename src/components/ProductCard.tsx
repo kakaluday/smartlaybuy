@@ -25,13 +25,13 @@ export function ProductCard({ product, eagerImage = false }: ProductCardProps) {
   const linked = { ...product, slug };
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[rgba(255,255,255,0.035)] transition duration-300 hover:-translate-y-1 hover:border-[rgba(106,231,255,0.4)] hover:shadow-[0_18px_40px_rgba(0,0,0,0.28)] motion-reduce:transition-none motion-reduce:hover:transform-none">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[rgba(255,255,255,0.035)] transition-[transform,border-color,box-shadow] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[rgba(106,231,255,0.4)] hover:shadow-[0_18px_40px_rgba(0,0,0,0.28)] motion-reduce:transition-none motion-reduce:hover:transform-none">
       <Link href={`/product/${slug}`} className="media-well relative block aspect-square">
         <CatalogImage
           src={product.imageUrl}
           alt={product.name}
           eager={eagerImage}
-          className="h-full w-full p-5 transition duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:transform-none"
+          className="h-full w-full p-5 transition duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:transform-none"
         />
         {product.onSale ? (
           <span className="absolute left-3 top-3 rounded-full bg-[#10131c] px-2.5 py-1 text-[11px] font-bold text-[var(--accent)]">

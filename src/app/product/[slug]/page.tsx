@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { AddNowButton } from "@/components/AddNowButton";
 import { CatalogImage } from "@/components/CatalogImage";
+import { WeeklyCalculator } from "@/components/WeeklyCalculator";
 import { getProductBySlug } from "@/lib/catalog";
 import { clipMeta } from "@/lib/meta";
 import { effectiveWeekly, money, parseGallery } from "@/lib/money";
@@ -82,6 +83,9 @@ export default async function ProductPage({ params }: { params: Params }) {
           <p className="text-sm text-[var(--muted)]">
             Laybuy weekly amounts are $20, $40, $50, $60, $80, or $100, chosen at checkout. Buying now is the full listed price.
           </p>
+          <div className="mt-5">
+            <WeeklyCalculator priceCents={product.priceCents} productSlug={resolved.canonical} productName={product.name} />
+          </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <AddNowButton
               product={linkProduct}
