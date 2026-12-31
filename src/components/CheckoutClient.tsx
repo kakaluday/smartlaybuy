@@ -298,7 +298,7 @@ export function CheckoutClient({ buyNow = false, laybuySession = { signedIn: fal
           {items.map((item) => (
             <li key={item.slug} className="flex gap-3 p-4 sm:gap-4 sm:p-5">
               <div className="media-well h-20 w-20 shrink-0 overflow-hidden rounded-xl">
-                <CatalogImage src={item.imageUrl} alt={item.name} eager className="h-full w-full p-2" />
+                <CatalogImage key={item.imageUrl} src={item.imageUrl} alt={item.name} eager className="h-full w-full p-2" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">{sanitizeCustomerFacingBrand(item.brand)}</p>
